@@ -58,6 +58,8 @@ interface FieldDef {
   required?: boolean;
   dir?: "ltr" | "rtl";
   rows?: number;
+  min?: number;
+  max?: number;
   options?: (db: StoreData) => Array<[string, string]>;
   get?: (obj: Record<string, unknown>) => unknown;
 }
@@ -214,6 +216,10 @@ const SETTINGS_FIELDS: FieldDef[] = [
   { key: "hoursEn", label: "مواعيد العمل (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
   { key: "announcementAr", label: "شريط الإعلان العلوي (عربي)" },
   { key: "announcementEn", label: "شريط الإعلان العلوي (إنجليزي)", dir: "ltr" },
+  { key: "homeCollectionsDesktop", label: "عدد كروت Shop by collection على الكمبيوتر (1-24)", type: "number", required: true, min: 1, max: 24, get: (obj) => obj.homeCollectionsDesktop ?? 6 },
+  { key: "homeCollectionsMobile", label: "عدد كروت Shop by collection على الموبايل (1-24)", type: "number", required: true, min: 1, max: 24, get: (obj) => obj.homeCollectionsMobile ?? 6 },
+  { key: "homeFavoritesDesktop", label: "عدد كروت Driver favorites على الكمبيوتر (1-24)", type: "number", required: true, min: 1, max: 24, get: (obj) => obj.homeFavoritesDesktop ?? 8 },
+  { key: "homeFavoritesMobile", label: "عدد كروت Driver favorites على الموبايل (1-24)", type: "number", required: true, min: 1, max: 24, get: (obj) => obj.homeFavoritesMobile ?? 8 },
   { key: "freeShippingOver", label: "الشحن المجاني فوق (جنيه)", type: "number" },
   { key: "shippingFee", label: "رسوم الشحن (جنيه)", type: "number" },
   { key: "shippingDaysAr", label: "مدة الشحن (عربي، اختياري، سيبه فاضي للإخفاء)" },
@@ -355,7 +361,7 @@ function AdminField({
     return (
       <div>
         <label>{label}</label>
-        <input type="number" step="any" value={String(value)} onChange={(e) => onChange(e.target.value)} />
+        <input type="number" step={field.min !== undefined ? 1 : "any"} min={field.min} max={field.max} value={String(value)} onChange={(e) => onChange(e.target.value)} />
       </div>
     );
   }
@@ -1365,6 +1371,13 @@ function KeyForm({
       if (field.required && (converted[field.key] === "" || converted[field.key] === 0)) {
         showToast(`حقل مطلوب ناقص: ${field.label}`, true);
         return;
+      }
+      if (field.type === "number" && (field.min !== undefined || field.max !== undefined)) {
+        const num = Number(converted[field.key]);
+        if (!Number.isInteger(num) || num < (field.min ?? -Infinity) || num > (field.max ?? Infinity)) {
+          showToast(`رقم غير صحيح في «${field.label}»: اكتب عددًا صحيحًا من ${field.min} إلى ${field.max}`, true);
+          return;
+        }
       }
     }
     onSave(converted);

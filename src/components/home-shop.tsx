@@ -30,13 +30,35 @@ import {
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
+function cardCount(value: unknown, fallback: number): number {
+  const num = Number(value);
+  return Number.isInteger(num) && num >= 1 && num <= 24 ? num : fallback;
+}
+
+function useIsMobile(): boolean {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 640px)");
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return isMobile;
+}
+
 export function HomePage() {
   const { L, brands, categories, isAr, products, store, t, toast } = useStore();
   const [email, setEmail] = useState("");
   const recentIds = useLocalStorageJSON<string[]>("za_recent", []);
   const hero = store.hero;
   const homeTexts = store.homeTexts;
-  const best = products.filter((product) => product.bestSeller).slice(0, 8);
+  const isMobile = useIsMobile();
+  const collectionsCount = cardCount(
+    isMobile ? store.settings.homeCollectionsMobile : store.settings.homeCollectionsDesktop, 6);
+  const favoritesCount = cardCount(
+    isMobile ? store.settings.homeFavoritesMobile : store.settings.homeFavoritesDesktop, 8);
+  const best = products.filter((product) => product.bestSeller).slice(0, favoritesCount);
   const reviews = visible(store.reviews);
   const banners = visible(store.banners);
   const recentProducts = recentIds
@@ -140,7 +162,7 @@ export function HomePage() {
             </Link>
           </div>
           <div className="grid g-cats">
-            {categories.slice(0, 6).map((category) => (
+            {categories.slice(0, collectionsCount).map((category) => (
               <Link key={category.id} className="cat-card" href={`/collections/${category.slug}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={assetPath(category.image)} alt={L(asRecord(category), "name")} loading="lazy" />

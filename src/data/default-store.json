@@ -38,7 +38,11 @@
     "seoTitleEn": "AUTO ZONE — Premium Car Accessories",
     "seoTitleAr": "AUTO ZONE — إكسسوارات سيارات فاخرة",
     "seoDescEn": "Premium car accessories by car brand and collection. Cash on delivery across Egypt.",
-    "seoDescAr": "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر."
+    "seoDescAr": "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",
+    "homeCollectionsDesktop": 6,
+    "homeCollectionsMobile": 6,
+    "homeFavoritesDesktop": 8,
+    "homeFavoritesMobile": 8
   },
   "hero": {
     "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=80",

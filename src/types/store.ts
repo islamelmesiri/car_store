@@ -28,6 +28,10 @@ export interface StoreSettings {
   seoTitleAr: string;
   seoDescEn: string;
   seoDescAr: string;
+  homeCollectionsDesktop?: number;
+  homeCollectionsMobile?: number;
+  homeFavoritesDesktop?: number;
+  homeFavoritesMobile?: number;
   [key: string]: unknown;
 }
 
