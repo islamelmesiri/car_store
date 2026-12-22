@@ -16,6 +16,7 @@ import {
 } from "@/lib/store-data";
 import {
   fetchStoreFromSupabase,
+  fetchNewsletterSubscribers,
   fetchSupabaseOrders,
   getAdminSession,
   isSupabaseConfigured,
@@ -25,6 +26,7 @@ import {
   updateSupabaseOrderStatus,
   uploadStoreImage,
   type OrderStatus,
+  type NewsletterSubscriber,
   type SupabaseOrder,
 } from "@/lib/supabase";
 import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
@@ -43,6 +45,7 @@ type TabKey =
   | "policies"
   | "homeTexts"
   | "orders"
+  | "newsletter"
   | "backup";
 type AdminItem = Record<string, unknown> & { id: string; hidden?: boolean; order?: number };
 type FieldValue = string | number | boolean;
@@ -78,6 +81,7 @@ const TABS: Array<[TabKey, string]> = [
   ["policies", "السياسات"],
   ["homeTexts", "نصوص الهوم"],
   ["orders", "الطلبات"],
+  ["newsletter", "مشتركو النشرة"],
   ["backup", "نسخ احتياطي والربط"],
 ];
 
@@ -178,8 +182,8 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
     addLabel: "إضافة بانر",
     columns: [["image", "الصورة", "img"], ["titleAr", "العنوان"], ["hidden", "الحالة", "state"]],
     fields: [
-      { key: "titleAr", label: "العنوان (عربي)", required: true },
-      { key: "titleEn", label: "العنوان (إنجليزي)", dir: "ltr" },
+      { key: "titleAr", label: "العنوان (عربي، اختياري، سيبه فاضي للإخفاء)", required: true },
+      { key: "titleEn", label: "العنوان (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
       { key: "eyebrowAr", label: "نص صغير فوق العنوان (عربي)" },
       { key: "eyebrowEn", label: "نص صغير فوق العنوان (إنجليزي)", dir: "ltr" },
       { key: "ctaAr", label: "نص الزرار (عربي)" },
@@ -202,18 +206,18 @@ const SETTINGS_FIELDS: FieldDef[] = [
   { key: "logo", label: "لوجو المتجر (الهيدر والفوتر)", type: "image" },
   { key: "logoIcon", label: "أيقونة اللوجو", type: "image" },
   { key: "whatsapp", label: "رقم واتساب الطلبات (بكود الدولة بدون +)", required: true, dir: "ltr" },
-  { key: "phone", label: "رقم الهاتف", dir: "ltr" },
-  { key: "email", label: "الإيميل", dir: "ltr" },
-  { key: "addressAr", label: "العنوان (عربي)" },
-  { key: "addressEn", label: "العنوان (إنجليزي)", dir: "ltr" },
-  { key: "hoursAr", label: "مواعيد العمل (عربي)" },
-  { key: "hoursEn", label: "مواعيد العمل (إنجليزي)", dir: "ltr" },
+  { key: "phone", label: "رقم الهاتف (اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
+  { key: "email", label: "الإيميل (اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
+  { key: "addressAr", label: "العنوان (عربي، اختياري، سيبه فاضي للإخفاء)" },
+  { key: "addressEn", label: "العنوان (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
+  { key: "hoursAr", label: "مواعيد العمل (عربي، اختياري، سيبه فاضي للإخفاء)" },
+  { key: "hoursEn", label: "مواعيد العمل (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
   { key: "announcementAr", label: "شريط الإعلان العلوي (عربي)" },
   { key: "announcementEn", label: "شريط الإعلان العلوي (إنجليزي)", dir: "ltr" },
   { key: "freeShippingOver", label: "الشحن المجاني فوق (جنيه)", type: "number" },
   { key: "shippingFee", label: "رسوم الشحن (جنيه)", type: "number" },
-  { key: "shippingDaysAr", label: "مدة الشحن (عربي)" },
-  { key: "shippingDaysEn", label: "مدة الشحن (إنجليزي)", dir: "ltr" },
+  { key: "shippingDaysAr", label: "مدة الشحن (عربي، اختياري، سيبه فاضي للإخفاء)" },
+  { key: "shippingDaysEn", label: "مدة الشحن (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
   { key: "codEnabled", label: "الدفع عند الاستلام مفعّل", type: "checkbox" },
   {
     key: "facebook", label: "رابط Facebook", dir: "ltr",
@@ -861,6 +865,7 @@ function AdminPanel() {
       );
     }
     if (tab === "orders") return <OrdersTab showToast={showToast} />;
+    if (tab === "newsletter") return <NewsletterTab />;
     return (
       <>
         <div className="panel">
@@ -1404,8 +1409,8 @@ function PolicyForm({
   showToast: (message: string, error?: boolean) => void;
 }) {
   const fields: FieldDef[] = [
-    { key: "titleAr", label: "العنوان (عربي)" },
-    { key: "titleEn", label: "العنوان (إنجليزي)", dir: "ltr" },
+    { key: "titleAr", label: "العنوان (عربي، اختياري، سيبه فاضي للإخفاء)" },
+    { key: "titleEn", label: "العنوان (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
     { key: "bodyAr", label: "النص (عربي)", type: "textarea", rows: 4 },
     { key: "bodyEn", label: "النص (إنجليزي)", type: "textarea", rows: 4 },
   ];
@@ -1596,6 +1601,75 @@ function OrdersTab({ showToast }: { showToast: (message: string, error?: boolean
             ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+
+function NewsletterTab() {
+  const [subscribers, setSubscribers] = useState<NewsletterSubscriber[]>([]);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let cancelled = false;
+    fetchNewsletterSubscribers()
+      .then((rows) => {
+        if (!cancelled) setSubscribers(rows);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadError(error instanceof Error ? error.message : String(error));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <div className="panel">
+      <h2>مشتركو النشرة البريدية ({subscribers.length})</h2>
+      <p className="muted" style={{ marginTop: 10 }}>
+        دول العملاء اللي سجلوا إيميلهم في قسم «خليك في الزون» في الموقع. تقدر تستخدم الإيميلات
+        دي بعدين في إرسال العروض والمنتجات الجديدة.
+      </p>
+      {!isSupabaseConfigured ? (
+        <p className="muted" style={{ marginTop: 10 }}>
+          Supabase غير مفعّل، فالمشتركين مش هيتسجلوا في قاعدة البيانات.
+        </p>
+      ) : null}
+      {loading ? <p className="muted" style={{ marginTop: 10 }}>جارٍ تحميل المشتركين…</p> : null}
+      {loadError ? (
+        <p className="muted" style={{ marginTop: 10 }}>تعذر تحميل المشتركين: {loadError}</p>
+      ) : null}
+      {!loading && !loadError && isSupabaseConfigured && !subscribers.length ? (
+        <p className="muted" style={{ marginTop: 10 }}>
+          مفيش مشتركين لسه. أول ما عميل يسجل إيميله في قسم «خليك في الزون» هيظهر هنا.
+        </p>
+      ) : null}
+      {subscribers.length ? (
+        <table>
+          <thead>
+            <tr>
+              <th>الإيميل</th>
+              <th>تاريخ الاشتراك</th>
+            </tr>
+          </thead>
+          <tbody>
+            {subscribers.map((subscriber) => (
+              <tr key={subscriber.id}>
+                <td dir="ltr">{subscriber.email}</td>
+                <td>{new Date(subscriber.created_at).toLocaleString("ar-EG")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
     </div>
   );
 }

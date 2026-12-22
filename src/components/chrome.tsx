@@ -281,7 +281,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       <footer id="footer">
         <div className="wrap">
           <div className="foot-grid">
-            <div>
+            <div className="foot-brand">
               <Link className="logo" href="/">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={assetPath(settings.logo)} alt={settings.storeName} height={42} loading="lazy" />
@@ -310,7 +310,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
                 ) : null}
               </div>
             </div>
-            <div>
+            <div className="foot-shop">
               <h4>{t("shop")}</h4>
               <Link href="/shop">{t("shopAll")}</Link>
               <Link href="/offers">{t("offers")}</Link>
@@ -318,7 +318,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               <Link href="/about">{t("about")}</Link>
               <Link href="/contact">{t("contact")}</Link>
             </div>
-            <div>
+            <div className="foot-help">
               <h4>{t("help")}</h4>
               <Link href="/faq">{t("faq")}</Link>
               <Link href="/policies/shipping">{t("shippingInfo")}</Link>
@@ -327,7 +327,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               <Link href="/policies/privacy">{t("privacy")}</Link>
               <Link href="/policies/terms">{t("terms")}</Link>
             </div>
-            <div>
+            <div className="foot-contact-col">
               <h4>{t("contact")}</h4>
               <a
                 href={waLink(isAr ? "مرحباً AUTO ZONE، عندي استفسار" : "Hello AUTO ZONE, I have a question")}
@@ -336,16 +336,29 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               >
                 WhatsApp
               </a>
-              <a href={`mailto:${settings.email}`}>{settings.email}</a>
-              <p className="muted foot-contact">
-                {settings.phone}
-                <br />
-                {L(asRecord(settings), "address")}
-                <br />
-                {t("workingHours")}: {L(asRecord(settings), "hours")}
-                <br />
-                {t("shipping")}: {L(asRecord(settings), "shippingDays")}
-              </p>
+              {settings.email ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : null}
+              {(() => {
+                const lines = [
+                  settings.phone,
+                  L(asRecord(settings), "address"),
+                  L(asRecord(settings), "hours")
+                    ? `${t("workingHours")}: ${L(asRecord(settings), "hours")}`
+                    : "",
+                  L(asRecord(settings), "shippingDays")
+                    ? `${t("shipping")}: ${L(asRecord(settings), "shippingDays")}`
+                    : "",
+                ].filter(Boolean);
+                return lines.length ? (
+                  <p className="muted foot-contact">
+                    {lines.map((line, index) => (
+                      <span key={index}>
+                        {index ? <br /> : null}
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                ) : null;
+              })()}
             </div>
           </div>
           <div className="foot-bottom">
@@ -355,7 +368,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             </span>
             <span>
               {/* TODO: غيّر href="#" هنا لرابط islamelmesiri لما يبقى جاهز */}
-              By <a href="https://www.instagram.com/islamelmesiri?jplx=bWplMDhvaGdiODRz" className="credit-link">islamelmesiri</a>
+              By <a href="#" className="credit-link">islamelmesiri</a>
               {" · "}
               <Link href="/admin">{t("admin")}</Link>
             </span>

@@ -302,3 +302,20 @@ export async function createNewsletterLead(email: string): Promise<void> {
   });
   if (error) throw error;
 }
+
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  created_at: string;
+}
+
+export async function fetchNewsletterSubscribers(): Promise<NewsletterSubscriber[]> {
+  const supabase = requireSupabase();
+  const { data, error } = await supabase
+    .from("newsletter_subscribers")
+    .select("id, email, created_at")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (error) throw error;
+  return (data || []) as NewsletterSubscriber[];
+}

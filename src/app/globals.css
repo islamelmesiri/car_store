@@ -659,3 +659,39 @@ html{scroll-behavior:smooth}body{overflow-x:hidden}
  .foot-grid{grid-template-columns:1fr 1fr;gap:24px}
 }
 @media(max-width:380px){.foot-grid{grid-template-columns:1fr}.hero h1{font-size:28px}}
+
+/* ===== UI fix 3: mobile hero/titles, section CTA row, newsletter alignment, footer ===== */
+/* Section head: title and CTA always one row */
+.section-head{flex-wrap:nowrap;align-items:center}
+.section-head>div{min-width:0;flex:1}
+.section-head>.btn{flex:none;white-space:nowrap}
+/* Newsletter aligned with other sections (same wrap width/side padding) */
+.newsletter .news-in{padding-inline:24px}
+@media(max-width:640px){
+ .newsletter .news-in{padding-inline:16px}
+ /* Hero mobile only: smaller title/description/CTA */
+ .hero-in{padding-block:34px 38px}
+ .hero .eyebrow{font-size:10.5px}
+ .hero h1{font-size:26px;line-height:1.2;margin:8px 0}
+ .hero p{font-size:13.5px;line-height:1.65;margin-bottom:16px}
+ .hero-cta{gap:8px}
+ .hero-cta .btn{padding:10px 14px;font-size:13.5px;min-height:42px}
+ /* Home section titles: smaller, one consistent size */
+ .section-head{margin-bottom:20px;gap:12px}
+ .section-head h2{font-size:22px;line-height:1.25}
+ .section-head .eyebrow{font-size:11px}
+ .section-head>.btn{padding:9px 14px;font-size:13.5px;min-height:40px}
+ .news-title{font-size:22px}
+}
+@media(max-width:380px){.hero h1{font-size:24px}.section-head h2{font-size:20px}}
+/* Footer mobile/small only: brand full width, Shop+Help side by side, Contact hidden */
+@media(max-width:900px){
+ .foot-grid{grid-template-columns:1fr 1fr;gap:26px 20px}
+ .foot-brand{grid-column:1/-1}
+ .foot-contact-col{display:none}
+}
+/* Hero content aligned with the rest of the home sections (same wrap width/padding) */
+.hero-in{width:100%;max-width:1440px;margin-inline:auto;padding-inline:24px}
+.hero h1{max-width:720px}
+.hero p{max-width:560px}
+@media(max-width:640px){.hero-in{padding-inline:16px}}

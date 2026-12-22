@@ -35,19 +35,29 @@ export function AboutPage() {
         </ul>
         <h2>{isAr ? "معلومات مهمة" : "Good to know"}</h2>
         <ul>
-          <li>
-            {t("shipping")}: {L(asRecord(settings), "shippingDays")} —{" "}
-            {isAr ? "لكل محافظات مصر" : "to all Egyptian governorates"}.
-          </li>
+          {L(asRecord(settings), "shippingDays") ? (
+            <li>
+              {t("shipping")}: {L(asRecord(settings), "shippingDays")} —{" "}
+              {isAr ? "لكل محافظات مصر" : "to all Egyptian governorates"}.
+            </li>
+          ) : null}
           <li>
             {t("returns")}: {isAr ? "خلال 14 يوم من الاستلام" : "within 14 days of delivery"}.
           </li>
-          <li>
-            {t("workingHours")}: {L(asRecord(settings), "hours")}.
-          </li>
-          <li>
-            {t("contact")}: {settings.phone} · {settings.email} · {L(asRecord(settings), "address")}.
-          </li>
+          {L(asRecord(settings), "hours") ? (
+            <li>
+              {t("workingHours")}: {L(asRecord(settings), "hours")}.
+            </li>
+          ) : null}
+          {[settings.phone, settings.email, L(asRecord(settings), "address")].filter(Boolean).length ? (
+            <li>
+              {t("contact")}:{" "}
+              {[settings.phone, settings.email, L(asRecord(settings), "address")]
+                .filter(Boolean)
+                .join(" · ")}
+              .
+            </li>
+          ) : null}
         </ul>
         <p className="cta-mt">
           <Link className="btn" href="/shop">
@@ -144,15 +154,26 @@ export function ContactPage() {
               {t("chatWa")}
             </a>
           </p>
-          <p className="muted foot-contact">
-            {settings.phone}
-            <br />
-            {settings.email}
-            <br />
-            {L(asRecord(settings), "address")}
-            <br />
-            {t("workingHours")}: {L(asRecord(settings), "hours")}
-          </p>
+          {(() => {
+            const lines = [
+              settings.phone,
+              settings.email,
+              L(asRecord(settings), "address"),
+              L(asRecord(settings), "hours")
+                ? `${t("workingHours")}: ${L(asRecord(settings), "hours")}`
+                : "",
+            ].filter(Boolean);
+            return lines.length ? (
+              <p className="muted foot-contact">
+                {lines.map((line, index) => (
+                  <span key={index}>
+                    {index ? <br /> : null}
+                    {line}
+                  </span>
+                ))}
+              </p>
+            ) : null;
+          })()}
         </aside>
       </div>
     </div>
@@ -210,10 +231,20 @@ export function PolicyPage({ policyKey }: { policyKey: string }) {
       </div>
       <div className="prose">
         <p>{L(asRecord(policy), "body")}</p>
-        <p className="cta-mt">
-          {t("contact")}: {store.settings.phone} · {store.settings.email} · {t("workingHours")}:{" "}
-          {L(asRecord(store.settings), "hours")}
-        </p>
+        {(() => {
+          const parts = [
+            store.settings.phone,
+            store.settings.email,
+            L(asRecord(store.settings), "hours")
+              ? `${t("workingHours")}: ${L(asRecord(store.settings), "hours")}`
+              : "",
+          ].filter(Boolean);
+          return parts.length ? (
+            <p className="cta-mt">
+              {t("contact")}: {parts.join(" · ")}
+            </p>
+          ) : null;
+        })()}
       </div>
     </div>
   );
