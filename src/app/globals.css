@@ -614,7 +614,7 @@ html{scroll-behavior:smooth}body{overflow-x:hidden}
 /* ===== UI fix 2: marquee + mobile padding + newsletter + footer ===== */
 /* Announcement marquee */
 #announce{overflow:hidden;padding:9px 0}
-.announce-track{display:flex;width:max-content;animation:announceScroll 88s linear infinite}
+.announce-track{display:flex;width:max-content;animation:announceScroll 88s linear infinite;will-change:transform}
 #announce:hover .announce-track{animation-play-state:paused}
 .announce-item{display:inline-flex;flex-shrink:0;align-items:center;gap:18px;padding-inline-end:18px;white-space:nowrap}
 .announce-dot{opacity:.65}
@@ -625,6 +625,18 @@ html{scroll-behavior:smooth}body{overflow-x:hidden}
  .announce-track{animation:none;width:auto;justify-content:center}
  .announce-item:nth-child(n+2){display:none}
  .announce-dot{display:none}
+}
+/* إصلاح الشريط على الكمبيوتر والواجهات غير الموبايل بس (الموبايل زي ما هو):
+   سرعة أوضح، ويفضل يتحرك حتى مع تقليل الحركة في الويندوز/المتصفح */
+@media(min-width:641px){
+ .announce-track{animation-duration:40s}
+}
+@media(min-width:641px) and (prefers-reduced-motion:reduce){
+ .announce-track{animation:announceScroll 40s linear infinite!important;width:max-content;justify-content:flex-start}
+ [dir="rtl"] .announce-track{animation-name:announceScrollRtl!important}
+ .announce-item:nth-child(n+2){display:inline-flex}
+ .announce-dot{display:inline}
+ #announce:hover .announce-track{animation-play-state:paused!important}
 }
 /* Hero/newsletter: keep side padding from .wrap (padding-block only) */
 .hero-in{padding-block:72px}
