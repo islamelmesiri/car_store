@@ -1,0 +1,1978 @@
+{
+  "version": 2,
+  "settings": {
+    "storeName": "AUTO ZONE",
+    "storeNameAr": "AUTO ZONE",
+    "taglineEn": "Premium Car Accessories",
+    "taglineAr": "إكسسوارات سيارات فاخرة",
+    "logo": "assets/logo/logo-horizontal-dark.svg",
+    "logoIcon": "assets/logo/icon-dark.svg",
+    "colors": {
+      "bg": "#08090B",
+      "surface": "#121417",
+      "graphite": "#1C1E22",
+      "text": "#F5F5F2",
+      "muted": "#ABABAD",
+      "accent": "#E3262E"
+    },
+    "whatsapp": "201000000000",
+    "phone": "+20 100 000 0000",
+    "email": "support@autozone.example",
+    "addressEn": "Cairo, Egypt",
+    "addressAr": "القاهرة، مصر",
+    "hoursEn": "Daily 10 AM – 10 PM",
+    "hoursAr": "يومياً من 10 صباحاً حتى 10 مساءً",
+    "currency": "EGP",
+    "freeShippingOver": 3000,
+    "shippingFee": 120,
+    "codEnabled": true,
+    "shippingDaysEn": "2–5 business days",
+    "shippingDaysAr": "من 2 إلى 5 أيام عمل",
+    "social": {
+      "facebook": "https://facebook.com/",
+      "instagram": "https://instagram.com/",
+      "tiktok": "https://tiktok.com/"
+    },
+    "announcementEn": "Free shipping on orders over EGP 3,000 · Cash on Delivery",
+    "announcementAr": "شحن مجاني للطلبات فوق 3,000 جنيه · الدفع عند الاستلام",
+    "seoTitleEn": "AUTO ZONE — Premium Car Accessories",
+    "seoTitleAr": "AUTO ZONE — إكسسوارات سيارات فاخرة",
+    "seoDescEn": "Premium car accessories by car brand and collection. Cash on delivery across Egypt.",
+    "seoDescAr": "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر."
+  },
+  "hero": {
+    "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=80",
+    "eyebrowEn": "Premium Car Accessories",
+    "eyebrowAr": "إكسسوارات سيارات فاخرة",
+    "titleEn": "Drive Beyond Ordinary.",
+    "titleAr": "ارتقِ بتجربة قيادتك",
+    "subtitleEn": "Accessories engineered for your exact car — shop by brand or collection, cash on delivery anywhere in Egypt.",
+    "subtitleAr": "إكسسوارات مصممة على مقاس عربيتك بالظبط — تسوق حسب الماركة أو التصنيف، والدفع عند الاستلام في كل مصر.",
+    "ctaEn": "Shop All Products",
+    "ctaAr": "تسوق كل المنتجات",
+    "cta2En": "View Offers",
+    "cta2Ar": "شوف العروض"
+  },
+  "banners": [
+    {
+      "id": "banner-1",
+      "image": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80",
+      "eyebrowEn": "Limited Offers",
+      "eyebrowAr": "عروض لفترة محدودة",
+      "titleEn": "Up to 25% off selected accessories",
+      "titleAr": "خصم حتى 25% على إكسسوارات مختارة",
+      "ctaEn": "Shop Offers",
+      "ctaAr": "تسوق العروض",
+      "link": "#/offers",
+      "hidden": false,
+      "order": 1
+    },
+    {
+      "id": "banner-2",
+      "image": "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1600&q=80",
+      "eyebrowEn": "Need Help Choosing?",
+      "eyebrowAr": "محتاج مساعدة في الاختيار؟",
+      "titleEn": "Talk to us on WhatsApp",
+      "titleAr": "كلمنا واتساب",
+      "ctaEn": "Chat on WhatsApp",
+      "ctaAr": "محادثة واتساب",
+      "link": "whatsapp",
+      "hidden": false,
+      "order": 2
+    }
+  ],
+  "homeTexts": {
+    "brandsEyebrowEn": "Find Your Car",
+    "brandsEyebrowAr": "اعرف عربيتك",
+    "brandsTitleEn": "Shop by Car",
+    "brandsTitleAr": "تسوق حسب السيارة",
+    "catsEyebrowEn": "Collections",
+    "catsEyebrowAr": "التصنيفات",
+    "catsTitleEn": "Shop by Collection",
+    "catsTitleAr": "تسوق حسب التصنيف",
+    "bestEyebrowEn": "Best Sellers",
+    "bestEyebrowAr": "الأكثر مبيعاً",
+    "bestTitleEn": "Driver Favorites",
+    "bestTitleAr": "اختيارات السائقين",
+    "reviewsEyebrowEn": "Customer Reviews",
+    "reviewsEyebrowAr": "آراء العملاء",
+    "reviewsTitleEn": "What Drivers Say",
+    "reviewsTitleAr": "عملاؤنا بيقولوا إيه",
+    "trustEyebrowEn": "Why AUTO ZONE",
+    "trustEyebrowAr": "ليه AUTO ZONE",
+    "trustTitleEn": "Built on Trust",
+    "trustTitleAr": "ثقة تبني عليها",
+    "faqEyebrowEn": "FAQ",
+    "faqEyebrowAr": "الأسئلة الشائعة",
+    "faqTitleEn": "Common Questions",
+    "faqTitleAr": "أسئلة متكررة"
+  },
+  "trust": [
+    {
+      "icon": "🚚",
+      "titleEn": "Fast Delivery",
+      "titleAr": "توصيل سريع",
+      "descEn": "Fast shipping to all governorates, free over EGP 3,000.",
+      "descAr": "شحن سريع لكل المحافظات، ومجاني للطلبات فوق 3,000 جنيه."
+    },
+    {
+      "icon": "💎",
+      "titleEn": "Premium Quality",
+      "titleAr": "جودة فاخرة",
+      "descEn": "Materials selected to last and look premium.",
+      "descAr": "خامات مختارة تعيش وشكلها فاخر."
+    },
+    {
+      "icon": "🛡️",
+      "titleEn": "Warranty",
+      "titleAr": "ضمان",
+      "descEn": "Real warranty on selected products against defects.",
+      "descAr": "ضمان حقيقي على منتجات مختارة ضد عيوب الصناعة."
+    },
+    {
+      "icon": "↩️",
+      "titleEn": "Easy Returns",
+      "titleAr": "استرجاع سهل",
+      "descEn": "Return or exchange within 14 days.",
+      "descAr": "استرجاع واستبدال خلال 14 يوم."
+    },
+    {
+      "icon": "🎧",
+      "titleEn": "After-Sales Support",
+      "titleAr": "دعم ما بعد البيع",
+      "descEn": "WhatsApp support before and after your order.",
+      "descAr": "دعم واتساب قبل الطلب وبعده."
+    },
+    {
+      "icon": "💵",
+      "titleEn": "Cash on Delivery",
+      "titleAr": "الدفع عند الاستلام",
+      "descEn": "Pay cash or card when your order arrives.",
+      "descAr": "ادفع كاش أو بالكارت لما طلبك يوصلك."
+    }
+  ],
+  "brands": [
+    {
+      "id": "brand-audi",
+      "name": "Audi",
+      "nameAr": "Audi",
+      "slug": "audi",
+      "logo": "https://cdn.simpleicons.org/audi/ffffff",
+      "featured": true,
+      "hidden": false,
+      "order": 1,
+      "models": [
+        "A3",
+        "A4",
+        "A6",
+        "Q3",
+        "Q5",
+        "Q7"
+      ],
+      "descEn": "Accessories compatible with Audi — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Audi — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-baic",
+      "name": "BAIC",
+      "nameAr": "BAIC",
+      "slug": "baic",
+      "logo": "",
+      "featured": false,
+      "hidden": false,
+      "order": 2,
+      "models": [
+        "BJ40",
+        "X55",
+        "EU5"
+      ],
+      "descEn": "Accessories compatible with BAIC — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع BAIC — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-bmw",
+      "name": "BMW",
+      "nameAr": "BMW",
+      "slug": "bmw",
+      "logo": "https://cdn.simpleicons.org/bmw/ffffff",
+      "featured": true,
+      "hidden": false,
+      "order": 3,
+      "models": [
+        "320i",
+        "520i",
+        "X1",
+        "X3",
+        "X5",
+        "X6"
+      ],
+      "descEn": "Accessories compatible with BMW — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع BMW — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-byd",
+      "name": "BYD",
+      "nameAr": "BYD",
+      "slug": "byd",
+      "logo": "",
+      "featured": true,
+      "hidden": false,
+      "order": 4,
+      "models": [
+        "Atto 3",
+        "Han",
+        "Tang",
+        "Seal",
+        "Song Plus"
+      ],
+      "descEn": "Accessories compatible with BYD — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع BYD — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-changan",
+      "name": "Changan",
+      "nameAr": "Changan",
+      "slug": "changan",
+      "logo": "",
+      "featured": false,
+      "hidden": false,
+      "order": 5,
+      "models": [
+        "CS35",
+        "CS55",
+        "CS75",
+        "Eado"
+      ],
+      "descEn": "Accessories compatible with Changan — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Changan — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-chery",
+      "name": "Chery",
+      "nameAr": "Chery",
+      "slug": "chery",
+      "logo": "",
+      "featured": false,
+      "hidden": false,
+      "order": 6,
+      "models": [
+        "Tiggo 7",
+        "Tiggo 8",
+        "Arrizo 5"
+      ],
+      "descEn": "Accessories compatible with Chery — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Chery — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-chevrolet",
+      "name": "Chevrolet",
+      "nameAr": "Chevrolet",
+      "slug": "chevrolet",
+      "logo": "https://cdn.simpleicons.org/chevrolet/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 7,
+      "models": [
+        "Optra",
+        "Aveo",
+        "Captiva",
+        "Cruze"
+      ],
+      "descEn": "Accessories compatible with Chevrolet — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Chevrolet — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-citroen",
+      "name": "Citroën",
+      "nameAr": "Citroën",
+      "slug": "citroen",
+      "logo": "https://cdn.simpleicons.org/citroen/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 8,
+      "models": [
+        "C3",
+        "C4",
+        "C5 Aircross"
+      ],
+      "descEn": "Accessories compatible with Citroën — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Citroën — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-cupra",
+      "name": "CUPRA",
+      "nameAr": "CUPRA",
+      "slug": "cupra",
+      "logo": "",
+      "featured": true,
+      "hidden": false,
+      "order": 9,
+      "models": [
+        "Formentor",
+        "Leon",
+        "Born",
+        "Ateca"
+      ],
+      "descEn": "Accessories compatible with CUPRA — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع CUPRA — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-fiat",
+      "name": "Fiat",
+      "nameAr": "Fiat",
+      "slug": "fiat",
+      "logo": "https://cdn.simpleicons.org/fiat/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 10,
+      "models": [
+        "Tipo",
+        "500",
+        "Doblo"
+      ],
+      "descEn": "Accessories compatible with Fiat — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Fiat — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-ford",
+      "name": "Ford",
+      "nameAr": "Ford",
+      "slug": "ford",
+      "logo": "https://cdn.simpleicons.org/ford/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 11,
+      "models": [
+        "Focus",
+        "Fiesta",
+        "Explorer",
+        "F-150"
+      ],
+      "descEn": "Accessories compatible with Ford — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Ford — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-forthing",
+      "name": "Forthing",
+      "nameAr": "Forthing",
+      "slug": "forthing",
+      "logo": "",
+      "featured": false,
+      "hidden": false,
+      "order": 12,
+      "models": [
+        "T5 EVO",
+        "U-Tour"
+      ],
+      "descEn": "Accessories compatible with Forthing — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Forthing — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-geely",
+      "name": "Geely",
+      "nameAr": "Geely",
+      "slug": "geely",
+      "logo": "",
+      "featured": false,
+      "hidden": false,
+      "order": 13,
+      "models": [
+        "Emgrand",
+        "Coolray",
+        "Azkarra"
+      ],
+      "descEn": "Accessories compatible with Geely — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Geely — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-haval",
+      "name": "Haval",
+      "nameAr": "Haval",
+      "slug": "haval",
+      "logo": "",
+      "featured": false,
+      "hidden": false,
+      "order": 14,
+      "models": [
+        "H6",
+        "Jolion",
+        "Dargo"
+      ],
+      "descEn": "Accessories compatible with Haval — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Haval — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-hyundai",
+      "name": "Hyundai",
+      "nameAr": "Hyundai",
+      "slug": "hyundai",
+      "logo": "https://cdn.simpleicons.org/hyundai/ffffff",
+      "featured": true,
+      "hidden": false,
+      "order": 15,
+      "models": [
+        "Elantra",
+        "Tucson",
+        "Accent",
+        "Santa Fe",
+        "i10"
+      ],
+      "descEn": "Accessories compatible with Hyundai — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Hyundai — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-jeep",
+      "name": "Jeep",
+      "nameAr": "Jeep",
+      "slug": "jeep",
+      "logo": "https://cdn.simpleicons.org/jeep/ffffff",
+      "featured": true,
+      "hidden": false,
+      "order": 16,
+      "models": [
+        "Grand Cherokee",
+        "Wrangler",
+        "Renegade",
+        "Compass"
+      ],
+      "descEn": "Accessories compatible with Jeep — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Jeep — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-jetour",
+      "name": "Jetour",
+      "nameAr": "Jetour",
+      "slug": "jetour",
+      "logo": "",
+      "featured": false,
+      "hidden": false,
+      "order": 17,
+      "models": [
+        "X70",
+        "X90",
+        "Dashing"
+      ],
+      "descEn": "Accessories compatible with Jetour — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Jetour — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-kia",
+      "name": "Kia",
+      "nameAr": "Kia",
+      "slug": "kia",
+      "logo": "https://cdn.simpleicons.org/kia/ffffff",
+      "featured": true,
+      "hidden": false,
+      "order": 18,
+      "models": [
+        "Cerato",
+        "Sportage",
+        "Sorento",
+        "Rio",
+        "K5"
+      ],
+      "descEn": "Accessories compatible with Kia — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Kia — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-mercedes-benz",
+      "name": "Mercedes-Benz",
+      "nameAr": "Mercedes-Benz",
+      "slug": "mercedes-benz",
+      "logo": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/mercedes.svg",
+      "featured": true,
+      "hidden": false,
+      "order": 19,
+      "models": [
+        "C180",
+        "C200",
+        "E200",
+        "GLC",
+        "GLE",
+        "A200"
+      ],
+      "descEn": "Accessories compatible with Mercedes-Benz — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Mercedes-Benz — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-mg",
+      "name": "MG",
+      "nameAr": "MG",
+      "slug": "mg",
+      "logo": "https://cdn.simpleicons.org/mg/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 20,
+      "models": [
+        "MG5",
+        "MG6",
+        "ZS",
+        "HS",
+        "RX5"
+      ],
+      "descEn": "Accessories compatible with MG — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع MG — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-mitsubishi",
+      "name": "Mitsubishi",
+      "nameAr": "Mitsubishi",
+      "slug": "mitsubishi",
+      "logo": "https://cdn.simpleicons.org/mitsubishi/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 21,
+      "models": [
+        "Lancer",
+        "Outlander",
+        "Pajero",
+        "ASX"
+      ],
+      "descEn": "Accessories compatible with Mitsubishi — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Mitsubishi — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-nissan",
+      "name": "Nissan",
+      "nameAr": "Nissan",
+      "slug": "nissan",
+      "logo": "https://cdn.simpleicons.org/nissan/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 22,
+      "models": [
+        "Sunny",
+        "Qashqai",
+        "Patrol",
+        "Altima"
+      ],
+      "descEn": "Accessories compatible with Nissan — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Nissan — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-opel",
+      "name": "Opel",
+      "nameAr": "Opel",
+      "slug": "opel",
+      "logo": "https://cdn.simpleicons.org/opel/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 23,
+      "models": [
+        "Astra",
+        "Insignia",
+        "Crossland",
+        "Corsa"
+      ],
+      "descEn": "Accessories compatible with Opel — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Opel — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-peugeot",
+      "name": "Peugeot",
+      "nameAr": "Peugeot",
+      "slug": "peugeot",
+      "logo": "https://cdn.simpleicons.org/peugeot/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 24,
+      "models": [
+        "301",
+        "308",
+        "3008",
+        "5008"
+      ],
+      "descEn": "Accessories compatible with Peugeot — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Peugeot — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-porsche",
+      "name": "Porsche",
+      "nameAr": "Porsche",
+      "slug": "porsche",
+      "logo": "https://cdn.simpleicons.org/porsche/ffffff",
+      "featured": true,
+      "hidden": false,
+      "order": 25,
+      "models": [
+        "911",
+        "Cayenne",
+        "Macan",
+        "Panamera",
+        "Taycan"
+      ],
+      "descEn": "Accessories compatible with Porsche — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Porsche — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-range-rover",
+      "name": "Range Rover",
+      "nameAr": "Range Rover",
+      "slug": "range-rover",
+      "logo": "https://cdn.jsdelivr.net/npm/simple-icons@13/icons/landrover.svg",
+      "featured": true,
+      "hidden": false,
+      "order": 26,
+      "models": [
+        "Evoque",
+        "Sport",
+        "Velar",
+        "Vogue"
+      ],
+      "descEn": "Accessories compatible with Range Rover — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Range Rover — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-renault",
+      "name": "Renault",
+      "nameAr": "Renault",
+      "slug": "renault",
+      "logo": "https://cdn.simpleicons.org/renault/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 27,
+      "models": [
+        "Megane",
+        "Duster",
+        "Logan",
+        "Kadjar"
+      ],
+      "descEn": "Accessories compatible with Renault — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Renault — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-seat",
+      "name": "SEAT",
+      "nameAr": "SEAT",
+      "slug": "seat",
+      "logo": "https://cdn.simpleicons.org/seat/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 28,
+      "models": [
+        "Leon",
+        "Ibiza",
+        "Ateca",
+        "Arona"
+      ],
+      "descEn": "Accessories compatible with SEAT — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع SEAT — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-skoda",
+      "name": "Skoda",
+      "nameAr": "Skoda",
+      "slug": "skoda",
+      "logo": "https://cdn.simpleicons.org/skoda/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 29,
+      "models": [
+        "Octavia",
+        "Superb",
+        "Kodiaq",
+        "Fabia"
+      ],
+      "descEn": "Accessories compatible with Skoda — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Skoda — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-soueast",
+      "name": "Soueast",
+      "nameAr": "Soueast",
+      "slug": "soueast",
+      "logo": "",
+      "featured": false,
+      "hidden": false,
+      "order": 30,
+      "models": [
+        "DX7",
+        "DX3",
+        "S07"
+      ],
+      "descEn": "Accessories compatible with Soueast — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Soueast — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-suzuki",
+      "name": "Suzuki",
+      "nameAr": "Suzuki",
+      "slug": "suzuki",
+      "logo": "https://cdn.simpleicons.org/suzuki/ffffff",
+      "featured": false,
+      "hidden": false,
+      "order": 31,
+      "models": [
+        "Swift",
+        "Vitara",
+        "Ciaz",
+        "Jimny"
+      ],
+      "descEn": "Accessories compatible with Suzuki — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Suzuki — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-toyota",
+      "name": "Toyota",
+      "nameAr": "Toyota",
+      "slug": "toyota",
+      "logo": "https://cdn.simpleicons.org/toyota/ffffff",
+      "featured": true,
+      "hidden": false,
+      "order": 32,
+      "models": [
+        "Corolla",
+        "Camry",
+        "RAV4",
+        "Land Cruiser",
+        "Yaris"
+      ],
+      "descEn": "Accessories compatible with Toyota — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Toyota — مقاسات مظبوطة وخامات تعيش."
+    },
+    {
+      "id": "brand-volkswagen",
+      "name": "Volkswagen",
+      "nameAr": "Volkswagen",
+      "slug": "volkswagen",
+      "logo": "https://cdn.simpleicons.org/volkswagen/ffffff",
+      "featured": true,
+      "hidden": false,
+      "order": 33,
+      "models": [
+        "Golf",
+        "Passat",
+        "Tiguan",
+        "Polo",
+        "Touareg"
+      ],
+      "descEn": "Accessories compatible with Volkswagen — precise fit, durable materials.",
+      "descAr": "إكسسوارات متوافقة مع Volkswagen — مقاسات مظبوطة وخامات تعيش."
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-floor-mats",
+      "name": "Floor Mats",
+      "nameAr": "دواسات أرضية",
+      "slug": "floor-mats",
+      "image": "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80",
+      "hidden": false,
+      "order": 1
+    },
+    {
+      "id": "cat-trunk-mats",
+      "name": "Trunk Mats",
+      "nameAr": "دواسات شنطة",
+      "slug": "trunk-mats",
+      "image": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80",
+      "hidden": false,
+      "order": 2
+    },
+    {
+      "id": "cat-dashboard-mats",
+      "name": "Dashboard Mats",
+      "nameAr": "دواسات تابلوه",
+      "slug": "dashboard-mats",
+      "image": "https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=900&q=80",
+      "hidden": false,
+      "order": 3
+    },
+    {
+      "id": "cat-sunshades",
+      "name": "Sunshades",
+      "nameAr": "شماسات",
+      "slug": "sunshades",
+      "image": "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=900&q=80",
+      "hidden": false,
+      "order": 4
+    },
+    {
+      "id": "cat-car-covers",
+      "name": "Car Covers",
+      "nameAr": "أغطية سيارات",
+      "slug": "car-covers",
+      "image": "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=80",
+      "hidden": false,
+      "order": 5
+    },
+    {
+      "id": "cat-steering-wheel-covers",
+      "name": "Steering Wheel Covers",
+      "nameAr": "أغطية دركسيون",
+      "slug": "steering-wheel-covers",
+      "image": "https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=900&q=80",
+      "hidden": false,
+      "order": 6
+    },
+    {
+      "id": "cat-key-covers",
+      "name": "Key Covers",
+      "nameAr": "أغطية مفاتيح",
+      "slug": "key-covers",
+      "image": "https://images.unsplash.com/photo-1621135802920-133df287f89c?auto=format&fit=crop&w=900&q=80",
+      "hidden": false,
+      "order": 7
+    },
+    {
+      "id": "cat-accessories",
+      "name": "Accessories",
+      "nameAr": "إكسسوارات",
+      "slug": "accessories",
+      "image": "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=900&q=80",
+      "hidden": false,
+      "order": 8
+    }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "slug": "precision-tpe-floor-mat-set",
+      "name": "Precision TPE Floor Mat Set",
+      "nameAr": "طقم دواسات TPE دقيق",
+      "category": "floor-mats",
+      "price": 2450,
+      "compareAt": 3100,
+      "stock": 24,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 1,
+      "images": [
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Graphite"
+      ],
+      "descAr": "طقم دواسات TPE مقصوص بالليزر على مقاس عربيتك بالظبط، حواف عالية تحجز المية والتراب، وسطح مانع للانزلاق.",
+      "descEn": "Precision TPE Floor Mat Set — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "TPE صديق للبيئة",
+          "kEn": "الخامة",
+          "vEn": "TPE صديق للبيئة"
+        },
+        {
+          "kAr": "القطع",
+          "vAr": "5 قطع",
+          "kEn": "القطع",
+          "vEn": "5 قطع"
+        },
+        {
+          "kAr": "التنضيف",
+          "vAr": "يتغسل بالماء",
+          "kEn": "التنضيف",
+          "vEn": "يتغسل بالماء"
+        },
+        {
+          "kAr": "الضمان",
+          "vAr": "سنة",
+          "kEn": "الضمان",
+          "vEn": "سنة"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "bmw",
+          "mercedes-benz",
+          "audi",
+          "volkswagen"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p2",
+      "slug": "leather-floor-mat-set",
+      "name": "Luxury Leather Floor Mat Set",
+      "nameAr": "طقم دواسات جلد فاخر",
+      "category": "floor-mats",
+      "price": 3890,
+      "compareAt": 4600,
+      "stock": 12,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 2,
+      "images": [
+        "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black / Red stitch",
+        "Black / Silver stitch"
+      ],
+      "descAr": "دواسات جلد فاخرة بخياطة يدوية وتغطية كاملة لأرضية العربية، شكل رياضي وحماية كاملة.",
+      "descEn": "Luxury Leather Floor Mat Set — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "جلد صناعي فاخر",
+          "kEn": "الخامة",
+          "vEn": "جلد صناعي فاخر"
+        },
+        {
+          "kAr": "القطع",
+          "vAr": "5 قطع",
+          "kEn": "القطع",
+          "vEn": "5 قطع"
+        },
+        {
+          "kAr": "الضمان",
+          "vAr": "سنتين",
+          "kEn": "الضمان",
+          "vEn": "سنتين"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "porsche",
+          "range-rover",
+          "mercedes-benz"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p3",
+      "slug": "all-weather-rubber-mats",
+      "name": "All-Weather Rubber Mats",
+      "nameAr": "دواسات مطاط لكل الفصول",
+      "category": "floor-mats",
+      "price": 1290,
+      "compareAt": 0,
+      "stock": 40,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 3,
+      "images": [
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Grey"
+      ],
+      "descAr": "دواسات مطاط تقيلة لكل الفصول، مجاري عميقة للمية والطين وثبات كامل تحت رجلك.",
+      "descEn": "All-Weather Rubber Mats — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "مطاط طبيعي",
+          "kEn": "الخامة",
+          "vEn": "مطاط طبيعي"
+        },
+        {
+          "kAr": "القطع",
+          "vAr": "4 قطع",
+          "kEn": "القطع",
+          "vEn": "4 قطع"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p4",
+      "slug": "custom-trunk-mat",
+      "name": "Custom Trunk Mat",
+      "nameAr": "دواسة شنطة على المقاس",
+      "category": "trunk-mats",
+      "price": 1650,
+      "compareAt": 1990,
+      "stock": 18,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 4,
+      "images": [
+        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1471479917193-f00955256257?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black"
+      ],
+      "descAr": "دواسة شنطة مقصوصة على المقاس، تحمي فرش الشنطة من المية والخدوش وسهلة التنضيف.",
+      "descEn": "Custom Trunk Mat — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "TPE",
+          "kEn": "الخامة",
+          "vEn": "TPE"
+        },
+        {
+          "kAr": "الحواف",
+          "vAr": "عالية 3 سم",
+          "kEn": "الحواف",
+          "vEn": "عالية 3 سم"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "toyota",
+          "kia",
+          "hyundai",
+          "byd"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p5",
+      "slug": "cargo-liner-pro",
+      "name": "Cargo Liner Pro",
+      "nameAr": "بطانة شنطة برو",
+      "category": "trunk-mats",
+      "price": 2100,
+      "compareAt": 0,
+      "stock": 9,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 5,
+      "images": [
+        "https://images.unsplash.com/photo-1471479917193-f00955256257?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Beige"
+      ],
+      "descAr": "بطانة شنطة كاملة بحواف جانبية، مثالية للرحلات ونقل الحاجات التقيلة.",
+      "descEn": "Cargo Liner Pro — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "PVC مقوى",
+          "kEn": "الخامة",
+          "vEn": "PVC مقوى"
+        },
+        {
+          "kAr": "مقاومة الماء",
+          "vAr": "كاملة",
+          "kEn": "مقاومة الماء",
+          "vEn": "كاملة"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "jeep",
+          "range-rover",
+          "ford"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p6",
+      "slug": "dashboard-mat-suede",
+      "name": "Suede Dashboard Mat",
+      "nameAr": "دواسة تابلوه شامواه",
+      "category": "dashboard-mats",
+      "price": 690,
+      "compareAt": 890,
+      "stock": 35,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 6,
+      "images": [
+        "https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Dark Grey"
+      ],
+      "descAr": "دواسة تابلوه شامواه تقلل انعكاس الشمس وتحمي التابلوه من التشقق والحرارة.",
+      "descEn": "Suede Dashboard Mat — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "شامواه",
+          "kEn": "الخامة",
+          "vEn": "شامواه"
+        },
+        {
+          "kAr": "التثبيت",
+          "vAr": "بدون لاصق",
+          "kEn": "التثبيت",
+          "vEn": "بدون لاصق"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p7",
+      "slug": "carbon-dashboard-cover",
+      "name": "Carbon Look Dashboard Cover",
+      "nameAr": "غطاء تابلوه كاربون",
+      "category": "dashboard-mats",
+      "price": 980,
+      "compareAt": 0,
+      "stock": 0,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 7,
+      "images": [
+        "https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Carbon Black"
+      ],
+      "descAr": "غطاء تابلوه بمظهر كاربون فايبر رياضي، قص دقيق لفتحات التكييف والسماعات.",
+      "descEn": "Carbon Look Dashboard Cover — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "ألياف صناعية",
+          "kEn": "الخامة",
+          "vEn": "ألياف صناعية"
+        },
+        {
+          "kAr": "الشكل",
+          "vAr": "Carbon",
+          "kEn": "الشكل",
+          "vEn": "Carbon"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "bmw",
+          "audi",
+          "cupra"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p8",
+      "slug": "thermal-shield-sunshade",
+      "name": "Thermal Shield Sunshade",
+      "nameAr": "شماسة عاكسة للحرارة",
+      "category": "sunshades",
+      "price": 590,
+      "compareAt": 750,
+      "stock": 60,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 8,
+      "images": [
+        "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Silver",
+        "Black"
+      ],
+      "descAr": "شماسة عاكسة للحرارة تخفض حرارة العربية من جوه بشكل ملحوظ، تتطوى في ثواني.",
+      "descEn": "Thermal Shield Sunshade — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "العزل",
+          "vAr": "طبقة ألومنيوم",
+          "kEn": "العزل",
+          "vEn": "طبقة ألومنيوم"
+        },
+        {
+          "kAr": "المقاس",
+          "vAr": "قابل للتعديل",
+          "kEn": "المقاس",
+          "vEn": "قابل للتعديل"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p9",
+      "slug": "magnetic-window-shades",
+      "name": "Magnetic Window Shades — Set of 4",
+      "nameAr": "ستائر شبابيك مغناطيسية",
+      "category": "sunshades",
+      "price": 1150,
+      "compareAt": 1400,
+      "stock": 22,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 9,
+      "images": [
+        "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black Mesh"
+      ],
+      "descAr": "ستائر شبك مغناطيسية للشبابيك، خصوصية وحماية من الشمس ولسه تقدر تفتح الشباك.",
+      "descEn": "Magnetic Window Shades — Set of 4 — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "القطع",
+          "vAr": "4",
+          "kEn": "القطع",
+          "vEn": "4"
+        },
+        {
+          "kAr": "التثبيت",
+          "vAr": "مغناطيس",
+          "kEn": "التثبيت",
+          "vEn": "مغناطيس"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "kia",
+          "hyundai",
+          "toyota",
+          "nissan",
+          "mg"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p10",
+      "slug": "premium-car-cover",
+      "name": "Premium All-Weather Car Cover",
+      "nameAr": "غطاء سيارة لكل الفصول",
+      "category": "car-covers",
+      "price": 3200,
+      "compareAt": 3950,
+      "stock": 14,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 10,
+      "images": [
+        "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Sedan",
+        "SUV"
+      ],
+      "descAr": "غطاء عربية كامل ضد الشمس والمطر والتراب، بطانة ناعمة من جوه متخدش الدهان.",
+      "descEn": "Premium All-Weather Car Cover — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الطبقات",
+          "vAr": "5 طبقات",
+          "kEn": "الطبقات",
+          "vEn": "5 طبقات"
+        },
+        {
+          "kAr": "مقاومة الماء",
+          "vAr": "عالية",
+          "kEn": "مقاومة الماء",
+          "vEn": "عالية"
+        },
+        {
+          "kAr": "الضمان",
+          "vAr": "سنة",
+          "kEn": "الضمان",
+          "vEn": "سنة"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p11",
+      "slug": "indoor-show-cover",
+      "name": "Indoor Show Cover",
+      "nameAr": "غطاء داخلي فاخر",
+      "category": "car-covers",
+      "price": 4500,
+      "compareAt": 0,
+      "stock": 6,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 11,
+      "images": [
+        "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Silver"
+      ],
+      "descAr": "غطاء داخلي فاخر للجراج والعرض، قماش مطاطي ياخد شكل العربية بالظبط.",
+      "descEn": "Indoor Show Cover — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "قماش مطاطي",
+          "kEn": "الخامة",
+          "vEn": "قماش مطاطي"
+        },
+        {
+          "kAr": "الاستخدام",
+          "vAr": "داخلي",
+          "kEn": "الاستخدام",
+          "vEn": "داخلي"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "porsche",
+          "bmw",
+          "mercedes-benz",
+          "audi"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p12",
+      "slug": "alcantara-steering-cover",
+      "name": "Alcantara Steering Wheel Cover",
+      "nameAr": "غطاء دركسيون ألكانتارا",
+      "category": "steering-wheel-covers",
+      "price": 850,
+      "compareAt": 1100,
+      "stock": 28,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 12,
+      "images": [
+        "https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Black / Red"
+      ],
+      "descAr": "غطاء دركسيون ألكانتارا بقبضة رياضية، إحساس فاخر وثبات في الإيد.",
+      "descEn": "Alcantara Steering Wheel Cover — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "ألكانتارا",
+          "kEn": "الخامة",
+          "vEn": "ألكانتارا"
+        },
+        {
+          "kAr": "القطر",
+          "vAr": "38 سم",
+          "kEn": "القطر",
+          "vEn": "38 سم"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p13",
+      "slug": "leather-steering-cover",
+      "name": "Hand-Stitched Leather Steering Cover",
+      "nameAr": "غطاء دركسيون جلد طبيعي",
+      "category": "steering-wheel-covers",
+      "price": 720,
+      "compareAt": 0,
+      "stock": 3,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 13,
+      "images": [
+        "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Brown"
+      ],
+      "descAr": "غطاء دركسيون جلد طبيعي بخياطة يدوية، بيتركب بإحكام من غير ما يزحلق.",
+      "descEn": "Hand-Stitched Leather Steering Cover — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "جلد طبيعي",
+          "kEn": "الخامة",
+          "vEn": "جلد طبيعي"
+        },
+        {
+          "kAr": "الخياطة",
+          "vAr": "يدوية",
+          "kEn": "الخياطة",
+          "vEn": "يدوية"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "volkswagen",
+          "skoda",
+          "seat",
+          "opel",
+          "peugeot"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p14",
+      "slug": "forged-carbon-key-shell",
+      "name": "Forged Carbon Key Shell",
+      "nameAr": "جراب مفتاح كاربون",
+      "category": "key-covers",
+      "price": 640,
+      "compareAt": 820,
+      "stock": 45,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 14,
+      "images": [
+        "https://images.unsplash.com/photo-1621135802920-133df287f89c?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Carbon Black",
+        "Carbon Red"
+      ],
+      "descAr": "جراب مفتاح كاربون فايبر حقيقي، خفيف وقوي وبيحمي الريموت من الخبطات.",
+      "descEn": "Forged Carbon Key Shell — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "كاربون فايبر",
+          "kEn": "الخامة",
+          "vEn": "كاربون فايبر"
+        },
+        {
+          "kAr": "الوزن",
+          "vAr": "18 جرام",
+          "kEn": "الوزن",
+          "vEn": "18 جرام"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "bmw",
+          "mercedes-benz",
+          "audi",
+          "porsche"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p15",
+      "slug": "leather-key-case",
+      "name": "Leather Key Case",
+      "nameAr": "جراب مفتاح جلد",
+      "category": "key-covers",
+      "price": 380,
+      "compareAt": 0,
+      "stock": 70,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 15,
+      "images": [
+        "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1621135802920-133df287f89c?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Tan"
+      ],
+      "descAr": "جراب مفتاح جلد أنيق بسلسلة معدن، حماية وشكل شيك في جيبك.",
+      "descEn": "Leather Key Case — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "جلد",
+          "kEn": "الخامة",
+          "vEn": "جلد"
+        },
+        {
+          "kAr": "الإغلاق",
+          "vAr": "سوستة",
+          "kEn": "الإغلاق",
+          "vEn": "سوستة"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p16",
+      "slug": "wireless-carplay-box",
+      "name": "Wireless CarPlay AI Box Pro",
+      "nameAr": "جهاز CarPlay وايرلس برو",
+      "category": "accessories",
+      "price": 6850,
+      "compareAt": 7900,
+      "stock": 11,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 16,
+      "images": [
+        "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1600661653561-629509216228?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "4GB / 64GB",
+        "8GB / 128GB"
+      ],
+      "descAr": "حوّل شاشة عربيتك لسمارت: CarPlay وAndroid Auto وايرلس وتطبيقات على الشاشة الأصلية.",
+      "descEn": "Wireless CarPlay AI Box Pro — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "النظام",
+          "vAr": "Android 13",
+          "kEn": "النظام",
+          "vEn": "Android 13"
+        },
+        {
+          "kAr": "التوصيل",
+          "vAr": "USB / Type-C",
+          "kEn": "التوصيل",
+          "vEn": "USB / Type-C"
+        },
+        {
+          "kAr": "الضمان",
+          "vAr": "سنة",
+          "kEn": "الضمان",
+          "vEn": "سنة"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p17",
+      "slug": "magnetic-vent-mount",
+      "name": "CNC Magnetic Vent Mount",
+      "nameAr": "حامل موبايل مغناطيسي",
+      "category": "accessories",
+      "price": 450,
+      "compareAt": 590,
+      "stock": 80,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 17,
+      "images": [
+        "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black",
+        "Silver"
+      ],
+      "descAr": "حامل موبايل مغناطيسي ألومنيوم، ثبات قوي حتى في المطبات وتركيب في ثانية.",
+      "descEn": "CNC Magnetic Vent Mount — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "ألومنيوم CNC",
+          "kEn": "الخامة",
+          "vEn": "ألومنيوم CNC"
+        },
+        {
+          "kAr": "المغناطيس",
+          "vAr": "N52",
+          "kEn": "المغناطيس",
+          "vEn": "N52"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p18",
+      "slug": "cabin-diffuser",
+      "name": "Anodized Cabin Diffuser",
+      "nameAr": "فواحة صالون معدنية",
+      "category": "accessories",
+      "price": 520,
+      "compareAt": 0,
+      "stock": 38,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 18,
+      "images": [
+        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Oud",
+        "Ocean",
+        "Leather"
+      ],
+      "descAr": "فواحة عربية معدنية بروائح فاخرة تدوم أسابيع، تصميم بسيط يليق بأي صالون.",
+      "descEn": "Anodized Cabin Diffuser — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "ألومنيوم",
+          "kEn": "الخامة",
+          "vEn": "ألومنيوم"
+        },
+        {
+          "kAr": "الدوام",
+          "vAr": "حتى 45 يوم",
+          "kEn": "الدوام",
+          "vEn": "حتى 45 يوم"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p19",
+      "slug": "led-interior-light-kit",
+      "name": "LED Interior Light Kit",
+      "nameAr": "طقم إضاءة داخلية LED",
+      "category": "accessories",
+      "price": 990,
+      "compareAt": 1250,
+      "stock": 26,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 19,
+      "images": [
+        "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Ice Blue",
+        "Warm White",
+        "RGB"
+      ],
+      "descAr": "طقم إضاءة داخلية LED بألوان قابلة للتغيير، تركيب سهل من غير قص أسلاك.",
+      "descEn": "LED Interior Light Kit — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "التحكم",
+          "vAr": "ريموت + تطبيق",
+          "kEn": "التحكم",
+          "vEn": "ريموت + تطبيق"
+        },
+        {
+          "kAr": "القطع",
+          "vAr": "4 شرائط",
+          "kEn": "القطع",
+          "vEn": "4 شرائط"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "all"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    },
+    {
+      "id": "p20",
+      "slug": "seat-back-organizer",
+      "name": "Seat Back Organizer",
+      "nameAr": "منظم ظهر كرسي",
+      "category": "accessories",
+      "price": 780,
+      "compareAt": 950,
+      "stock": 19,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 20,
+      "images": [
+        "https://images.unsplash.com/photo-1471479917193-f00955256257?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80"
+      ],
+      "options": [
+        "Black"
+      ],
+      "descAr": "منظم ظهر كرسي بجيوب متعددة وحامل تابلت، يخلي العربية مرتبة في السفر.",
+      "descEn": "Seat Back Organizer — premium quality, precise fit, cash on delivery.",
+      "specs": [
+        {
+          "kAr": "الخامة",
+          "vAr": "جلد صناعي",
+          "kEn": "الخامة",
+          "vEn": "جلد صناعي"
+        },
+        {
+          "kAr": "الجيوب",
+          "vAr": "8 جيوب",
+          "kEn": "الجيوب",
+          "vEn": "8 جيوب"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "toyota",
+          "kia",
+          "hyundai",
+          "jeep",
+          "chery",
+          "mg"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev-1",
+      "name": "أحمد م.",
+      "nameAr": "أحمد م.",
+      "product": "Precision TPE Floor Mat Set",
+      "productAr": "طقم دواسات TPE",
+      "image": "assets/reviews/review-1.svg",
+      "hidden": false,
+      "order": 1
+    },
+    {
+      "id": "rev-2",
+      "name": "سارة خ.",
+      "nameAr": "سارة خ.",
+      "product": "Premium Car Cover",
+      "productAr": "غطاء سيارة فاخر",
+      "image": "assets/reviews/review-2.svg",
+      "hidden": false,
+      "order": 2
+    },
+    {
+      "id": "rev-3",
+      "name": "كريم ع.",
+      "nameAr": "كريم ع.",
+      "product": "Fitment advice on WhatsApp",
+      "productAr": "مساعدة اختيار المقاس واتساب",
+      "image": "assets/reviews/review-3.svg",
+      "hidden": false,
+      "order": 3
+    },
+    {
+      "id": "rev-4",
+      "name": "محمود س.",
+      "nameAr": "محمود س.",
+      "product": "Forged Carbon Key Shell",
+      "productAr": "جراب مفتاح كاربون",
+      "image": "assets/reviews/review-4.svg",
+      "hidden": false,
+      "order": 4
+    },
+    {
+      "id": "rev-5",
+      "name": "نورهان أ.",
+      "nameAr": "نورهان أ.",
+      "product": "Thermal Shield Sunshade",
+      "productAr": "شماسة عاكسة للحرارة",
+      "image": "assets/reviews/review-5.svg",
+      "hidden": false,
+      "order": 5
+    },
+    {
+      "id": "rev-6",
+      "name": "عمر ف.",
+      "nameAr": "عمر ف.",
+      "product": "Repeat customer",
+      "productAr": "عميل متكرر",
+      "image": "assets/reviews/review-6.svg",
+      "hidden": false,
+      "order": 6
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-1",
+      "qEn": "How do I order?",
+      "qAr": "إزاي أطلب؟",
+      "aEn": "Add products to cart, then checkout or send the order on WhatsApp. Payment is cash on delivery.",
+      "aAr": "ضيف المنتجات للسلة وبعدين كمّل من صفحة إتمام الطلب أو ابعته واتساب. الدفع عند الاستلام.",
+      "hidden": false,
+      "order": 1
+    },
+    {
+      "id": "faq-2",
+      "qEn": "How long is shipping?",
+      "qAr": "الشحن بياخد قد إيه؟",
+      "aEn": "2–5 business days depending on governorate. Free over EGP 3,000.",
+      "aAr": "من 2 إلى 5 أيام عمل حسب المحافظة، ومجاني للطلبات فوق 3,000 جنيه.",
+      "hidden": false,
+      "order": 2
+    },
+    {
+      "id": "faq-3",
+      "qEn": "Will it fit my car?",
+      "qAr": "المنتج هيناسب عربيتي؟",
+      "aEn": "Every product lists compatible brands and years. Unsure? Message us your car model on WhatsApp.",
+      "aAr": "كل منتج مكتوب عليه الماركات والسنوات المتوافقة. لو مش متأكد ابعتلنا موديل عربيتك واتساب.",
+      "hidden": false,
+      "order": 3
+    },
+    {
+      "id": "faq-4",
+      "qEn": "Can I return or exchange?",
+      "qAr": "أقدر أرجع أو أبدل؟",
+      "aEn": "Yes, within 14 days if the product is in its original condition.",
+      "aAr": "أيوه، خلال 14 يوم لو المنتج بحالته الأصلية.",
+      "hidden": false,
+      "order": 4
+    },
+    {
+      "id": "faq-5",
+      "qEn": "Is there a warranty?",
+      "qAr": "فيه ضمان؟",
+      "aEn": "Selected products carry a warranty against manufacturing defects, stated in each product specs.",
+      "aAr": "منتجات مختارة عليها ضمان ضد عيوب الصناعة، ومدته مكتوبة في مواصفات كل منتج.",
+      "hidden": false,
+      "order": 5
+    },
+    {
+      "id": "faq-6",
+      "qEn": "Which governorates do you ship to?",
+      "qAr": "بتشحنوا لمحافظات إيه؟",
+      "aEn": "All Egyptian governorates.",
+      "aAr": "كل محافظات مصر.",
+      "hidden": false,
+      "order": 6
+    }
+  ],
+  "policies": {
+    "shipping": {
+      "titleEn": "Shipping Policy",
+      "titleAr": "سياسة الشحن",
+      "bodyEn": "We ship to all Egyptian governorates within 2–5 business days. Shipping fee EGP 120, free on orders over EGP 3,000. Cash or card on delivery. We call to confirm before shipping.",
+      "bodyAr": "بنشحن لكل محافظات مصر خلال 2–5 أيام عمل. رسوم الشحن 120 جنيه، ومجاني للطلبات فوق 3,000 جنيه. الدفع كاش أو بالكارت عند الاستلام، وبنكلمك للتأكيد قبل الشحن."
+    },
+    "returns": {
+      "titleEn": "Returns & Exchange",
+      "titleAr": "الاسترجاع والاستبدال",
+      "bodyEn": "Return or exchange within 14 days of delivery if the product is in original condition with all accessories. Manufacturing defects: return shipping is on us. Start via WhatsApp with your order number.",
+      "bodyAr": "تقدر ترجع أو تبدل خلال 14 يوم من الاستلام لو المنتج بحالته الأصلية وبكل ملحقاته. عيوب الصناعة: شحن الاسترجاع علينا. ابدأ من واتساب برقم الطلب."
+    },
+    "privacy": {
+      "titleEn": "Privacy Policy",
+      "titleAr": "سياسة الخصوصية",
+      "bodyEn": "We use your data (name, phone, address) only to deliver your order and contact you about it. We never sell it; it is shared only with the shipping company.",
+      "bodyAr": "بنستخدم بياناتك (الاسم، الموبايل، العنوان) لتوصيل طلبك والتواصل معاك بخصوصه فقط، ومش بنبيعها، وبتتشارك مع شركة الشحن بس."
+    },
+    "terms": {
+      "titleEn": "Terms of Service",
+      "titleAr": "الشروط والأحكام",
+      "bodyEn": "Prices are in EGP and may change. Orders are confirmed by phone call. Product photos are illustrative; colors may vary slightly.",
+      "bodyAr": "الأسعار بالجنيه المصري وقابلة للتغيير. تأكيد الطلب بيتم بمكالمة تليفونية. صور المنتجات توضيحية ودرجات الألوان قد تختلف بسيطاً."
+    },
+    "warranty": {
+      "titleEn": "Warranty",
+      "titleAr": "الضمان",
+      "bodyEn": "Selected products include warranty against manufacturing defects; duration is stated in each product specifications. Keep your order number as proof.",
+      "bodyAr": "منتجات مختارة تشمل ضمان ضد عيوب الصناعة، ومدته مكتوبة في مواصفات كل منتج. احتفظ برقم الطلب كإثبات."
+    }
+  }
+}

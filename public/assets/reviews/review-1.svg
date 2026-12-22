@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Customer review screenshot">
+<rect width="400" height="270" rx="18" fill="#0b141a"/>
+<rect width="400" height="58" fill="#1f2c34"/>
+<circle cx="356" cy="29" r="17" fill="#E3262E"/>
+<text x="356" y="36" text-anchor="middle" font-family="Arial" font-size="17" font-weight="bold" fill="#fff">أ</text>
+<text x="330" y="26" text-anchor="end" font-family="Arial" font-size="16" font-weight="bold" fill="#e9edef">أحمد م.</text>
+<text x="330" y="46" text-anchor="end" font-family="Arial" font-size="12" fill="#8696a0">متصل الآن</text>
+<rect x="36" y="78" width="330" height="172" rx="12" fill="#005c4b"/>
+<text x="330" y="112" text-anchor="end" font-family="Arial" font-size="17" fill="#e7ffdb"><tspan x="330" dy="0">الدواسات وصلت وركبت على</tspan><tspan x="330" dy="30">المقاس بالظبط، الخامة تقيلة</tspan><tspan x="330" dy="30">وشكلها فخم. شكراً AUTO ZONE</tspan><tspan x="330" dy="30">🙏</tspan></text>
+<text x="52" y="238" font-family="Arial" font-size="12" fill="#a7c4b5">10:24 ص ✓✓</text>
+</svg>

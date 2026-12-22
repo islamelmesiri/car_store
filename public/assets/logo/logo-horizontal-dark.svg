@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 120" role="img" aria-label="AUTO ZONE">
+<g fill="none" stroke-linecap="butt">
+  <path d="M 92.5 33.5 A 46 46 0 1 0 103 52" stroke="#E3262E" stroke-width="11"/>
+  <path d="M 97 24 L 90 40" stroke="#E3262E" stroke-width="7"/>
+  <g transform="skewX(-7) translate(8 0)">
+    <path d="M 42 90 L 60 34 L 78 90" stroke="#F5F5F2" stroke-width="10" stroke-linejoin="miter"/>
+    <path d="M 50.5 71 L 69.5 71" stroke="#E3262E" stroke-width="7"/>
+  </g>
+</g>
+
+<text x="138" y="76" font-family="'Space Grotesk',Arial,sans-serif" font-size="46" font-weight="700" letter-spacing="3" fill="#F5F5F2">AUTO <tspan fill="#E3262E">ZONE</tspan></text>
+</svg>

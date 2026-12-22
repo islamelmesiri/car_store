@@ -1,0 +1,379 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { localized, translate, type TranslationKey } from "@/lib/i18n";
+import {
+  DEFAULT_STORE,
+  cloneStore,
+  loadStore,
+  saveStore,
+  visible,
+} from "@/lib/store-data";
+import {
+  fetchStoreFromSupabase,
+  isSupabaseConfigured,
+  subscribeToStoreChanges,
+} from "@/lib/supabase";
+import { useHydrated } from "@/lib/use-local-storage";
+import type { Brand, CartItem, Category, Fitment, Lang, Product, StoreData } from "@/types/store";
+
+interface LightboxState {
+  src: string;
+  alt: string;
+}
+
+interface StoreContextValue {
+  store: StoreData;
+  ready: boolean;
+  lang: Lang;
+  isAr: boolean;
+  setLang: (lang: Lang) => void;
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
+  L: (obj: Record<string, unknown> | null | undefined, field: string) => string;
+  money: (value: number) => string;
+  brands: Brand[];
+  categories: Category[];
+  products: Product[];
+  brandBySlug: (slug?: string) => Brand | undefined;
+  categoryBySlug: (slug?: string) => Category | undefined;
+  productBySlug: (slug?: string) => Product | undefined;
+  brandName: (slug: string) => string;
+  categoryName: (slug: string) => string;
+  cart: CartItem[];
+  cartCount: number;
+  cartSubtotal: number;
+  shippingFee: number;
+  cartOpen: boolean;
+  setCartOpen: (open: boolean) => void;
+  addToCart: (id: string, qty?: number, option?: string, openDrawer?: boolean) => boolean;
+  setQty: (key: string, qty: number) => void;
+  removeLine: (key: string) => void;
+  clearCart: () => void;
+  cartLines: () => string[];
+  orderWhatsApp: () => void;
+  fitment: Fitment;
+  setFitment: (fitment: Fitment) => void;
+  toast: (message: string) => void;
+  toastMessage: string;
+  lightbox: LightboxState | null;
+  setLightbox: (lightbox: LightboxState | null) => void;
+  waLink: (message: string) => string;
+  refreshStore: () => void;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+function readJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const hydrated = useHydrated();
+  // Remount once after hydration so localStorage-backed state can be read in
+  // state initializers without a server/client markup mismatch.
+  return (
+    <StoreProviderInner key={hydrated ? "client" : "server"} hydrated={hydrated}>
+      {children}
+    </StoreProviderInner>
+  );
+}
+
+function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydrated: boolean }) {
+  const [store, setStore] = useState<StoreData>(() =>
+    hydrated ? loadStore() : cloneStore(DEFAULT_STORE),
+  );
+  const ready = hydrated;
+  const [lang, setLangState] = useState<Lang>(() => {
+    if (!hydrated) return "ar";
+    const saved = window.localStorage.getItem("za_lang");
+    return saved === "en" || saved === "ar" ? saved : "ar";
+  });
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    hydrated ? readJSON<CartItem[]>("za_cart", []) : [],
+  );
+  const [fitment, setFitmentState] = useState<Fitment>(() =>
+    hydrated ? readJSON<Fitment>("za_fitment", {}) : {},
+  );
+  const [cartOpen, setCartOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+
+  const isAr = lang === "ar";
+  const t = useCallback(
+    (key: TranslationKey, vars?: Record<string, string | number>) => translate(lang, key, vars),
+    [lang],
+  );
+  const L = useCallback(
+    (obj: Record<string, unknown> | null | undefined, field: string) => localized(lang, obj, field),
+    [lang],
+  );
+  const money = useCallback(
+    (value: number) =>
+      isAr
+        ? `${Number(value).toLocaleString("ar-EG")} ج.م`
+        : `${store.settings.currency} ${Number(value).toLocaleString("en-US")}`,
+    [isAr, store.settings.currency],
+  );
+
+  const brands = useMemo(() => visible(store.brands), [store.brands]);
+  const categories = useMemo(() => visible(store.categories), [store.categories]);
+  const products = useMemo(() => visible(store.products), [store.products]);
+
+  const brandBySlug = useCallback(
+    (slug?: string) => store.brands.find((brand) => brand.slug === slug),
+    [store.brands],
+  );
+  const categoryBySlug = useCallback(
+    (slug?: string) => store.categories.find((category) => category.slug === slug),
+    [store.categories],
+  );
+  const productBySlug = useCallback(
+    (slug?: string) => products.find((product) => product.slug === slug),
+    [products],
+  );
+  const brandName = useCallback(
+    (slug: string) => {
+      const brand = brandBySlug(slug);
+      return brand ? L(brand as unknown as Record<string, unknown>, "name") : slug;
+    },
+    [L, brandBySlug],
+  );
+  const categoryName = useCallback(
+    (slug: string) => {
+      const category = categoryBySlug(slug);
+      return category ? L(category as unknown as Record<string, unknown>, "name") : slug;
+    },
+    [L, categoryBySlug],
+  );
+
+  const toast = useCallback((message: string) => {
+    window.clearTimeout(toastTimer.current);
+    setToastMessage(message);
+    toastTimer.current = window.setTimeout(() => setToastMessage(""), 2800);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || !isSupabaseConfigured) return;
+    const isPreview = new URLSearchParams(window.location.search).get("preview") === "1";
+    if (isPreview) return;
+
+    let cancelled = false;
+    fetchStoreFromSupabase()
+      .then((remote) => {
+        if (!cancelled && remote) {
+          setStore(remote);
+          saveStore(remote);
+        }
+      })
+      .catch(() => undefined);
+
+    const unsubscribe = subscribeToStoreChanges((remote) => {
+      setStore(remote);
+      saveStore(remote);
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [hydrated]);
+
+  useEffect(() => {
+    const colors = store.settings.colors || ({} as StoreData["settings"]["colors"]);
+    const root = document.documentElement;
+    if (colors.bg) root.style.setProperty("--bg", colors.bg);
+    if (colors.surface) root.style.setProperty("--surface", colors.surface);
+    if (colors.graphite) root.style.setProperty("--graphite", colors.graphite);
+    if (colors.text) root.style.setProperty("--text", colors.text);
+    if (colors.muted) root.style.setProperty("--muted", colors.muted);
+    if (colors.accent) root.style.setProperty("--red", colors.accent);
+    root.lang = lang;
+    root.dir = isAr ? "rtl" : "ltr";
+  }, [isAr, lang, store.settings.colors]);
+
+  useEffect(() => {
+    document.body.classList.toggle("no-scroll", cartOpen || Boolean(lightbox));
+    return () => document.body.classList.remove("no-scroll");
+  }, [cartOpen, lightbox]);
+
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    window.localStorage.setItem("za_lang", next);
+  }, []);
+
+  const persistCart = useCallback((next: CartItem[]) => {
+    setCart(next);
+    window.localStorage.setItem("za_cart", JSON.stringify(next));
+  }, []);
+
+  const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.qty, 0), [cart]);
+  const cartSubtotal = useMemo(
+    () =>
+      cart.reduce((sum, item) => {
+        const product = products.find((candidate) => candidate.id === item.id);
+        return sum + (product ? product.price * item.qty : 0);
+      }, 0),
+    [cart, products],
+  );
+  const shippingFee =
+    cart.length === 0 || cartSubtotal >= store.settings.freeShippingOver
+      ? 0
+      : store.settings.shippingFee;
+
+  const addToCart = useCallback(
+    (id: string, qty = 1, option = "", openDrawer = true) => {
+      const product = products.find((candidate) => candidate.id === id);
+      if (!product || product.stock <= 0) {
+        toast(t("unavailable"));
+        return false;
+      }
+      const key = `${id}|${option}`;
+      const existing = cart.find((item) => item.key === key);
+      const next = existing
+        ? cart.map((item) =>
+            item.key === key ? { ...item, qty: Math.min(item.qty + qty, product.stock) } : item,
+          )
+        : [...cart, { key, id, qty: Math.min(qty, product.stock), option }];
+      persistCart(next);
+      toast(t("added"));
+      if (openDrawer) setCartOpen(true);
+      return true;
+    },
+    [cart, persistCart, products, t, toast],
+  );
+
+  const setQty = useCallback(
+    (key: string, qty: number) => {
+      const next = cart.map((item) => {
+        if (item.key !== key) return item;
+        const product = products.find((candidate) => candidate.id === item.id);
+        return { ...item, qty: Math.max(1, Math.min(qty, product ? product.stock : qty)) };
+      });
+      persistCart(next);
+    },
+    [cart, persistCart, products],
+  );
+
+  const removeLine = useCallback(
+    (key: string) => persistCart(cart.filter((item) => item.key !== key)),
+    [cart, persistCart],
+  );
+  const clearCart = useCallback(() => persistCart([]), [persistCart]);
+
+  const cartLines = useCallback(
+    () =>
+      cart
+        .map((item) => {
+          const product = products.find((candidate) => candidate.id === item.id);
+          if (!product) return "";
+          const name = L(product as unknown as Record<string, unknown>, "name");
+          return `• ${name}${item.option ? ` (${item.option})` : ""} × ${item.qty} = ${money(product.price * item.qty)}`;
+        })
+        .filter(Boolean),
+    [L, cart, money, products],
+  );
+
+  const waLink = useCallback(
+    (message: string) =>
+      `https://wa.me/${store.settings.whatsapp}?text=${encodeURIComponent(message)}`,
+    [store.settings.whatsapp],
+  );
+
+  const orderWhatsApp = useCallback(() => {
+    if (!cart.length) {
+      toast(t("emptyCart"));
+      return;
+    }
+    const message = `${isAr ? "طلب جديد من" : "New order from"} ${store.settings.storeName}:\n${cartLines().join("\n")}\n${t("shipping")}: ${shippingFee === 0 ? t("free") : money(shippingFee)}\n${t("totalCod")}: ${money(cartSubtotal + shippingFee)}`;
+    window.open(waLink(message), "_blank", "noopener,noreferrer");
+  }, [cart.length, cartLines, cartSubtotal, isAr, money, shippingFee, store.settings.storeName, t, toast, waLink]);
+
+  const setFitment = useCallback((next: Fitment) => {
+    setFitmentState(next);
+    window.localStorage.setItem("za_fitment", JSON.stringify(next));
+  }, []);
+
+  const refreshStore = useCallback(() => {
+    if (!isSupabaseConfigured) {
+      setStore(loadStore());
+      return;
+    }
+    fetchStoreFromSupabase()
+      .then((remote) => {
+        if (remote) {
+          setStore(remote);
+          saveStore(remote);
+        } else {
+          setStore(loadStore());
+        }
+      })
+      .catch(() => setStore(loadStore()));
+  }, []);
+
+  const value: StoreContextValue = {
+    store,
+    ready,
+    lang,
+    isAr,
+    setLang,
+    t,
+    L,
+    money,
+    brands,
+    categories,
+    products,
+    brandBySlug,
+    categoryBySlug,
+    productBySlug,
+    brandName,
+    categoryName,
+    cart,
+    cartCount,
+    cartSubtotal,
+    shippingFee,
+    cartOpen,
+    setCartOpen,
+    addToCart,
+    setQty,
+    removeLine,
+    clearCart,
+    cartLines,
+    orderWhatsApp,
+    fitment,
+    setFitment,
+    toast,
+    toastMessage,
+    lightbox,
+    setLightbox,
+    waLink,
+    refreshStore,
+  };
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): StoreContextValue {
+  const context = useContext(StoreContext);
+  if (!context) throw new Error("useStore must be used inside StoreProvider");
+  return context;
+}
+
+export function useDocumentTitle(title: string) {
+  useEffect(() => {
+    if (title) document.title = title;
+  }, [title]);
+}

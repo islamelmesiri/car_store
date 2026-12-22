@@ -1,0 +1,606 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { assetPath, discount, fitBrands } from "@/lib/store-data";
+import { createSupabaseOrder, isSupabaseConfigured } from "@/lib/supabase";
+import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
+import type { LocalOrder } from "@/types/store";
+import { NotFoundContent } from "./home-shop";
+import { useDocumentTitle, useStore } from "./store-provider";
+import { FitmentNote, ProductGrid, StockLabel } from "./ui";
+
+const asRecord = (value: unknown) => value as Record<string, unknown>;
+
+export function ProductPage({ slug }: { slug: string }) {
+  return <ProductDetails key={slug} slug={slug} />;
+}
+
+function ProductDetails({ slug }: { slug: string }) {
+  const {
+    L,
+    addToCart,
+    brands,
+    categoryName,
+    isAr,
+    money,
+    productBySlug,
+    products,
+    setCartOpen,
+    setLightbox,
+    store,
+    t,
+    waLink,
+  } = useStore();
+  const router = useRouter();
+  const product = productBySlug(slug);
+  const [qty, setQty] = useState(1);
+  const [option, setOption] = useState(product?.options?.[0] || "");
+  const [imageIndex, setImageIndex] = useState(0);
+
+  useDocumentTitle(
+    product ? `${L(asRecord(product), "name")} — ${store.settings.storeName}` : t("notFound"),
+  );
+
+  useEffect(() => {
+    if (!product) return;
+    try {
+      const recent = (JSON.parse(window.localStorage.getItem("za_recent") || "[]") as string[]).filter(
+        (id) => id !== product.id,
+      );
+      recent.unshift(product.id);
+      window.localStorage.setItem("za_recent", JSON.stringify(recent.slice(0, 8)));
+    } catch {
+      // Recently viewed is optional local state.
+    }
+  }, [product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!product) return <NotFoundContent />;
+
+  const off = discount(product);
+  const related = products
+    .filter((candidate) => candidate.id !== product.id && candidate.category === product.category)
+    .slice(0, 4);
+  const compatibleBrands = fitBrands(product).includes("all")
+    ? brands
+    : brands.filter((brand) => fitBrands(product).includes(brand.slug));
+  const fit = product.fitment;
+  const name = L(asRecord(product), "name");
+  const currentImage = assetPath(product.images[imageIndex] || product.images[0]);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    description: L(asRecord(product), "desc"),
+    image: product.images,
+    sku: product.id,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: store.settings.currency,
+      price: product.price,
+      availability:
+        product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+  };
+
+  return (
+    <div className="wrap">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <nav className="crumbs">
+        <Link href="/">{t("home")}</Link> / <Link href="/shop">{t("shop")}</Link> /{" "}
+        <Link href={`/collections/${product.category}`}>{categoryName(product.category)}</Link> / {name}
+      </nav>
+      <div className="product-layout">
+        <div>
+          <button
+            className="gallery-main"
+            onClick={() => setLightbox({ src: currentImage, alt: name })}
+            aria-label={t("zoom")}
+          >
+            {off ? <span className="badge">-{off}%</span> : null}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={currentImage} alt={name} />
+          </button>
+          <div className="thumbs">
+            {product.images.map((src, index) => (
+              <button
+                key={`${src}-${index}`}
+                className={index === imageIndex ? "on" : ""}
+                onClick={() => setImageIndex(index)}
+                aria-label={String(index + 1)}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={assetPath(src)} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+          <p className="muted small">{t("zoom")}</p>
+        </div>
+        <div>
+          <span className="eyebrow">{categoryName(product.category)}</span>
+          <h1 className="product-title">{name}</h1>
+          <div className="price product-price">
+            {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
+            {money(product.price)}{" "}
+            {off ? (
+              <span className="save-badge">
+                {isAr ? "وفّر" : "Save"} {money(product.compareAt - product.price)} ({off}%)
+              </span>
+            ) : null}
+          </div>
+          <p className="stock-line">
+            <StockLabel product={product} />
+          </p>
+          <FitmentNote product={product} />
+          <p className="muted">{L(asRecord(product), "desc")}</p>
+          {product.options?.length ? (
+            <>
+              <h4 className="opt-title">{t("option")}</h4>
+              <div className="opts">
+                {product.options.map((item) => (
+                  <button
+                    key={item}
+                    className={`opt ${item === option ? "on" : ""}`}
+                    onClick={() => setOption(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+          <h4>{t("quantity")}</h4>
+          <div className="qty qty-lg">
+            <button onClick={() => setQty((value) => Math.max(1, value - 1))} aria-label="-">
+              −
+            </button>
+            <span>{qty}</span>
+            <button
+              onClick={() => setQty((value) => Math.min(value + 1, Math.max(product.stock, 1)))}
+              aria-label="+"
+            >
+              +
+            </button>
+          </div>
+          <div className="buy-row">
+            <button
+              className="btn"
+              disabled={product.stock <= 0}
+              onClick={() => addToCart(product.id, qty, option)}
+            >
+              {product.stock <= 0 ? t("soldOut") : t("addToCart")}
+            </button>
+            <button
+              className="btn ghost"
+              disabled={product.stock <= 0}
+              onClick={() => {
+                if (addToCart(product.id, qty, option, false)) {
+                  setCartOpen(false);
+                  router.push("/checkout");
+                }
+              }}
+            >
+              {t("buyNow")}
+            </button>
+          </div>
+          <a
+            className="help-link"
+            href={waLink(
+              `${isAr ? "مرحباً، محتاج مساعدة في اختيار: " : "Hello, I need help choosing: "}${name}`,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            💬 {t("helpChoose")}
+          </a>
+          <p className="muted small trust-line">
+            🚚 {t("shipping")}: {L(asRecord(store.settings), "shippingDays")} · 💵 {t("codNote")} · ↩️{" "}
+            {isAr ? "استرجاع خلال 14 يوم" : "14-day returns"}
+          </p>
+          <h3 className="display specs-title">{t("specs")}</h3>
+          <table className="specs">
+            <tbody>
+              {(product.specs || []).map((spec, index) => (
+                <tr key={index}>
+                  <td>{isAr ? spec.kAr : spec.kEn}</td>
+                  <td>{isAr ? spec.vAr : spec.vEn}</td>
+                </tr>
+              ))}
+              <tr>
+                <td>{t("fitYear")}</td>
+                <td>
+                  {fit?.yearFrom || 2015} – {fit?.yearTo || 2026}
+                </td>
+              </tr>
+              {fit?.models?.length ? (
+                <tr>
+                  <td>{t("fitModel")}</td>
+                  <td>{fit.models.join("، ")}</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+          <h3 className="display specs-title">{t("compatible")}</h3>
+          <div className="compat">
+            {compatibleBrands.map((brand) => (
+              <Link key={brand.slug} href={`/cars/${brand.slug}`}>
+                {L(asRecord(brand), "name")}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+      {related.length ? (
+        <section className="page-body">
+          <div className="section-head">
+            <h2>{t("related")}</h2>
+          </div>
+          <ProductGrid products={related} />
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+const GOVERNORATES = [
+  "القاهرة", "الجيزة", "الإسكندرية", "الدقهلية", "الشرقية", "الغربية", "المنوفية",
+  "القليوبية", "البحيرة", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا",
+  "الأقصر", "أسوان", "بورسعيد", "الإسماعيلية", "السويس", "دمياط", "كفر الشيخ",
+  "مطروح", "البحر الأحمر", "شمال سيناء", "جنوب سيناء", "الوادي الجديد", "أخرى",
+];
+
+export function CheckoutPage() {
+  const { fitment } = useStore();
+  return (
+    <CheckoutForm
+      key={`${fitment.brand || ""}|${fitment.model || ""}|${fitment.year || ""}`}
+    />
+  );
+}
+
+function CheckoutForm() {
+  const {
+    L,
+    brandBySlug,
+    brandName,
+    brands,
+    cart,
+    cartLines,
+    cartSubtotal,
+    clearCart,
+    fitment,
+    isAr,
+    money,
+    orderWhatsApp,
+    products,
+    shippingFee,
+    store,
+    t,
+    toast,
+    waLink,
+  } = useStore();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [governorate, setGovernorate] = useState("");
+  const [address, setAddress] = useState("");
+  const [carBrand, setCarBrand] = useState(fitment.brand || "");
+  const [carModel, setCarModel] = useState(fitment.model || "");
+  const [carYear, setCarYear] = useState(fitment.year || "");
+  const [notes, setNotes] = useState("");
+  const [errors, setErrors] = useState<Record<string, boolean>>({});
+  const [placingOrder, setPlacingOrder] = useState(false);
+
+  useDocumentTitle(`${t("checkoutTitle")} — ${store.settings.storeName}`);
+
+  const selectedBrand = brandBySlug(carBrand);
+  const total = cartSubtotal + shippingFee;
+
+  const placeOrder = async (event: FormEvent) => {
+    event.preventDefault();
+    const checks = {
+      name: name.trim().length >= 3,
+      phone: /^01[0125]\d{8}$/.test(phone.trim()),
+      governorate: Boolean(governorate),
+      address: address.trim().length >= 8,
+    };
+    setErrors({
+      name: !checks.name,
+      phone: !checks.phone,
+      governorate: !checks.governorate,
+      address: !checks.address,
+    });
+    if (!Object.values(checks).every(Boolean)) {
+      toast(t("checkFields"));
+      return;
+    }
+
+    const car = [carBrand ? brandName(carBrand) : "", carModel, carYear].filter(Boolean).join(" ");
+    setPlacingOrder(true);
+
+    let orderNo = `AZ-${Date.now().toString().slice(-6)}`;
+    let orderSubtotal = cartSubtotal;
+    let orderShippingFee = shippingFee;
+    let orderTotal = total;
+    let orderLines = cartLines();
+
+    if (isSupabaseConfigured) {
+      try {
+        const created = await createSupabaseOrder({
+          customerName: name.trim(),
+          phone: phone.trim(),
+          governorate,
+          address: address.trim(),
+          notes: notes.trim(),
+          carBrand: carBrand ? brandName(carBrand) : "",
+          carModel,
+          carYear: carYear ? Number(carYear) : null,
+          items: cart.map((item) => ({ id: item.id, qty: item.qty, option: item.option })),
+        });
+        orderNo = created.order_number;
+        orderSubtotal = Number(created.subtotal);
+        orderShippingFee = Number(created.shipping_fee);
+        orderTotal = Number(created.total);
+        orderLines = created.items.map(
+          (item) =>
+            `• ${isAr ? item.nameAr || item.name : item.name}${item.option ? ` (${item.option})` : ""} × ${item.quantity} = ${money(Number(item.line_total))}`,
+        );
+      } catch (error) {
+        setPlacingOrder(false);
+        toast(error instanceof Error ? error.message : t("checkFields"));
+        return;
+      }
+    }
+
+    const totalText = money(orderTotal);
+    const message = `${isAr ? "طلب جديد" : "New order"} ${orderNo} ${isAr ? "من" : "from"} ${store.settings.storeName} (${isAr ? "دفع عند الاستلام" : "COD"}):\n${orderLines.join("\n")}\n${t("subtotal")}: ${money(orderSubtotal)}\n${t("shipping")}: ${orderShippingFee === 0 ? t("free") : money(orderShippingFee)}\n${t("totalCod")}: ${totalText}\n---\n${t("fullName")}: ${name.trim()}\n${t("phone")}: ${phone.trim()}\n${t("governorate")}: ${governorate}\n${t("address")}: ${address.trim()}${car ? `\n${isAr ? "السيارة" : "Car"}: ${car}` : ""}${notes.trim() ? `\n${t("notes")}: ${notes.trim()}` : ""}`;
+    const link = waLink(message);
+    const order: LocalOrder = {
+      orderNo,
+      name: name.trim(),
+      phone: phone.trim(),
+      gov: governorate,
+      address: address.trim(),
+      car,
+      notes: notes.trim(),
+      total: totalText,
+      summary: message,
+      waLink: link,
+      items: orderLines,
+      at: new Date().toISOString(),
+    };
+    try {
+      const orders = JSON.parse(window.localStorage.getItem("az_orders") || "[]") as LocalOrder[];
+      orders.push(order);
+      window.localStorage.setItem("az_orders", JSON.stringify(orders));
+      window.localStorage.setItem("az_last_order", JSON.stringify(order));
+    } catch {
+      // WhatsApp remains the customer-facing order channel.
+    }
+    window.open(link, "_blank", "noopener,noreferrer");
+    clearCart();
+    router.push("/order-success");
+  };
+
+  if (!cart.length) {
+    return (
+      <div className="wrap">
+        <div className="empty page-empty">
+          <h3>{t("emptyCart")}</h3>
+          <p className="muted">{t("emptyCartHint")}</p>
+          <br />
+          <Link className="btn" href="/shop">
+            {t("shopAll")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="wrap">
+      <div className="page-head">
+        <span className="eyebrow">{t("checkoutTitle")}</span>
+        <h1>{t("checkoutTitle")}</h1>
+      </div>
+      <div className="two-col">
+        <form className="panel" onSubmit={placeOrder} noValidate>
+          <h3 className="display panel-title">{t("deliveryData")}</h3>
+          <div className="field">
+            <label htmlFor="co-name">{t("fullName")} *</label>
+            <input
+              id="co-name"
+              autoComplete="name"
+              placeholder={isAr ? "مثال: أحمد محمد" : "e.g. Ahmed Mohamed"}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+            <div className="err" style={{ display: errors.name ? "block" : "none" }}>
+              {t("errName")}
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="co-phone">{t("phone")} *</label>
+            <input
+              id="co-phone"
+              autoComplete="tel"
+              placeholder="01xxxxxxxxx"
+              inputMode="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+            />
+            <div className="err" style={{ display: errors.phone ? "block" : "none" }}>
+              {t("errPhone")}
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="co-gov">{t("governorate")} *</label>
+            <select id="co-gov" value={governorate} onChange={(event) => setGovernorate(event.target.value)}>
+              <option value="">{t("choose")}</option>
+              {GOVERNORATES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <div className="err" style={{ display: errors.governorate ? "block" : "none" }}>
+              {t("errGov")}
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="co-address">{t("address")} *</label>
+            <textarea
+              id="co-address"
+              rows={2}
+              autoComplete="street-address"
+              placeholder={isAr ? "الشارع، رقم العمارة، علامة مميزة" : "Street, building, landmark"}
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+            />
+            <div className="err" style={{ display: errors.address ? "block" : "none" }}>
+              {t("errAddress")}
+            </div>
+          </div>
+          <h4 className="opt-title">{t("carInfo")}</h4>
+          <div className="fit-grid checkout-car">
+            <div>
+              <label htmlFor="co-brand">{t("fitBrand")}</label>
+              <select
+                id="co-brand"
+                value={carBrand}
+                onChange={(event) => {
+                  setCarBrand(event.target.value);
+                  setCarModel("");
+                }}
+              >
+                <option value="">{t("choose")}</option>
+                {brands.map((brand) => (
+                  <option key={brand.slug} value={brand.slug}>
+                    {L(asRecord(brand), "name")}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="co-model">{t("fitModel")}</label>
+              <select id="co-model" value={carModel} onChange={(event) => setCarModel(event.target.value)}>
+                <option value="">{t("allModels")}</option>
+                {(selectedBrand?.models || []).map((model) => (
+                  <option key={model} value={model}>
+                    {model}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="co-year">{t("fitYear")}</label>
+              <input
+                id="co-year"
+                type="number"
+                min={1990}
+                max={2027}
+                value={carYear}
+                placeholder="2022"
+                onChange={(event) => setCarYear(event.target.value)}
+              />
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="co-notes">{t("notes")}</label>
+            <textarea id="co-notes" rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} />
+          </div>
+          <p className="cod-note">💵 {t("codNote")}</p>
+          <button className="btn block" type="submit" disabled={placingOrder}>
+            {placingOrder ? t("loading") : `${t("placeOrder")} — ${money(total)}`}
+          </button>
+          <button className="btn ghost block" type="button" onClick={orderWhatsApp}>
+            {t("orderWa")}
+          </button>
+        </form>
+        <aside className="panel">
+          <h3 className="display panel-title">{t("orderSummary")}</h3>
+          {cart.map((item) => {
+            const product = products.find((candidate) => candidate.id === item.id);
+            if (!product) return null;
+            return (
+              <div className="summary-line" key={item.key}>
+                <span>
+                  {L(asRecord(product), "name")}
+                  {item.option ? <small className="muted"> ({item.option})</small> : null} × {item.qty}
+                </span>
+                <b>{money(product.price * item.qty)}</b>
+              </div>
+            );
+          })}
+          <div className="totals totals-mt">
+            <div>
+              <span className="muted">{t("subtotal")}</span>
+              <span>{money(cartSubtotal)}</span>
+            </div>
+            <div>
+              <span className="muted">{t("shipping")}</span>
+              <span>{shippingFee === 0 ? t("free") : money(shippingFee)}</span>
+            </div>
+            <div className="grand">
+              <span>{t("totalCod")}</span>
+              <span>{money(total)}</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export function OrderSuccessPage() {
+  const { store, t, toast } = useStore();
+  const hydrated = useHydrated();
+  const order = useLocalStorageJSON<LocalOrder | null>("az_last_order", null);
+  useDocumentTitle(`${t("orderReady")} — ${store.settings.storeName}`);
+
+  const copySummary = async () => {
+    if (order && navigator.clipboard) {
+      await navigator.clipboard.writeText(order.summary);
+      toast(t("copied"));
+    }
+  };
+
+  if (!hydrated) {
+    return (
+      <div className="wrap" style={{ padding: "40px 24px" }}>
+        <div className="skeleton" />
+      </div>
+    );
+  }
+  if (!order) return <NotFoundContent />;
+
+  return (
+    <div className="wrap">
+      <div className="success">
+        <div className="big">✅</div>
+        <h1 className="display success-title">{t("orderReady")}</h1>
+        <p className="muted success-hint">
+          {t("orderNo")}: <b className="white">{order.orderNo}</b> · {t("totalCod")}:{" "}
+          <b className="white">{order.total}</b>
+          <br />
+          {t("orderReadyHint")}
+        </p>
+        <div className="success-actions">
+          <a className="btn" href={order.waLink} target="_blank" rel="noopener noreferrer">
+            {t("sendWa")}
+          </a>
+          <button className="btn ghost" onClick={copySummary}>
+            {t("copySummary")}
+          </button>
+          <Link className="btn ghost" href="/shop">
+            {t("continueShopping")}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

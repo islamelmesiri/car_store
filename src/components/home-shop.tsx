@@ -1,0 +1,637 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { assetPath, compatible, discount, visible } from "@/lib/store-data";
+import { createNewsletterLead } from "@/lib/supabase";
+import { useLocalStorageJSON } from "@/lib/use-local-storage";
+import { useDocumentTitle, useStore } from "./store-provider";
+import {
+  BannerSection,
+  BrandCard,
+  EmptyState,
+  FaqItem,
+  FitmentBar,
+  ProductGrid,
+  ReviewCard,
+  Slider,
+} from "./ui";
+
+const asRecord = (value: unknown) => value as Record<string, unknown>;
+
+export function HomePage() {
+  const { L, brands, categories, isAr, products, store, t, toast } = useStore();
+  const [email, setEmail] = useState("");
+  const recentIds = useLocalStorageJSON<string[]>("za_recent", []);
+  const hero = store.hero;
+  const homeTexts = store.homeTexts;
+  const best = products.filter((product) => product.bestSeller).slice(0, 8);
+  const reviews = visible(store.reviews);
+  const banners = visible(store.banners);
+  const recentProducts = recentIds
+    .map((id) => products.find((product) => product.id === id))
+    .filter(Boolean)
+    .slice(0, 4);
+
+  useDocumentTitle(L(asRecord(store.settings), "seoTitle"));
+
+  const subscribe = async (event: FormEvent) => {
+    event.preventDefault();
+    const value = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      toast(t("badEmail"));
+      return;
+    }
+    try {
+      const list = JSON.parse(window.localStorage.getItem("za_newsletter") || "[]") as unknown[];
+      list.push({ email: value, at: new Date().toISOString() });
+      window.localStorage.setItem("za_newsletter", JSON.stringify(list));
+    } catch {
+      // Newsletter storage is local-only, as in the original.
+    }
+    try {
+      await createNewsletterLead(value);
+    } catch (error) {
+      console.error("Supabase newsletter insert failed", error);
+    }
+    toast(t("subscribed"));
+    setEmail("");
+  };
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    name: store.settings.storeName,
+    description: L(asRecord(store.settings), "seoDesc"),
+    telephone: store.settings.phone,
+    email: store.settings.email,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: L(asRecord(store.settings), "address"),
+      addressCountry: "EG",
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <section className="hero">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="bg" id="hero-bg" src={assetPath(hero.image)} alt="" fetchPriority="high" />
+        <div className="wrap hero-in">
+          <span className="eyebrow hero-anim">{L(asRecord(hero), "eyebrow")}</span>
+          <h1 className="hero-anim">{L(asRecord(hero), "title")}</h1>
+          <p className="hero-anim">{L(asRecord(hero), "subtitle")}</p>
+          <div className="hero-cta hero-anim">
+            <Link className="btn" href="/shop">
+              {L(asRecord(hero), "cta")}
+            </Link>
+            <Link className="btn ghost" href="/offers">
+              {L(asRecord(hero), "cta2")}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section brands-section">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">{L(homeTexts, "brandsEyebrow")}</span>
+              <h2>{L(homeTexts, "brandsTitle")}</h2>
+            </div>
+            <Link className="btn ghost" href="/shop">
+              {t("allBrands")}
+            </Link>
+          </div>
+          <Slider id="brands" className="brands-slider">
+            {brands.map((brand) => (
+              <BrandCard key={brand.id} brand={brand} />
+            ))}
+          </Slider>
+        </div>
+      </section>
+
+      <FitmentBar />
+
+      <section className="section reveal">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">{L(homeTexts, "catsEyebrow")}</span>
+              <h2>{L(homeTexts, "catsTitle")}</h2>
+            </div>
+          </div>
+          <div className="grid g-cats">
+            {categories.map((category) => (
+              <Link key={category.id} className="cat-card" href={`/collections/${category.slug}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={assetPath(category.image)} alt={L(asRecord(category), "name")} loading="lazy" />
+                <span className="label">
+                  {L(asRecord(category), "name")}
+                  <small>
+                    {products.filter((product) => product.category === category.slug).length}{" "}
+                    {t("products")}
+                  </small>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section reveal">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">{L(homeTexts, "bestEyebrow")}</span>
+              <h2>{L(homeTexts, "bestTitle")}</h2>
+            </div>
+            <Link className="btn ghost" href="/shop">
+              {t("viewAll")}
+            </Link>
+          </div>
+          {best.length ? (
+            <ProductGrid products={best} />
+          ) : (
+            <EmptyState title={t("noResults")} hint={t("noResultsHint")} ctaHref="/shop" ctaText={t("shopAll")} />
+          )}
+        </div>
+      </section>
+
+      {banners[0] ? <BannerSection banner={banners[0]} /> : null}
+
+      <section className="section reveal">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">{L(homeTexts, "reviewsEyebrow")}</span>
+              <h2>{L(homeTexts, "reviewsTitle")}</h2>
+            </div>
+          </div>
+          {reviews.length ? (
+            <Slider id="reviews" className="reviews-slider">
+              {reviews.map((review) => (
+                <ReviewCard key={review.id} review={review} />
+              ))}
+            </Slider>
+          ) : (
+            <EmptyState title={t("noResults")} ctaHref="/shop" ctaText={t("shopAll")} />
+          )}
+        </div>
+      </section>
+
+      <section className="section reveal">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">{L(homeTexts, "trustEyebrow")}</span>
+              <h2>{L(homeTexts, "trustTitle")}</h2>
+            </div>
+          </div>
+          <div className="grid g-trust">
+            {store.trust.map((item, index) => (
+              <div className="trust" key={`${item.titleEn}-${index}`}>
+                <div className="ic">{item.icon}</div>
+                <h3>{L(asRecord(item), "title")}</h3>
+                <p className="muted">{L(asRecord(item), "desc")}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {recentProducts.length ? (
+        <section className="section reveal">
+          <div className="wrap">
+            <div className="section-head">
+              <h2>{t("recently")}</h2>
+            </div>
+            <ProductGrid products={recentProducts as typeof products} />
+          </div>
+        </section>
+      ) : null}
+
+      <section className="section reveal">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">{L(homeTexts, "faqEyebrow")}</span>
+              <h2>{L(homeTexts, "faqTitle")}</h2>
+            </div>
+            <Link className="btn ghost" href="/faq">
+              {t("viewAll")}
+            </Link>
+          </div>
+          {visible(store.faqs).slice(0, 3).map((faq) => (
+            <FaqItem key={faq.id} faq={faq} />
+          ))}
+        </div>
+      </section>
+
+      {banners[1] ? <BannerSection banner={banners[1]} /> : null}
+
+      <section className="newsletter">
+        <div className="wrap section news-in">
+          <div>
+            <h2 className="display news-title">{t("stayZone")}</h2>
+            <p className="muted">{t("newsHint")}</p>
+          </div>
+          <form className="news-form" onSubmit={subscribe}>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder={t("emailPh")}
+              aria-label="Email"
+            />
+            <button className="btn" type="submit">
+              {t("subscribe")}
+            </button>
+          </form>
+        </div>
+      </section>
+      <span className="hidden" aria-hidden="true">
+        {isAr ? "" : ""}
+      </span>
+    </>
+  );
+}
+
+type SortValue = "featured" | "price-asc" | "price-desc" | "name" | "discount";
+
+export function ShopPage({
+  initialQuery = "",
+  initialBrand = "",
+  initialCategory = "",
+}: {
+  initialQuery?: string;
+  initialBrand?: string;
+  initialCategory?: string;
+}) {
+  const { L, brands, categories, categoryName, money, products, store, t } = useStore();
+  const router = useRouter();
+  const [query, setQuery] = useState(initialQuery);
+  const [selectedBrands, setSelectedBrands] = useState<Set<string>>(
+    () => new Set(initialBrand ? [initialBrand] : []),
+  );
+  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
+    () => new Set(initialCategory ? [initialCategory] : []),
+  );
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [maxPriceValue, setMaxPriceValue] = useState(0);
+  const [sort, setSort] = useState<SortValue>("featured");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const maxPrice = Math.max(...products.map((product) => product.price), 1000);
+
+  useDocumentTitle(`${t("shopAll")} — ${store.settings.storeName}`);
+
+  useEffect(() => {
+    document.body.classList.toggle("no-scroll", filtersOpen);
+    return () => document.body.classList.remove("no-scroll");
+  }, [filtersOpen]);
+
+  const filtered = useMemo(() => {
+    const list = products.filter(
+      (product) =>
+        (!query ||
+          `${product.name} ${product.nameAr} ${categoryName(product.category)}`
+            .toLowerCase()
+            .includes(query.toLowerCase())) &&
+        (selectedBrands.size === 0 ||
+          [...selectedBrands].some((brand) => compatible(product, brand))) &&
+        (selectedCategories.size === 0 || selectedCategories.has(product.category)) &&
+        (!inStockOnly || product.stock > 0) &&
+        (!maxPriceValue || product.price <= maxPriceValue),
+    );
+    if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+    else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+    else if (sort === "name")
+      list.sort((a, b) => L(asRecord(a), "name").localeCompare(L(asRecord(b), "name")));
+    else if (sort === "discount") list.sort((a, b) => discount(b) - discount(a));
+    else
+      list.sort(
+        (a, b) => Number(b.bestSeller) - Number(a.bestSeller) || (a.order || 0) - (b.order || 0),
+      );
+    return list;
+  }, [
+    L,
+    categoryName,
+    inStockOnly,
+    maxPriceValue,
+    products,
+    query,
+    selectedBrands,
+    selectedCategories,
+    sort,
+  ]);
+
+  const clearFilters = () => {
+    setQuery("");
+    setSelectedBrands(new Set());
+    setSelectedCategories(new Set());
+    setInStockOnly(false);
+    setMaxPriceValue(0);
+    setSort("featured");
+    router.replace("/shop");
+  };
+
+  const toggleSetValue = (
+    setter: React.Dispatch<React.SetStateAction<Set<string>>>,
+    value: string,
+    checked: boolean,
+  ) => {
+    setter((current) => {
+      const next = new Set(current);
+      if (checked) next.add(value);
+      else next.delete(value);
+      return next;
+    });
+  };
+
+  const filters = (
+    <>
+      <div className="f-group">
+        <h4>{t("carBrand")}</h4>
+        {brands.map((brand) => (
+          <label className="check" key={brand.slug}>
+            <input
+              type="checkbox"
+              value={brand.slug}
+              checked={selectedBrands.has(brand.slug)}
+              onChange={(event) => toggleSetValue(setSelectedBrands, brand.slug, event.target.checked)}
+            />{" "}
+            {L(asRecord(brand), "name")}
+          </label>
+        ))}
+      </div>
+      <div className="f-group">
+        <h4>{t("collection")}</h4>
+        {categories.map((category) => (
+          <label className="check" key={category.slug}>
+            <input
+              type="checkbox"
+              value={category.slug}
+              checked={selectedCategories.has(category.slug)}
+              onChange={(event) =>
+                toggleSetValue(setSelectedCategories, category.slug, event.target.checked)
+              }
+            />{" "}
+            {L(asRecord(category), "name")}
+          </label>
+        ))}
+      </div>
+      <div className="f-group">
+        <h4>{t("availability")}</h4>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(event) => setInStockOnly(event.target.checked)}
+          />{" "}
+          {t("inStockOnly")}
+        </label>
+        <label className="max-label">
+          {t("maxPrice")}: <b>{money(maxPriceValue || maxPrice)}</b>
+        </label>
+        <input
+          type="range"
+          min={300}
+          max={maxPrice}
+          step={50}
+          value={maxPriceValue || maxPrice}
+          onChange={(event) => setMaxPriceValue(Number(event.target.value))}
+        />
+      </div>
+      <button className="btn ghost block" onClick={clearFilters}>
+        {t("clearFilters")}
+      </button>
+    </>
+  );
+
+  return (
+    <div className="wrap">
+      <div className="page-head">
+        <span className="eyebrow">{t("shop")}</span>
+        <h1>{t("shopAll")}</h1>
+      </div>
+      <FitmentBar />
+      <div className="shop-layout">
+        <aside className="filters">
+          <h3 className="display">{t("filters")}</h3>
+          {filters}
+        </aside>
+        <div>
+          <div className="shop-top">
+            <input
+              className="search"
+              placeholder={t("searchPh")}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label={t("search")}
+            />
+            <button className="btn ghost filters-btn" onClick={() => setFiltersOpen(true)}>
+              {t("filters")}
+            </button>
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value as SortValue)}
+              aria-label="Sort"
+            >
+              <option value="featured">{t("sortFeatured")}</option>
+              <option value="price-asc">{t("sortLow")}</option>
+              <option value="price-desc">{t("sortHigh")}</option>
+              <option value="name">{t("sortName")}</option>
+              <option value="discount">{t("sortDiscount")}</option>
+            </select>
+          </div>
+          <p className="muted">
+            {filtered.length} {filtered.length === 1 ? t("product") : t("products")}
+          </p>
+          {filtered.length ? (
+            <ProductGrid products={filtered} />
+          ) : (
+            <EmptyState
+              title={t("noResults")}
+              hint={t("noResultsHint")}
+              ctaText={t("clearFilters")}
+              onCta={clearFilters}
+            />
+          )}
+        </div>
+      </div>
+      <div
+        className={`sheet-overlay ${filtersOpen ? "open" : ""}`}
+        onClick={() => setFiltersOpen(false)}
+      />
+      <div
+        className={`bottom-sheet ${filtersOpen ? "open" : ""}`}
+        role="dialog"
+        aria-label={t("filters")}
+      >
+        <div className="sheet-head">
+          <h3 className="display">{t("filters")}</h3>
+          <button className="icon-btn" onClick={() => setFiltersOpen(false)} aria-label={t("close")}>
+            ✕
+          </button>
+        </div>
+        <div className="sheet-body">{filters}</div>
+        <div className="sheet-foot">
+          <button className="btn block" onClick={() => setFiltersOpen(false)}>
+            {t("applyFilters")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BrandPage({ slug }: { slug: string }) {
+  const { L, brandBySlug, isAr, products, store, t } = useStore();
+  const [logoFailed, setLogoFailed] = useState(false);
+  const brand = brandBySlug(slug);
+  const list = brand ? products.filter((product) => compatible(product, slug)) : [];
+  useDocumentTitle(
+    brand
+      ? `${L(asRecord(brand), "name")} ${isAr ? "إكسسوارات" : "Accessories"} — ${store.settings.storeName}`
+      : t("notFound"),
+  );
+  if (!brand || brand.hidden) return <NotFoundContent />;
+
+  return (
+    <div className="wrap">
+      <nav className="crumbs">
+        <Link href="/">{t("home")}</Link> / <Link href="/shop">{t("cars")}</Link> /{" "}
+        {L(asRecord(brand), "name")}
+      </nav>
+      <div className="page-head brand-head">
+        {brand.logo && !logoFailed ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="brand-head-logo"
+            src={assetPath(brand.logo)}
+            alt={`${L(asRecord(brand), "name")} logo`}
+            style={brand.logo.includes("jsdelivr") ? { filter: "invert(1)" } : undefined}
+            onError={() => setLogoFailed(true)}
+          />
+        ) : null}
+        <div>
+          <span className="eyebrow">{isAr ? "إكسسوارات سيارات" : "Car Accessories"}</span>
+          <h1>
+            {L(asRecord(brand), "name")} {isAr ? "إكسسوارات" : "Accessories"}
+          </h1>
+          <p className="muted page-desc">
+            {L(asRecord(brand), "desc")} {list.length} {t("products")}.
+          </p>
+        </div>
+      </div>
+      <FitmentBar />
+      <div className="page-body">
+        {list.length ? (
+          <ProductGrid products={list} />
+        ) : (
+          <EmptyState
+            title={t("brandEmpty", { brand: L(asRecord(brand), "name") })}
+            hint={t("brandEmptyHint")}
+            ctaHref="/shop"
+            ctaText={t("shopAll")}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function CollectionPage({ slug }: { slug: string }) {
+  const { L, categoryBySlug, products, store, t } = useStore();
+  const category = categoryBySlug(slug);
+  const list = category ? products.filter((product) => product.category === slug) : [];
+  useDocumentTitle(
+    category ? `${L(asRecord(category), "name")} — ${store.settings.storeName}` : t("notFound"),
+  );
+  if (!category || category.hidden) return <NotFoundContent />;
+
+  return (
+    <div className="wrap">
+      <nav className="crumbs">
+        <Link href="/">{t("home")}</Link> / <Link href="/shop">{t("collections")}</Link> /{" "}
+        {L(asRecord(category), "name")}
+      </nav>
+      <div className="page-head">
+        <span className="eyebrow">{t("collection")}</span>
+        <h1>{L(asRecord(category), "name")}</h1>
+        <p className="muted page-desc">
+          {list.length} {t("products")}.
+        </p>
+      </div>
+      <div className="page-body">
+        {list.length ? (
+          <ProductGrid products={list} />
+        ) : (
+          <EmptyState title={t("catEmpty")} ctaHref="/shop" ctaText={t("shopAll")} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function OffersPage() {
+  const { isAr, products, store, t } = useStore();
+  const list = products
+    .filter((product) => discount(product) > 0)
+    .sort((a, b) => discount(b) - discount(a));
+  useDocumentTitle(`${t("offers")} — ${store.settings.storeName}`);
+
+  return (
+    <div className="wrap">
+      <div className="page-head">
+        <span className="eyebrow">{t("offers")}</span>
+        <h1>{isAr ? "عروض خاصة" : "Special Offers"}</h1>
+        <p className="muted page-desc">{t("offersCount", { n: list.length })}</p>
+      </div>
+      <div className="page-body">
+        {list.length ? (
+          <ProductGrid products={list} />
+        ) : (
+          <EmptyState title={t("noResults")} ctaHref="/shop" ctaText={t("shopAll")} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function NotFoundContent() {
+  const { L, brands, t } = useStore();
+  useDocumentTitle(t("notFound"));
+  return (
+    <div className="wrap">
+      <div className="success">
+        <div className="big">🧭</div>
+        <h1 className="display success-title">{t("notFound")}</h1>
+        <p className="muted success-hint">{t("notFoundHint")}</p>
+        <div className="success-actions">
+          <Link className="btn" href="/">
+            {t("backHome")}
+          </Link>
+          <Link className="btn ghost" href="/shop">
+            {t("shopAll")}
+          </Link>
+        </div>
+        <div className="compat notfound-links">
+          {brands
+            .filter((brand) => brand.featured)
+            .slice(0, 8)
+            .map((brand) => (
+              <Link key={brand.slug} href={`/cars/${brand.slug}`}>
+                {L(asRecord(brand), "name")}
+              </Link>
+            ))}
+        </div>
+      </div>
+    </div>
+  );
+}
