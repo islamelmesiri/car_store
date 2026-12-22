@@ -8,6 +8,19 @@ import { useStore } from "./store-provider";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
+const I = {
+  menu: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>),
+  search: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>),
+  cart: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.4l2-8H7"/></svg>),
+  home: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7v9h-6v-6H10v6H4z"/></svg>),
+  shop: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>),
+  wa: (<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm5 13.6c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>),
+  fb: (<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8Z"/></svg>),
+  ig: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg>),
+  tt: (<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 4c.4 2.3 1.9 3.8 4.2 4v3c-1.6 0-3-.5-4.2-1.4v6.1A5.9 5.9 0 1 1 10.1 10c.3 0 .7 0 1 .1v3.2a2.8 2.8 0 1 0 1.9 2.6V4H16Z"/></svg>),
+};
+
+
 export function StoreChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -135,8 +148,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             className="icon-btn burger"
             onClick={() => setMobileMenuOpen((value) => !value)}
             aria-label={t("menu")}
+            aria-expanded={mobileMenuOpen}
           >
-            ☰
+            {I.menu}
           </button>
           <Link className="logo" href="/" aria-label={settings.storeName}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -148,6 +162,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               <button
                 onClick={() => setOpenMenu(openMenu === "cars" ? null : "cars")}
                 aria-haspopup="true"
+                aria-expanded={openMenu === "cars"}
               >
                 {t("cars")} ▾
               </button>
@@ -173,6 +188,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               <button
                 onClick={() => setOpenMenu(openMenu === "collections" ? null : "collections")}
                 aria-haspopup="true"
+                aria-expanded={openMenu === "collections"}
               >
                 {t("collections")} ▾
               </button>
@@ -199,10 +215,10 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               {isAr ? "EN" : "عربي"}
             </button>
             <button className="icon-btn" onClick={() => setSearchOpen((value) => !value)} aria-label={t("search")}>
-              ⌕
+              {I.search}
             </button>
             <button className="icon-btn" onClick={() => setCartOpen(true)} aria-label={t("cart")}>
-              🛒<span className="cart-count">{cartCount}</span>
+              {I.cart}<span className="cart-count">{cartCount}</span>
             </button>
           </div>
         </div>
@@ -270,17 +286,17 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               <div className="socials">
                 {social.facebook ? (
                   <a href={social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                    f
+                    {I.fb}
                   </a>
                 ) : null}
                 {social.instagram ? (
                   <a href={social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                    ◎
+                    {I.ig}
                   </a>
                 ) : null}
                 {social.tiktok ? (
                   <a href={social.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-                    ♪
+                    {I.tt}
                   </a>
                 ) : null}
               </div>
@@ -357,23 +373,23 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           rel="noopener noreferrer"
           aria-label="WhatsApp"
         >
-          💬
+          {I.wa}
         </a>
         <nav className="mobile-bottom" aria-label="Mobile">
-          <Link href="/">
-            <span>⌂</span>
+          <Link href="/" className={pathname === "/" ? "on" : ""}>
+            <span>{I.home}</span>
             {t("home")}
           </Link>
-          <Link href="/shop">
-            <span>▦</span>
+          <Link href="/shop" className={pathname.startsWith("/shop") ? "on" : ""}>
+            <span>{I.shop}</span>
             {t("shop")}
           </Link>
           <button onClick={() => setSearchOpen((value) => !value)}>
-            <span>⌕</span>
+            <span>{I.search}</span>
             {t("search")}
           </button>
           <button onClick={() => setCartOpen(true)}>
-            <span>🛒</span>
+            <span>{I.cart}</span>
             {t("cart")}
             <span className="cart-count">{cartCount}</span>
           </button>
