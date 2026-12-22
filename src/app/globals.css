@@ -614,9 +614,9 @@ html{scroll-behavior:smooth}body{overflow-x:hidden}
 /* ===== UI fix 2: marquee + mobile padding + newsletter + footer ===== */
 /* Announcement marquee */
 #announce{overflow:hidden;padding:9px 0}
-.announce-track{display:flex;width:max-content;animation:announceScroll 22s linear infinite}
+.announce-track{display:flex;width:max-content;animation:announceScroll 88s linear infinite}
 #announce:hover .announce-track{animation-play-state:paused}
-.announce-item{display:inline-flex;align-items:center;gap:18px;padding-inline-end:18px;white-space:nowrap}
+.announce-item{display:inline-flex;flex-shrink:0;align-items:center;gap:18px;padding-inline-end:18px;white-space:nowrap}
 .announce-dot{opacity:.65}
 @keyframes announceScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 [dir="rtl"] .announce-track{animation-name:announceScrollRtl}
@@ -695,3 +695,31 @@ html{scroll-behavior:smooth}body{overflow-x:hidden}
 .hero h1{max-width:720px}
 .hero p{max-width:560px}
 @media(max-width:640px){.hero-in{padding-inline:16px}}
+
+/* ===== UI fix 4: full-screen mobile hero + scrollable mobile menu ===== */
+/* Mobile menu: the whole overlay scrolls vertically so long Cars/Collections
+   lists can be reached to the end, even while the page behind is locked. */
+.mobile-menu.open{
+  max-height:calc(100dvh - 62px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+.mobile-menu .sub{overscroll-behavior:contain}
+@media(max-width:640px){
+  /* Hero fills the first screen on mobile (minus announce bar + navbar,
+     leaving a hint of the content below), with smaller text/CTA. */
+  .hero{min-height:calc(100dvh - 118px);align-items:center}
+  .hero-in{padding-block:28px 36px}
+  .hero .eyebrow{font-size:10px;letter-spacing:.12em}
+  .hero h1{font-size:23px;line-height:1.25;margin:8px 0}
+  .hero p{font-size:12.5px;line-height:1.65;margin-bottom:16px}
+  .hero-cta{gap:8px}
+  .hero-cta .btn{padding:9px 14px;font-size:12.5px;min-height:40px}
+}
+@media(max-width:380px){
+  .hero h1{font-size:21px}
+  .hero p{font-size:12px}
+}

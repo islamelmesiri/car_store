@@ -143,7 +143,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     <>
       <div id="announce" aria-label={L(asRecord(settings), "announcement")}>
         <div className="announce-track" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
+          {Array.from({ length: 16 }, (_, i) => (
             <span key={i} className="announce-item">
               {L(asRecord(settings), "announcement")}
               <span className="announce-dot">•</span>
