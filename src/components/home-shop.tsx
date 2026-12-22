@@ -115,7 +115,7 @@ export function HomePage() {
               <h2>{L(homeTexts, "brandsTitle")}</h2>
             </div>
             <Link className="btn ghost" href="/shop">
-              {t("allBrands")}
+              {t("viewAll")}
             </Link>
           </div>
           <Slider id="brands" className="brands-slider">
@@ -135,9 +135,12 @@ export function HomePage() {
               <span className="eyebrow">{L(homeTexts, "catsEyebrow")}</span>
               <h2>{L(homeTexts, "catsTitle")}</h2>
             </div>
+            <Link className="btn ghost" href="/collections">
+              {t("viewAll")}
+            </Link>
           </div>
           <div className="grid g-cats">
-            {categories.map((category) => (
+            {categories.slice(0, 6).map((category) => (
               <Link key={category.id} className="cat-card" href={`/collections/${category.slug}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={assetPath(category.image)} alt={L(asRecord(category), "name")} loading="lazy" />
@@ -269,6 +272,39 @@ export function HomePage() {
         {isAr ? "" : ""}
       </span>
     </>
+  );
+}
+
+
+export function CollectionsIndexPage() {
+  const { L, categories, products, t } = useStore();
+  useDocumentTitle(t("collections"));
+  return (
+    <section className="section">
+      <div className="wrap">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">{t("collections")}</span>
+            <h1>{t("collections")}</h1>
+          </div>
+        </div>
+        <div className="grid g-cats">
+          {categories.map((category) => (
+            <Link key={category.id} className="cat-card" href={`/collections/${category.slug}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={assetPath(category.image)} alt={L(asRecord(category), "name")} loading="lazy" />
+              <span className="label">
+                {L(asRecord(category), "name")}
+                <small>
+                  {products.filter((product) => product.category === category.slug).length}{" "}
+                  {t("products")}
+                </small>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 

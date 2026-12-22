@@ -610,3 +610,52 @@ html{scroll-behavior:smooth}body{overflow-x:hidden}
 @media(max-width:640px){.foot-grid{grid-template-columns:1fr 1fr;gap:24px}.hero-cta .btn{flex:1;min-width:150px}.hero-in{padding:48px 0}}
 @media(max-width:380px){.foot-grid{grid-template-columns:1fr}.g-products{grid-template-columns:1fr 1fr;gap:10px}.card .body{padding:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* ===== UI fix 2: marquee + mobile padding + newsletter + footer ===== */
+/* Announcement marquee */
+#announce{overflow:hidden;padding:9px 0}
+.announce-track{display:flex;width:max-content;animation:announceScroll 22s linear infinite}
+#announce:hover .announce-track{animation-play-state:paused}
+.announce-item{display:inline-flex;align-items:center;gap:18px;padding-inline-end:18px;white-space:nowrap}
+.announce-dot{opacity:.65}
+@keyframes announceScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+[dir="rtl"] .announce-track{animation-name:announceScrollRtl}
+@keyframes announceScrollRtl{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media(prefers-reduced-motion:reduce){
+ .announce-track{animation:none;width:auto;justify-content:center}
+ .announce-item:nth-child(n+2){display:none}
+ .announce-dot{display:none}
+}
+/* Hero/newsletter: keep side padding from .wrap (padding-block only) */
+.hero-in{padding-block:72px}
+.news-in{padding-block:52px}
+.newsletter .news-in{gap:28px}
+.news-title{font-size:clamp(24px,3.4vw,34px);line-height:1.2;margin-bottom:8px}
+.newsletter p{line-height:1.7}
+/* Footer: 4 columns after removing Popular cars */
+.foot-grid{grid-template-columns:1.6fr 1fr 1fr 1.2fr}
+.credit-link{font-weight:700;color:#fff}
+.credit-link:hover{color:var(--red)}
+@media(max-width:1100px){.foot-grid{grid-template-columns:1fr 1fr}}
+/* Mobile: smaller hero/CTA/newsletter, proper padding */
+@media(max-width:640px){
+ .hero{min-height:0}
+ .hero-in{padding-block:40px 44px}
+ .hero .eyebrow{font-size:11px;letter-spacing:.14em}
+ .hero h1{font-size:31px;line-height:1.15;margin:10px 0}
+ .hero p{font-size:14.5px;line-height:1.7;margin-bottom:20px}
+ .hero-cta{gap:10px}
+ .hero-cta .btn{min-width:0;padding:12px 16px;font-size:14.5px;min-height:46px}
+ .promo{min-height:0}
+ .promo-in{padding:26px 20px}
+ .promo-in h2{font-size:22px;line-height:1.3}
+ .promo-in .btn{min-height:44px;padding:11px 20px;font-size:14.5px}
+ .banner-wrap{padding-bottom:36px}
+ .news-in{padding-block:36px;gap:18px}
+ .news-title{font-size:23px}
+ .newsletter p{font-size:14px}
+ .news-form input{min-height:46px;font-size:14.5px}
+ .news-form .btn{min-height:46px;font-size:14.5px}
+ .foot-grid{grid-template-columns:1fr 1fr;gap:24px}
+}
+@media(max-width:380px){.foot-grid{grid-template-columns:1fr}.hero h1{font-size:28px}}

@@ -141,7 +141,16 @@ export function StoreChrome({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div id="announce">{L(asRecord(settings), "announcement")}</div>
+      <div id="announce" aria-label={L(asRecord(settings), "announcement")}>
+        <div className="announce-track" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="announce-item">
+              {L(asRecord(settings), "announcement")}
+              <span className="announce-dot">•</span>
+            </span>
+          ))}
+        </div>
+      </div>
       <header id="nav">
         <div className="wrap nav-in">
           <button
@@ -305,22 +314,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               <h4>{t("shop")}</h4>
               <Link href="/shop">{t("shopAll")}</Link>
               <Link href="/offers">{t("offers")}</Link>
-              {categories.slice(0, 4).map((category) => (
-                <Link key={category.slug} href={`/collections/${category.slug}`}>
-                  {L(asRecord(category), "name")}
-                </Link>
-              ))}
-            </div>
-            <div>
-              <h4>{t("popularCars")}</h4>
-              {brands
-                .filter((brand) => brand.featured)
-                .slice(0, 6)
-                .map((brand) => (
-                  <Link key={brand.slug} href={`/cars/${brand.slug}`}>
-                    {L(asRecord(brand), "name")}
-                  </Link>
-                ))}
+              <Link href="/collections">{t("collections")}</Link>
+              <Link href="/about">{t("about")}</Link>
+              <Link href="/contact">{t("contact")}</Link>
             </div>
             <div>
               <h4>{t("help")}</h4>
@@ -358,7 +354,10 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               {isAr ? "كل الحقوق محفوظة." : "All rights reserved."}
             </span>
             <span>
-              {t("codNote")} · <Link href="/admin">{t("admin")}</Link>
+              {/* TODO: غيّر href="#" هنا لرابط islamelmesiri لما يبقى جاهز */}
+              By <a href="#" className="credit-link">islamelmesiri</a>
+              {" · "}
+              <Link href="/admin">{t("admin")}</Link>
             </span>
           </div>
         </div>
