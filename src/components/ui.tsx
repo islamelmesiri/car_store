@@ -112,7 +112,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { L, addToCart, categoryName, money, setQuickView, t } = useStore();
   const [failedSrc, setFailedSrc] = useState("");
   const originalSrc = assetPath(product.images[0]);
-  const imageSrc = failedSrc === originalSrc ? "/assets/logo/icon-dark.svg" : originalSrc;
+  const imageSrc = failedSrc === originalSrc ? "/assets/logo/logo-transparent-256.webp" : originalSrc;
   const off = discount(product);
   const name = L(asRecord(product), "name");
 
@@ -129,7 +129,7 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Plain img preserves admin-uploaded data URLs and the original crop exactly. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={imageSrc || "/assets/logo/icon-dark.svg"}
+          src={imageSrc || "/assets/logo/logo-transparent-256.webp"}
           alt={name}
           loading="lazy"
           onError={() => setFailedSrc(originalSrc)}

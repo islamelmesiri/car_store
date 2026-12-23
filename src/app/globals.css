@@ -223,7 +223,9 @@ body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;padding-botto
 h1,h2,h3,.display{font-family:"Space Grotesk","IBM Plex Sans Arabic",Inter,sans-serif}
 .no-scroll{overflow:hidden}
 .small{font-size:13px}.white{color:#fff}.block{width:100%;justify-content:center;margin-top:12px}
-.logo img{height:40px;width:auto}
+.logo{display:inline-flex;align-items:center;flex:none}.logo img{height:56px;width:auto;max-width:150px;object-fit:contain}
+footer .logo img{height:72px;max-width:190px}
+.about-cover{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);margin:0 0 28px}
 .nav-actions{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
 .nav-links{margin-inline-start:0}
 .lang-btn{background:var(--graphite);border:1px solid var(--line);color:#fff;border-radius:99px;padding:7px 14px;cursor:pointer;font-family:inherit;font-weight:600;min-height:38px}
@@ -341,7 +343,8 @@ h1,h2,h3,.display{font-family:"Space Grotesk","IBM Plex Sans Arabic",Inter,sans-
 @media(max-width:900px){
  .nav-in{gap:8px;height:62px}
  .burger{margin-inline-start:0}
- .logo img{height:34px}
+ .logo img{height:48px;max-width:126px}
+ footer .logo img{height:60px}
  .filters{display:none}
  .filters-btn{display:inline-flex}
  .fit-grid{grid-template-columns:1fr 1fr}
@@ -384,7 +387,7 @@ h1,h2,h3,.display{font-family:"Space Grotesk","IBM Plex Sans Arabic",Inter,sans-
 }
 @media(max-width:430px){
  .wrap{padding:0 14px}
- .logo img{height:30px}
+ .logo img{height:42px;max-width:112px}
  .lang-btn{padding:6px 10px;font-size:13px}
  .icon-btn{min-width:40px}
  .g-cats{grid-template-columns:repeat(2,1fr);gap:12px}

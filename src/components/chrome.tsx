@@ -8,6 +8,9 @@ import { QuickViewModal } from "./ui";
 import { useStore } from "./store-provider";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
+// اللوجو الافتراضي القديم يتبدل تلقائيًا بالجديد المقصوص؛ أي لوجو مخصص من الأدمن يفضل زي ما هو.
+const resolveLogo = (logo: string) =>
+  !logo || logo.includes("logo-horizontal-dark") ? "/assets/logo/logo-transparent-512.webp" : assetPath(logo);
 
 const I = {
   menu: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>),
@@ -174,7 +177,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           </button>
           <Link className="logo" href="/" aria-label={settings.storeName}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={assetPath(settings.logo)} alt={settings.storeName} height={40} />
+            <img src={resolveLogo(settings.logo)} alt={settings.storeName} height={56} />
           </Link>
           <nav className="nav-links" aria-label="Main">
             <Link href="/shop">{t("shopAll")}</Link>
@@ -344,7 +347,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             <div className="foot-brand">
               <Link className="logo" href="/">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={assetPath(settings.logo)} alt={settings.storeName} height={42} loading="lazy" />
+                <img src={resolveLogo(settings.logo)} alt={settings.storeName} height={72} loading="lazy" />
               </Link>
               <p className="muted foot-about">
                 {L(asRecord(settings), "tagline")} —{" "}
@@ -428,7 +431,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             </span>
             <span>
               {/* TODO: غيّر href="#" هنا لرابط islamelmesiri لما يبقى جاهز */}
-              By <a href="https://www.instagram.com/islamelmesiri?jplx=bWplMDhvaGdiODRz" className="credit-link">islamelmesiri</a>
+              By <a href="#" className="credit-link">islamelmesiri</a>
               {" · "}
               <Link href="/admin">{t("admin")}</Link>
             </span>

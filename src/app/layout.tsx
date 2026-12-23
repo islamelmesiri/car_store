@@ -26,19 +26,20 @@ export const metadata: Metadata = {
     siteName: "AUTO ZONE",
     title: "AUTO ZONE — إكسسوارات سيارات فاخرة",
     description: "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",
-    images: ["/assets/logo/logo-horizontal-dark-1024.png"],
+    images: [{ url: "/assets/logo/cover-og.jpg", width: 1200, height: 630, alt: "AUTO ZONE" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "AUTO ZONE — إكسسوارات سيارات فاخرة",
     description: "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",
+    images: ["/assets/logo/cover-og.jpg"],
   },
   icons: {
     icon: [
-      { url: "/assets/logo/favicon.svg", type: "image/svg+xml" },
+      { url: "/assets/logo/favicon.ico", sizes: "any" },
       { url: "/assets/logo/favicon-64.png", sizes: "64x64", type: "image/png" },
     ],
-    apple: "/assets/logo/favicon-180.png",
+    apple: "/assets/logo/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
 };

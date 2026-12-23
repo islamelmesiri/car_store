@@ -5,8 +5,8 @@
     "storeNameAr": "AUTO ZONE",
     "taglineEn": "Premium Car Accessories",
     "taglineAr": "إكسسوارات سيارات فاخرة",
-    "logo": "assets/logo/logo-horizontal-dark.svg",
-    "logoIcon": "assets/logo/icon-dark.svg",
+    "logo": "assets/logo/logo-transparent-512.webp",
+    "logoIcon": "assets/logo/icon-512.png",
     "colors": {
       "bg": "#08090B",
       "surface": "#121417",

@@ -19,6 +19,8 @@ export function AboutPage() {
         <span className="eyebrow">{t("about")}</span>
         <h1>{t("aboutTitle")}</h1>
       </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="about-cover" src="/assets/logo/cover-about.jpg" alt="AUTO ZONE" loading="lazy" />
       <div className="prose">
         <p>
           {isAr
