@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { assetPath } from "@/lib/store-data";
+import { assetPath, productMatchesQuery } from "@/lib/store-data";
+import { QuickViewModal } from "./ui";
 import { useStore } from "./store-provider";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
@@ -17,6 +18,7 @@ const I = {
   wa: (<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm5 13.6c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>),
   fb: (<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8Z"/></svg>),
   ig: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg>),
+  heart: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20.5 4.7 13.2a4.9 4.9 0 0 1 0-7 4.8 4.8 0 0 1 6.8 0l.5.6.5-.6a4.8 4.8 0 0 1 6.8 0 4.9 4.9 0 0 1 0 7Z"/></svg>),
   tt: (<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 4c.4 2.3 1.9 3.8 4.2 4v3c-1.6 0-3-.5-4.2-1.4v6.1A5.9 5.9 0 1 1 10.1 10c.3 0 .7 0 1 .1v3.2a2.8 2.8 0 1 0 1.9 2.6V4H16Z"/></svg>),
 };
 
@@ -32,6 +34,8 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     cartOpen,
     cartSubtotal,
     categories,
+    categoryName,
+    favoritesCount,
     isAr,
     lightbox,
     money,
@@ -42,6 +46,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     setLang,
     setLightbox,
     setQty,
+    setQuickView,
     shippingFee,
     store,
     t,
@@ -53,6 +58,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [brandQuery, setBrandQuery] = useState("");
   const [globalQuery, setGlobalQuery] = useState("");
+  const [suggestIndex, setSuggestIndex] = useState(-1);
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const settings = store.settings;
@@ -77,6 +83,8 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         setCartOpen(false);
         setLightbox(null);
         setOpenMenu(null);
+        setQuickView(null);
+        setSearchOpen(false);
       }
     };
     const onClick = (event: MouseEvent) => {
@@ -88,7 +96,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("click", onClick);
     };
-  }, [setCartOpen, setLightbox]);
+  }, [setCartOpen, setLightbox, setQuickView]);
 
   useEffect(() => {
     if (isAdmin) return;
@@ -138,6 +146,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     settings.freeShippingOver ? (subtotal / settings.freeShippingOver) * 100 : 100,
   );
   const social = settings.social || {};
+  const suggestions = globalQuery.trim()
+    ? products.filter((product) => productMatchesQuery(product, globalQuery, categoryName(product.category))).slice(0, 6)
+    : [];
 
   return (
     <>
@@ -226,25 +237,73 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             <button className="icon-btn" onClick={() => setSearchOpen((value) => !value)} aria-label={t("search")}>
               {I.search}
             </button>
+            <Link className="icon-btn" href="/favorites" aria-label={t("favorites")}>
+              {I.heart}
+              {favoritesCount ? <span className="cart-count">{favoritesCount}</span> : null}
+            </Link>
             <button className="icon-btn" onClick={() => setCartOpen(true)} aria-label={t("cart")}>
               {I.cart}<span className="cart-count">{cartCount}</span>
             </button>
           </div>
         </div>
         <div className={`search-bar ${searchOpen ? "open" : ""}`}>
-          <div className="wrap">
-            <form onSubmit={submitSearch}>
+          <div className="wrap search-wrap">
+            <form onSubmit={submitSearch} role="search">
               <input
                 ref={searchInputRef}
                 value={globalQuery}
-                onChange={(event) => setGlobalQuery(event.target.value)}
+                onChange={(event) => { setGlobalQuery(event.target.value); setSuggestIndex(-1); }}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown") { event.preventDefault(); setSuggestIndex((v) => Math.min(v + 1, suggestions.length - 1)); }
+                  else if (event.key === "ArrowUp") { event.preventDefault(); setSuggestIndex((v) => Math.max(v - 1, -1)); }
+                  else if (event.key === "Enter" && suggestIndex >= 0 && suggestions[suggestIndex]) {
+                    event.preventDefault();
+                    setSearchOpen(false);
+                    router.push(`/products/${suggestions[suggestIndex].slug}`);
+                  }
+                }}
                 placeholder={t("searchPh")}
                 aria-label={t("search")}
+                aria-expanded={Boolean(globalQuery.trim())}
+                aria-controls="search-suggestions"
+                role="combobox"
+                aria-autocomplete="list"
               />
               <button className="btn" type="submit">
                 {t("search")}
               </button>
             </form>
+            {globalQuery.trim() ? (
+              <div className="search-suggest" id="search-suggestions" role="listbox">
+                {suggestions.length ? (
+                  <>
+                    {suggestions.map((product, index) => (
+                      <Link
+                        key={product.id}
+                        href={`/products/${product.slug}`}
+                        role="option"
+                        aria-selected={index === suggestIndex}
+                        className={index === suggestIndex ? "on" : ""}
+                        onClick={() => setSearchOpen(false)}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={assetPath(product.images[0])} alt="" loading="lazy" />
+                        <span className="suggest-name">
+                          {L(asRecord(product), "name")}
+                          <small>{categoryName(product.category)}</small>
+                        </span>
+                        <b>{money(product.price)}</b>
+                      </Link>
+                    ))}
+                    <Link className="suggest-all" href={`/shop?q=${encodeURIComponent(globalQuery.trim())}`} onClick={() => setSearchOpen(false)}>
+                      {t("allResults")}
+                    </Link>
+                  </>
+                ) : (
+                  <p className="suggest-empty">{t("searchNoResults")}</p>
+                )}
+              </div>
+            ) : null}
           </div>
         </div>
         <div className={`mobile-menu ${mobileMenuOpen ? "open" : ""}`}>
@@ -273,6 +332,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <Link href="/about">{t("about")}</Link>
           <Link href="/contact">{t("contact")}</Link>
           <Link href="/faq">{t("faq")}</Link>
+          <Link href="/favorites">{t("favorites")}{favoritesCount ? ` (${favoritesCount})` : ""}</Link>
         </div>
       </header>
 
@@ -400,6 +460,11 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             <span>{I.search}</span>
             {t("search")}
           </button>
+          <Link href="/favorites" className={pathname.startsWith("/favorites") ? "on" : ""}>
+            <span>{I.heart}</span>
+            {t("favorites")}
+            {favoritesCount ? <span className="cart-count">{favoritesCount}</span> : null}
+          </Link>
           <button onClick={() => setCartOpen(true)}>
             <span>{I.cart}</span>
             {t("cart")}
@@ -530,6 +595,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         ) : null}
       </div>
 
+      <QuickViewModal />
       <div id="toast-root">
         {toastMessage ? (
           <div className="toast" role="status">

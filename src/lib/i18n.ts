@@ -69,6 +69,14 @@ export const translations = {
   applyFilters:["Show results","عرض النتائج"], menu:["Menu","القائمة"],
   admin:["Admin","لوحة التحكم"], followUs:["Follow us","تابعنا"],
   loading:["Loading…","جارٍ التحميل…"], zoom:["Tap image to zoom","اضغط على الصورة للتكبير"],
+  favorites:["Favorites","المفضلة"], addFavorite:["Add to favorites","ضيف للمفضلة"],
+  removeFavorite:["Remove from favorites","شيل من المفضلة"],
+  emptyFavorites:["No favorites yet","لسه مفيش منتجات مفضلة"],
+  emptyFavoritesHint:["Tap the heart on any product to save it here.","دوس على القلب في أي منتج عشان تحفظه هنا."],
+  quickView:["Quick view","عرض سريع"], viewProduct:["View full product","شوف المنتج كامل"],
+  chooseOption:["Please choose an option first","اختار الاختيار الأول"],
+  searchNoResults:["No products match your search","مفيش منتجات مطابقة لبحثك"],
+  allResults:["See all results","شوف كل النتائج"],
 };
 
 export type TranslationKey = keyof typeof translations;

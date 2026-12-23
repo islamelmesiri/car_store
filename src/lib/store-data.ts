@@ -130,3 +130,26 @@ export function routePath(link: string | undefined | null): string {
 export function slugify(value: string): string {
   return String(value).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
+
+/** Normalize Arabic/English text for forgiving product search. */
+export function normalizeSearch(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[ً-ٰٟ]/g, "")
+    .replace(/[إأآا]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+export function productMatchesQuery(product: Product, query: string, extra = ""): boolean {
+  const q = normalizeSearch(query);
+  if (!q) return true;
+  const haystack = normalizeSearch(
+    [product.name, product.nameAr, product.slug, product.id, product.category,
+     product.descEn, product.descAr, ...(product.options || []),
+     ...(product.fitment?.models || []), extra].join(" "),
+  );
+  return q.split(" ").every((word) => haystack.includes(word));
+}

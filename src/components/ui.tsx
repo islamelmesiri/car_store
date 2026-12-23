@@ -23,8 +23,93 @@ export function StockLabel({ product }: { product: Product }) {
   return <span className="stock ok">{t("inStock")}</span>;
 }
 
+export function FavoriteButton({ product, className = "" }: { product: Product; className?: string }) {
+  const { isFavorite, t, toggleFavorite } = useStore();
+  const active = isFavorite(product.id);
+  return (
+    <button
+      type="button"
+      className={`fav-btn ${active ? "on" : ""} ${className}`}
+      aria-label={active ? t("removeFavorite") : t("addFavorite")}
+      aria-pressed={active}
+      onClick={(event) => {
+        event.preventDefault();
+        toggleFavorite(product.id);
+      }}
+    >
+      <svg viewBox="0 0 24 24" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 20.5 4.7 13.2a4.9 4.9 0 0 1 0-7 4.8 4.8 0 0 1 6.8 0l.5.6.5-.6a4.8 4.8 0 0 1 6.8 0 4.9 4.9 0 0 1 0 7Z" />
+      </svg>
+    </button>
+  );
+}
+
+export function QuickViewModal() {
+  const { L, addToCart, categoryName, money, quickView, setQuickView, t } = useStore();
+  const [option, setOption] = useState("");
+  const [optionError, setOptionError] = useState(false);
+  useEffect(() => {
+    setOption(quickView && (quickView.options?.length || 0) === 1 ? quickView.options[0] : "");
+    setOptionError(false);
+  }, [quickView]);
+  if (!quickView) return null;
+  const product = quickView;
+  const name = L(asRecord(product), "name");
+  const off = discount(product);
+  const needsOption = (product.options?.length || 0) > 1 && !option;
+  return (
+    <div className="qv-overlay" onClick={() => setQuickView(null)}>
+      <div className="qv" role="dialog" aria-modal="true" aria-label={name} onClick={(e) => e.stopPropagation()}>
+        <button className="icon-btn qv-close" onClick={() => setQuickView(null)} aria-label={t("close")}>✕</button>
+        <div className="qv-img">
+          {off ? <span className="badge">-{off}%</span> : null}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assetPath(product.images[0])} alt={name} />
+        </div>
+        <div className="qv-body">
+          <span className="cat">{categoryName(product.category)}</span>
+          <h3>{name}</h3>
+          <div className="price">
+            {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
+            {money(product.price)}
+          </div>
+          <StockLabel product={product} />
+          <p className="muted qv-desc">{L(asRecord(product), "desc")}</p>
+          {product.options?.length ? (
+            <>
+              <h4 className="opt-title">{t("option")}</h4>
+              <div className={`opts ${optionError ? "opts-error" : ""}`}>
+                {product.options.map((item) => (
+                  <button key={item} type="button" className={`opt ${item === option ? "on" : ""}`}
+                    aria-pressed={item === option}
+                    onClick={() => { setOption(item); setOptionError(false); }}>
+                    {item}
+                  </button>
+                ))}
+              </div>
+              {optionError ? <div className="err" style={{ display: "block" }}>{t("chooseOption")}</div> : null}
+            </>
+          ) : null}
+          <div className="qv-actions">
+            <button className="btn" disabled={product.stock <= 0} onClick={() => {
+              if (needsOption) { setOptionError(true); return; }
+              if (addToCart(product.id, 1, option)) setQuickView(null);
+            }}>
+              {product.stock <= 0 ? t("soldOut") : t("addToCart")}
+            </button>
+            <FavoriteButton product={product} className="qv-fav" />
+          </div>
+          <Link className="btn ghost block" href={`/products/${product.slug}`} onClick={() => setQuickView(null)}>
+            {t("viewProduct")}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ProductCard({ product }: { product: Product }) {
-  const { L, addToCart, categoryName, money, t } = useStore();
+  const { L, addToCart, categoryName, money, setQuickView, t } = useStore();
   const [failedSrc, setFailedSrc] = useState("");
   const originalSrc = assetPath(product.images[0]);
   const imageSrc = failedSrc === originalSrc ? "/assets/logo/icon-dark.svg" : originalSrc;
@@ -33,7 +118,12 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="card">
-      <Link className="imgwrap" href={`/products/${product.slug}`}>
+      <div className="imgwrap">
+        <FavoriteButton product={product} />
+        <button type="button" className="qv-btn" onClick={() => setQuickView(product)}>
+          {t("quickView")}
+        </button>
+        <Link className="imgwrap-link" href={`/products/${product.slug}`} aria-label={name}>
         {off ? <span className="badge">-{off}%</span> : null}
         {product.stock <= 0 ? <span className="badge out badge-end">{t("soldOut")}</span> : null}
         {/* Plain img preserves admin-uploaded data URLs and the original crop exactly. */}
@@ -44,7 +134,8 @@ export function ProductCard({ product }: { product: Product }) {
           loading="lazy"
           onError={() => setFailedSrc(originalSrc)}
         />
-      </Link>
+        </Link>
+      </div>
       <div className="body">
         <span className="cat">{categoryName(product.category)}</span>
         <h3>
@@ -58,7 +149,11 @@ export function ProductCard({ product }: { product: Product }) {
         <button
           className="btn add"
           disabled={product.stock <= 0}
-          onClick={() => addToCart(product.id, 1, product.options?.[0] || "")}
+          onClick={() =>
+            (product.options?.length || 0) > 1
+              ? setQuickView(product)
+              : addToCart(product.id, 1, product.options?.[0] || "")
+          }
         >
           {product.stock <= 0 ? t("soldOut") : t("addToCart")}
         </button>

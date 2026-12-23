@@ -9,7 +9,7 @@ import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
 import type { LocalOrder } from "@/types/store";
 import { NotFoundContent } from "./home-shop";
 import { useDocumentTitle, useStore } from "./store-provider";
-import { FitmentNote, ProductGrid, StockLabel } from "./ui";
+import { FavoriteButton, FitmentNote, ProductGrid, StockLabel } from "./ui";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
@@ -36,7 +36,10 @@ function ProductDetails({ slug }: { slug: string }) {
   const router = useRouter();
   const product = productBySlug(slug);
   const [qty, setQty] = useState(1);
-  const [option, setOption] = useState(product?.options?.[0] || "");
+  const [option, setOption] = useState(
+    product && (product.options?.length || 0) === 1 ? product.options[0] : "",
+  );
+  const [optionError, setOptionError] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
 
   useDocumentTitle(
@@ -67,6 +70,15 @@ function ProductDetails({ slug }: { slug: string }) {
     : brands.filter((brand) => fitBrands(product).includes(brand.slug));
   const fit = product.fitment;
   const name = L(asRecord(product), "name");
+  const needsOption = (product.options?.length || 0) > 1 && !option;
+  const tryAdd = (openDrawer = true) => {
+    if (needsOption) {
+      setOptionError(true);
+      document.querySelector(".opts")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    return addToCart(product.id, qty, option, openDrawer);
+  };
   const currentImage = assetPath(product.images[imageIndex] || product.images[0]);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -140,17 +152,19 @@ function ProductDetails({ slug }: { slug: string }) {
           {product.options?.length ? (
             <>
               <h4 className="opt-title">{t("option")}</h4>
-              <div className="opts">
+              <div className={`opts ${optionError ? "opts-error" : ""}`}>
                 {product.options.map((item) => (
                   <button
                     key={item}
                     className={`opt ${item === option ? "on" : ""}`}
-                    onClick={() => setOption(item)}
+                    aria-pressed={item === option}
+                    onClick={() => { setOption(item); setOptionError(false); }}
                   >
                     {item}
                   </button>
                 ))}
               </div>
+              {optionError ? <div id="co-name-err" role="alert" className="err" style={{ display: "block" }}>{t("chooseOption")}</div> : null}
             </>
           ) : null}
           <h4>{t("quantity")}</h4>
@@ -170,15 +184,16 @@ function ProductDetails({ slug }: { slug: string }) {
             <button
               className="btn"
               disabled={product.stock <= 0}
-              onClick={() => addToCart(product.id, qty, option)}
+              onClick={() => tryAdd()}
             >
               {product.stock <= 0 ? t("soldOut") : t("addToCart")}
             </button>
+            <FavoriteButton product={product} className="buy-fav" />
             <button
               className="btn ghost"
               disabled={product.stock <= 0}
               onClick={() => {
-                if (addToCart(product.id, qty, option, false)) {
+                if (tryAdd(false)) {
                   setCartOpen(false);
                   router.push("/checkout");
                 }
@@ -233,6 +248,16 @@ function ProductDetails({ slug }: { slug: string }) {
             ))}
           </div>
         </div>
+      </div>
+      <div className="sticky-add">
+        <div className="sticky-price">
+          <b>{money(product.price)}</b>
+          {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
+        </div>
+        <FavoriteButton product={product} className="buy-fav" />
+        <button className="btn" disabled={product.stock <= 0} onClick={() => tryAdd()}>
+          {product.stock <= 0 ? t("soldOut") : t("addToCart")}
+        </button>
       </div>
       {related.length ? (
         <section className="page-body">
@@ -413,33 +438,33 @@ function CheckoutForm() {
           <div className="field">
             <label htmlFor="co-name">{t("fullName")} *</label>
             <input
-              id="co-name"
+              id="co-name" aria-invalid={errors.name || undefined} aria-describedby="co-name-err"
               autoComplete="name"
               placeholder={isAr ? "مثال: أحمد محمد" : "e.g. Ahmed Mohamed"}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
-            <div className="err" style={{ display: errors.name ? "block" : "none" }}>
+            <div id="co-phone-err" role="alert" className="err" style={{ display: errors.name ? "block" : "none" }}>
               {t("errName")}
             </div>
           </div>
           <div className="field">
             <label htmlFor="co-phone">{t("phone")} *</label>
             <input
-              id="co-phone"
+              id="co-phone" aria-invalid={errors.phone || undefined} aria-describedby="co-phone-err"
               autoComplete="tel"
               placeholder="01xxxxxxxxx"
               inputMode="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
             />
-            <div className="err" style={{ display: errors.phone ? "block" : "none" }}>
+            <div id="co-gov-err" role="alert" className="err" style={{ display: errors.phone ? "block" : "none" }}>
               {t("errPhone")}
             </div>
           </div>
           <div className="field">
             <label htmlFor="co-gov">{t("governorate")} *</label>
-            <select id="co-gov" value={governorate} onChange={(event) => setGovernorate(event.target.value)}>
+            <select id="co-gov" aria-invalid={errors.governorate || undefined} aria-describedby="co-gov-err" value={governorate} onChange={(event) => setGovernorate(event.target.value)}>
               <option value="">{t("choose")}</option>
               {GOVERNORATES.map((item) => (
                 <option key={item} value={item}>
@@ -447,14 +472,14 @@ function CheckoutForm() {
                 </option>
               ))}
             </select>
-            <div className="err" style={{ display: errors.governorate ? "block" : "none" }}>
+            <div id="co-address-err" role="alert" className="err" style={{ display: errors.governorate ? "block" : "none" }}>
               {t("errGov")}
             </div>
           </div>
           <div className="field">
             <label htmlFor="co-address">{t("address")} *</label>
             <textarea
-              id="co-address"
+              id="co-address" aria-invalid={errors.address || undefined} aria-describedby="co-address-err"
               rows={2}
               autoComplete="street-address"
               placeholder={isAr ? "الشارع، رقم العمارة، علامة مميزة" : "Street, building, landmark"}

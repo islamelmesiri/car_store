@@ -62,6 +62,12 @@ interface StoreContextValue {
   orderWhatsApp: () => void;
   fitment: Fitment;
   setFitment: (fitment: Fitment) => void;
+  favorites: string[];
+  favoritesCount: number;
+  isFavorite: (id: string) => boolean;
+  toggleFavorite: (id: string) => void;
+  quickView: Product | null;
+  setQuickView: (product: Product | null) => void;
   toast: (message: string) => void;
   toastMessage: string;
   lightbox: LightboxState | null;
@@ -109,6 +115,10 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     hydrated ? readJSON<Fitment>("za_fitment", {}) : {},
   );
   const [cartOpen, setCartOpen] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>(() =>
+    hydrated ? readJSON<string[]>("za_favorites", []) : [],
+  );
+  const [quickView, setQuickView] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState("");
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -206,9 +216,9 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
   }, [isAr, lang, store.settings.colors]);
 
   useEffect(() => {
-    document.body.classList.toggle("no-scroll", cartOpen || Boolean(lightbox));
+    document.body.classList.toggle("no-scroll", cartOpen || Boolean(lightbox) || Boolean(quickView));
     return () => document.body.classList.remove("no-scroll");
-  }, [cartOpen, lightbox]);
+  }, [cartOpen, lightbox, quickView]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
@@ -307,6 +317,19 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     window.localStorage.setItem("za_fitment", JSON.stringify(next));
   }, []);
 
+  const isFavorite = useCallback((id: string) => favorites.includes(id), [favorites]);
+  const toggleFavorite = useCallback(
+    (id: string) => {
+      const next = favorites.includes(id)
+        ? favorites.filter((item) => item !== id)
+        : [...favorites, id];
+      setFavorites(next);
+      window.localStorage.setItem("za_favorites", JSON.stringify(next));
+      toast(favorites.includes(id) ? t("removeFavorite") : t("addFavorite"));
+    },
+    [favorites, t, toast],
+  );
+
   const refreshStore = useCallback(() => {
     if (!isSupabaseConfigured) {
       setStore(loadStore());
@@ -361,6 +384,12 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     setLightbox,
     waLink,
     refreshStore,
+    favorites,
+    favoritesCount: favorites.filter((id) => products.some((p) => p.id === id)).length,
+    isFavorite,
+    toggleFavorite,
+    quickView,
+    setQuickView,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

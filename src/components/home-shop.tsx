@@ -13,7 +13,7 @@ const TRUST_ICONS = [
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { assetPath, compatible, discount, visible } from "@/lib/store-data";
+import { assetPath, compatible, discount, productMatchesQuery, visible } from "@/lib/store-data";
 import { createNewsletterLead } from "@/lib/supabase";
 import { useLocalStorageJSON } from "@/lib/use-local-storage";
 import { useDocumentTitle, useStore } from "./store-provider";
@@ -366,10 +366,7 @@ export function ShopPage({
   const filtered = useMemo(() => {
     const list = products.filter(
       (product) =>
-        (!query ||
-          `${product.name} ${product.nameAr} ${categoryName(product.category)}`
-            .toLowerCase()
-            .includes(query.toLowerCase())) &&
+        productMatchesQuery(product, query, categoryName(product.category)) &&
         (selectedBrands.size === 0 ||
           [...selectedBrands].some((brand) => compatible(product, brand))) &&
         (selectedCategories.size === 0 || selectedCategories.has(product.category)) &&
@@ -699,6 +696,30 @@ export function NotFoundContent() {
               </Link>
             ))}
         </div>
+      </div>
+    </div>
+  );
+}
+
+export function FavoritesPage() {
+  const { favorites, products, t } = useStore();
+  useDocumentTitle(t("favorites"));
+  const list = favorites
+    .map((id) => products.find((product) => product.id === id))
+    .filter(Boolean) as typeof products;
+  return (
+    <div className="wrap">
+      <div className="page-head">
+        <span className="eyebrow">{t("favorites")}</span>
+        <h1>{t("favorites")}</h1>
+        <p className="muted page-desc">{list.length} {list.length === 1 ? t("product") : t("products")}.</p>
+      </div>
+      <div className="page-body">
+        {list.length ? (
+          <ProductGrid products={list} />
+        ) : (
+          <EmptyState title={t("emptyFavorites")} hint={t("emptyFavoritesHint")} ctaHref="/shop" ctaText={t("shopAll")} />
+        )}
       </div>
     </div>
   );
