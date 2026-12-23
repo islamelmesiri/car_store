@@ -428,7 +428,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             </span>
             <span>
               {/* TODO: غيّر href="#" هنا لرابط islamelmesiri لما يبقى جاهز */}
-              By <a href="#" className="credit-link">islamelmesiri</a>
+              By <a href="https://www.instagram.com/islamelmesiri?jplx=bWplMDhvaGdiODRz" className="credit-link">islamelmesiri</a>
               {" · "}
               <Link href="/admin">{t("admin")}</Link>
             </span>
