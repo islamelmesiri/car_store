@@ -789,3 +789,14 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
   .card,.qv-btn,.fav-btn{transition:none}
   .card:hover{transform:none}
 }
+
+/* ===== RTL overlap fix: discount badge vs favorite / quick-view close =====
+   .badge has direction:ltr (for "-15%"), so its inset-inline-start always
+   resolves to the left, colliding with the favorite heart and the quick-view
+   close button in RTL where inline-end is also the left. Pin the badge to the
+   start side physically per direction instead. */
+.badge{inset-inline-start:auto;left:12px;right:auto}
+[dir="rtl"] .badge{left:auto;right:12px}
+/* Sold-out badge sits on the end side, under the favorite heart */
+.badge.badge-end{left:auto;right:12px;top:56px}
+[dir="rtl"] .badge.badge-end{right:auto;left:12px}
