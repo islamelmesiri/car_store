@@ -37,7 +37,7 @@ img{max-width:100%;display:block}
 /* Announcement + Navbar */
 #announce{background:var(--red);color:#fff;text-align:center;padding:9px 16px;font-size:13.5px;font-weight:600}
 #nav{position:sticky;top:0;z-index:60;background:rgba(8,9,11,.96);border-bottom:1px solid var(--line)}
-.nav-in{display:flex;align-items:center;gap:28px;height:68px}
+.nav-in{display:flex;align-items:center;gap:28px;height:80px}
 .logo{font-family:"Space Grotesk";font-weight:700;font-size:23px;letter-spacing:.06em;white-space:nowrap}
 .logo span{color:var(--red)}
 .nav-links{display:flex;gap:24px;margin-inline-start:auto;align-items:center}
@@ -223,8 +223,8 @@ body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;padding-botto
 h1,h2,h3,.display{font-family:"Space Grotesk","IBM Plex Sans Arabic",Inter,sans-serif}
 .no-scroll{overflow:hidden}
 .small{font-size:13px}.white{color:#fff}.block{width:100%;justify-content:center;margin-top:12px}
-.logo{display:inline-flex;align-items:center;flex:none}.logo img{height:56px;width:auto;max-width:150px;object-fit:contain}
-footer .logo img{height:72px;max-width:190px}
+.logo{display:inline-flex;align-items:center;flex:none}.logo img{height:68px;width:auto;max-width:190px;object-fit:contain}
+footer .logo img{height:92px;max-width:250px}
 .about-cover{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);margin:0 0 28px}
 .nav-actions{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
 .nav-links{margin-inline-start:0}
@@ -341,10 +341,10 @@ footer .logo img{height:72px;max-width:190px}
 /* Responsive refinement */
 @media(max-width:1100px){.brand-card{flex-basis:calc((100% - 3*16px)/4)}.review-card{flex-basis:calc((100% - 2*16px)/3)}.g-trust{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){
- .nav-in{gap:8px;height:62px}
+ .nav-in{gap:8px;height:72px}
  .burger{margin-inline-start:0}
- .logo img{height:48px;max-width:126px}
- footer .logo img{height:60px}
+ .logo img{height:58px;max-width:155px}
+ footer .logo img{height:76px}
  .filters{display:none}
  .filters-btn{display:inline-flex}
  .fit-grid{grid-template-columns:1fr 1fr}
@@ -387,7 +387,7 @@ footer .logo img{height:72px;max-width:190px}
 }
 @media(max-width:430px){
  .wrap{padding:0 14px}
- .logo img{height:42px;max-width:112px}
+ .logo img{height:50px;max-width:135px}
  .lang-btn{padding:6px 10px;font-size:13px}
  .icon-btn{min-width:40px}
  .g-cats{grid-template-columns:repeat(2,1fr);gap:12px}
@@ -715,7 +715,7 @@ html{scroll-behavior:smooth}body{overflow-x:hidden}
 /* Mobile menu: the whole overlay scrolls vertically so long Cars/Collections
    lists can be reached to the end, even while the page behind is locked. */
 .mobile-menu.open{
-  max-height:calc(100dvh - 62px);
+  max-height:calc(100dvh - 72px);
   overflow-y:auto;
   overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
@@ -726,7 +726,7 @@ html{scroll-behavior:smooth}body{overflow-x:hidden}
 @media(max-width:640px){
   /* Hero fills the first screen on mobile (minus announce bar + navbar,
      leaving a hint of the content below), with smaller text/CTA. */
-  .hero{min-height:calc(100dvh - 118px);align-items:center}
+  .hero{min-height:calc(100dvh - 128px);align-items:center}
   .hero-in{padding-block:28px 36px}
   .hero .eyebrow{font-size:10px;letter-spacing:.12em}
   .hero h1{font-size:23px;line-height:1.25;margin:8px 0}

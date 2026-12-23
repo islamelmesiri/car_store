@@ -36,10 +36,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/assets/logo/favicon.ico", sizes: "any" },
-      { url: "/assets/logo/favicon-64.png", sizes: "64x64", type: "image/png" },
+      { url: "/assets/logo/favicon-v2.ico", sizes: "any" },
+      { url: "/assets/logo/favicon-v2-64.png", sizes: "64x64", type: "image/png" },
     ],
-    apple: "/assets/logo/apple-touch-icon.png",
+    apple: "/assets/logo/apple-touch-icon-v2.png",
   },
   manifest: "/manifest.webmanifest",
 };
