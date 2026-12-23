@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { assetPath, discount, routePath } from "@/lib/store-data";
+import { brandLogo } from "@/lib/brand-logos";
 import type { Banner, Brand, Faq, Product, Review } from "@/types/store";
 import { useStore } from "./store-provider";
 
@@ -404,13 +405,13 @@ export function BrandCard({ brand }: { brand: Brand }) {
   const name = L(asRecord(brand), "name");
   return (
     <Link className="brand-card" href={`/cars/${brand.slug}`} aria-label={name}>
-      {brand.logo && !failed ? (
+      {brandLogo(brand) && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={assetPath(brand.logo)}
+          src={assetPath(brandLogo(brand))}
           alt={`${name} logo`}
           loading="lazy"
-          style={brand.logo.includes("jsdelivr") ? { filter: "invert(1)" } : undefined}
+          style={brandLogo(brand).includes("jsdelivr") ? { filter: "invert(1)" } : undefined}
           onError={() => setFailed(true)}
         />
       ) : (

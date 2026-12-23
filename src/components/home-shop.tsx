@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { assetPath, compatible, discount, productMatchesQuery, visible } from "@/lib/store-data";
 import { createNewsletterLead } from "@/lib/supabase";
+import { brandLogo } from "@/lib/brand-logos";
 import { useLocalStorageJSON } from "@/lib/use-local-storage";
 import { useDocumentTitle, useStore } from "./store-provider";
 import {
@@ -574,13 +575,13 @@ export function BrandPage({ slug }: { slug: string }) {
         {L(asRecord(brand), "name")}
       </nav>
       <div className="page-head brand-head">
-        {brand.logo && !logoFailed ? (
+        {brandLogo(brand) && !logoFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             className="brand-head-logo"
-            src={assetPath(brand.logo)}
+            src={assetPath(brandLogo(brand))}
             alt={`${L(asRecord(brand), "name")} logo`}
-            style={brand.logo.includes("jsdelivr") ? { filter: "invert(1)" } : undefined}
+            style={brandLogo(brand).includes("jsdelivr") ? { filter: "invert(1)" } : undefined}
             onError={() => setLogoFailed(true)}
           />
         ) : null}
