@@ -776,8 +776,13 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
 .suggest-empty{padding:18px;text-align:center;color:var(--muted)}
 .sticky-add{display:none}
 @media(max-width:640px){
-  .qv{grid-template-columns:1fr}
-  .qv-img{min-height:220px;aspect-ratio:4/3}
+  /* Block flow (not grid rows) so the image row can't shrink/overlap the
+     body when the modal hits max-height; the modal scrolls instead. */
+  .qv{display:block;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .qv-img{min-height:220px;aspect-ratio:4/3;overflow:hidden}
+  .qv-body{padding:20px}
+  .qv-body .cat{display:block;color:var(--muted);font-size:12px;line-height:1.6;letter-spacing:.14em;text-transform:uppercase}
+  .qv-body h3{line-height:1.35}
   .search-suggest{inset-inline:16px}
   .sticky-add{display:flex;position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));inset-inline:12px;z-index:93;gap:10px;align-items:center;background:rgba(18,20,23,.97);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
   .sticky-add .btn{flex:1;justify-content:center;min-height:48px}
