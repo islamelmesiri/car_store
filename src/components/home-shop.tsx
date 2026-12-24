@@ -13,7 +13,7 @@ const TRUST_ICONS = [
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { assetPath, compatible, discount, productMatchesQuery, visible } from "@/lib/store-data";
+import { assetPath, compatible, discount, isUniversal, productFitsCar, productMatchesQuery, visible } from "@/lib/store-data";
 import { createNewsletterLead } from "@/lib/supabase";
 import { brandLogo } from "@/lib/brand-logos";
 import { useLocalStorageJSON } from "@/lib/use-local-storage";
@@ -342,7 +342,7 @@ export function ShopPage({
   initialBrand?: string;
   initialCategory?: string;
 }) {
-  const { L, brands, categories, categoryName, money, products, store, t } = useStore();
+  const { L, brandName, brands, categories, categoryName, fitment, money, products, setFitment, store, t } = useStore();
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
   const [selectedBrands, setSelectedBrands] = useState<Set<string>>(
@@ -368,6 +368,7 @@ export function ShopPage({
     const list = products.filter(
       (product) =>
         productMatchesQuery(product, query, categoryName(product.category)) &&
+        productFitsCar(product, fitment) &&
         (selectedBrands.size === 0 ||
           [...selectedBrands].some((brand) => compatible(product, brand))) &&
         (selectedCategories.size === 0 || selectedCategories.has(product.category)) &&
@@ -387,6 +388,7 @@ export function ShopPage({
   }, [
     L,
     categoryName,
+    fitment,
     inStockOnly,
     maxPriceValue,
     products,
@@ -485,7 +487,17 @@ export function ShopPage({
         <span className="eyebrow">{t("shop")}</span>
         <h1>{t("shopAll")}</h1>
       </div>
-      <FitmentBar />
+      <FitmentBar mode="filter" onApply={() => undefined} />
+      {fitment.brand ? (
+        <p className="car-chip">
+          {t("yourCar", {
+            car: [brandName(fitment.brand), fitment.model, fitment.year].filter(Boolean).join(" "),
+          })}{" "}
+          <button className="btn ghost small" type="button" onClick={() => setFitment({})}>
+            {t("clearCar")}
+          </button>
+        </p>
+      ) : null}
       <div className="shop-layout">
         <aside className="filters">
           <h3 className="display">{t("filters")}</h3>
@@ -557,16 +569,33 @@ export function ShopPage({
 }
 
 export function BrandPage({ slug }: { slug: string }) {
-  const { L, brandBySlug, isAr, products, store, t } = useStore();
+  const { L, brandBySlug, fitment, isAr, products, store, t } = useStore();
+  const router = useRouter();
   const [logoFailed, setLogoFailed] = useState(false);
   const brand = brandBySlug(slug);
-  const list = brand ? products.filter((product) => compatible(product, slug)) : [];
+  // The page brand is the selection: never show a previously saved other car.
+  const [car, setCar] = useState(() => ({
+    brand: slug,
+    model: fitment.brand === slug ? fitment.model || "" : "",
+    year: fitment.brand === slug ? fitment.year || "" : "",
+  }));
+  const list = brand ? products.filter((product) => productFitsCar(product, car)) : [];
+  const specific = list.filter((product) => !isUniversal(product));
+  const universal = list.filter((product) => isUniversal(product));
   useDocumentTitle(
     brand
       ? `${L(asRecord(brand), "name")} ${isAr ? "إكسسوارات" : "Accessories"} — ${store.settings.storeName}`
       : t("notFound"),
   );
   if (!brand || brand.hidden) return <NotFoundContent />;
+
+  const applyCar = (next: { brand?: string; model?: string; year?: string }) => {
+    if (next.brand && next.brand !== slug) {
+      router.push(`/cars/${next.brand}`);
+      return;
+    }
+    setCar({ brand: slug, model: next.model || "", year: next.year || "" });
+  };
 
   return (
     <div className="wrap">
@@ -595,16 +624,31 @@ export function BrandPage({ slug }: { slug: string }) {
           </p>
         </div>
       </div>
-      <FitmentBar />
+      <FitmentBar initialBrand={slug} mode="filter" onApply={applyCar} />
       <div className="page-body">
         {list.length ? (
-          <ProductGrid products={list} />
+          <>
+            {specific.length ? (
+              <>
+                <h2 className="fit-section-title">
+                  {t("fitForBrand", { brand: L(asRecord(brand), "name") })}
+                </h2>
+                <ProductGrid products={specific} />
+              </>
+            ) : null}
+            {universal.length ? (
+              <>
+                <h2 className="fit-section-title">{t("universalFit")}</h2>
+                <ProductGrid products={universal} />
+              </>
+            ) : null}
+          </>
         ) : (
           <EmptyState
-            title={t("brandEmpty", { brand: L(asRecord(brand), "name") })}
-            hint={t("brandEmptyHint")}
-            ctaHref="/shop"
-            ctaText={t("shopAll")}
+            title={t("noFitResults")}
+            hint={t("noFitHint")}
+            ctaText={t("clearFilters")}
+            onCta={() => setCar({ brand: slug, model: "", year: "" })}
           />
         )}
       </div>

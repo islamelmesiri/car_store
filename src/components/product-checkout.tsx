@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { assetPath, discount, fitBrands } from "@/lib/store-data";
+import { assetPath, discount, fitBrands, isUniversal } from "@/lib/store-data";
 import { createSupabaseOrder, isSupabaseConfigured } from "@/lib/supabase";
 import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
 import type { LocalOrder } from "@/types/store";
@@ -240,13 +240,50 @@ function ProductDetails({ slug }: { slug: string }) {
             </tbody>
           </table>
           <h3 className="display specs-title">{t("compatible")}</h3>
-          <div className="compat">
-            {compatibleBrands.map((brand) => (
-              <Link key={brand.slug} href={`/cars/${brand.slug}`}>
-                {L(asRecord(brand), "name")}
-              </Link>
-            ))}
-          </div>
+          {isUniversal(product) ? (
+            <p className="fit-badge">{t("universalFit")}</p>
+          ) : fit?.entries?.length ? (
+            <table className="specs">
+              <tbody>
+                {fit.entries.map((entry, index) => {
+                  const entryBrand = brands.find((brand) => brand.slug === entry.brand);
+                  return (
+                    <tr key={`${entry.brand}-${index}`}>
+                      <td>
+                        <Link href={`/cars/${entry.brand}`}>
+                          {entryBrand ? L(asRecord(entryBrand), "name") : entry.brand}
+                        </Link>
+                      </td>
+                      <td>
+                        {entry.models?.length ? entry.models.join("، ") : t("allModels")} ·{" "}
+                        {entry.yearFrom} – {entry.yearTo}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <div className="compat">
+              {compatibleBrands.map((brand) => (
+                <Link key={brand.slug} href={`/cars/${brand.slug}`}>
+                  {L(asRecord(brand), "name")}
+                </Link>
+              ))}
+            </div>
+          )}
+          <a
+            className="help-link"
+            href={waLink(
+              isAr
+                ? `مرحباً AUTO ZONE، عايز أأكد إن «${name}» يناسب عربيتي (الماركة/الموديل/السنة): `
+                : `Hello AUTO ZONE, please confirm "${name}" fits my car (brand/model/year): `,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            💬 {t("confirmFitWa")}
+          </a>
         </div>
       </div>
       <div className="sticky-add">

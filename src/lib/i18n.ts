@@ -77,6 +77,14 @@ export const translations = {
   chooseOption:["Please choose an option first","اختار الاختيار الأول"],
   searchNoResults:["No products match your search","مفيش منتجات مطابقة لبحثك"],
   allResults:["See all results","شوف كل النتائج"],
+  universalFit:["Universal fit","يناسب كل السيارات"],
+  clearCar:["Clear my car","مسح عربيتي"],
+  yourCar:["Showing products for your {car}","بنعرض المنتجات المناسبة لعربيتك {car}"],
+  changeCar:["Change car","غيّر العربية"],
+  fitForBrand:["Products for {brand}","منتجات {brand}"],
+  noFitResults:["No products match this exact car yet","لسه مفيش منتجات مطابقة لعربيتك بالظبط"],
+  noFitHint:["Try all models / any year, or ask us on WhatsApp and we will confirm fitment.","جرّب كل الموديلات / أي سنة، أو اسألنا واتساب وهنأكدلك التوافق."],
+  confirmFitWa:["Confirm fitment on WhatsApp","أكّد التوافق واتساب"],
 };
 
 export type TranslationKey = keyof typeof translations;

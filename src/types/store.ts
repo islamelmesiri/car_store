@@ -70,7 +70,11 @@ export interface Product {
   compareAt: number; stock: number; bestSeller: boolean; featured: boolean; hidden: boolean;
   order: number; images: string[]; options: string[]; descAr: string; descEn: string;
   specs: ProductSpec[];
-  fitment: { brands: string[]; models: string[]; yearFrom: number; yearTo: number };
+  fitment: {
+    brands: string[]; models: string[]; yearFrom: number; yearTo: number;
+    universal?: boolean;
+    entries?: { brand: string; models: string[]; yearFrom: number; yearTo: number }[];
+  };
   [key: string]: unknown;
 }
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { assetPath, productMatchesQuery } from "@/lib/store-data";
+import { assetPath, productFitsCar, productMatchesQuery } from "@/lib/store-data";
 import { QuickViewModal } from "./ui";
 import { useStore } from "./store-provider";
 
@@ -39,6 +39,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     categories,
     categoryName,
     favoritesCount,
+    fitment,
     isAr,
     lightbox,
     money,
@@ -150,7 +151,13 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   );
   const social = settings.social || {};
   const suggestions = globalQuery.trim()
-    ? products.filter((product) => productMatchesQuery(product, globalQuery, categoryName(product.category))).slice(0, 6)
+    ? products
+        .filter((product) => productMatchesQuery(product, globalQuery, categoryName(product.category)))
+        .sort(
+          (a, b) =>
+            Number(productFitsCar(b, fitment)) - Number(productFitsCar(a, fitment)),
+        )
+        .slice(0, 6)
     : [];
 
   return (

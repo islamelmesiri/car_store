@@ -47,6 +47,7 @@ type TabKey =
   | "orders"
   | "newsletter"
   | "backup";
+type FitEntry = { brand: string; models: string[]; yearFrom: number; yearTo: number };
 type AdminItem = Record<string, unknown> & { id: string; hidden?: boolean; order?: number };
 type FieldValue = string | number | boolean;
 type FieldType = "text" | "textarea" | "number" | "color" | "checkbox" | "select" | "image" | "images" | "tags";
@@ -139,9 +140,6 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
       { key: "options", label: "خيارات (افصل بفاصلة)", type: "tags" },
       { key: "descAr", label: "الوصف (عربي)", type: "textarea" },
       { key: "descEn", label: "الوصف (إنجليزي)", type: "textarea" },
-      { key: "yearFrom", label: "يناسب من سنة", type: "number" },
-      { key: "yearTo", label: "يناسب حتى سنة", type: "number" },
-      { key: "models", label: "موديلات محددة (اختياري، افصل بفاصلة)", type: "tags" },
       { key: "bestSeller", label: "Best Seller (يظهر في الهوم)", type: "checkbox" },
       { key: "hidden", label: "إخفاء من المتجر", type: "checkbox" },
     ],
@@ -149,7 +147,7 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
       id: "", name: "", nameAr: "", slug: "", category: db.categories[0]?.slug || "", price: 0,
       compareAt: 0, stock: 10, images: [], options: [], descAr: "", descEn: "", bestSeller: false,
       featured: false, hidden: false,
-      fitment: { brands: ["all"], models: [], yearFrom: 2015, yearTo: 2026 }, specs: [],
+      fitment: { brands: ["all"], models: [], yearFrom: 2015, yearTo: 2026, universal: true, entries: [] }, specs: [],
     }),
   },
   reviews: {
@@ -1174,9 +1172,23 @@ function EntityForm({
   const [values, setValues] = useState<Record<string, FieldValue>>(() =>
     Object.fromEntries(config.fields.map((field) => [field.key, displayValue(field, initialItem[field.key])])),
   );
-  const [fitBrands, setFitBrands] = useState<Set<string>>(() => {
-    const fitment = (initialItem.fitment || {}) as { brands?: string[] };
-    return new Set((fitment.brands || []).filter((brand) => brand !== "all"));
+  const [fitUniversal, setFitUniversal] = useState<boolean>(() => {
+    const fitment = (initialItem.fitment || {}) as { brands?: string[]; universal?: boolean };
+    return Boolean(fitment.universal) || (fitment.brands || []).includes("all");
+  });
+  const [fitEntries, setFitEntries] = useState<FitEntry[]>(() => {
+    const fitment = (initialItem.fitment || {}) as {
+      brands?: string[]; models?: string[]; yearFrom?: number; yearTo?: number; entries?: FitEntry[];
+    };
+    if (fitment.entries?.length) return structuredClone(fitment.entries);
+    return (fitment.brands || [])
+      .filter((brand) => brand !== "all")
+      .map((brand) => ({
+        brand,
+        models: fitment.models || [],
+        yearFrom: fitment.yearFrom || 2015,
+        yearTo: fitment.yearTo || 2026,
+      }));
   });
   const [specs, setSpecs] = useState<ProductSpec[]>(() =>
     Array.isArray(initialItem.specs) ? structuredClone(initialItem.specs as ProductSpec[]) : [],
@@ -1199,6 +1211,18 @@ function EntityForm({
       }
     }
 
+    if (entity === "products" && !fitUniversal) {
+      const validEntries = fitEntries.filter((entry) => entry.brand);
+      if (!validEntries.length) {
+        showToast("اختر «يناسب كل السيارات» أو ضيف ماركة متوافقة واحدة على الأقل", true);
+        return;
+      }
+      if (validEntries.some((entry) => entry.yearFrom > entry.yearTo)) {
+        showToast("سنة البداية لازم تكون قبل سنة النهاية في توافق السيارات", true);
+        return;
+      }
+    }
+
     const next = cloneStore(db);
     const items = next[entity] as unknown as AdminItem[];
     let item = id ? items.find((candidate) => candidate.id === id) : undefined;
@@ -1215,11 +1239,14 @@ function EntityForm({
       item.slug = slugify(String(item.name || item.nameAr || "")) || item.id;
     }
     if (entity === "products") {
+      const entries = fitUniversal ? [] : fitEntries.filter((entry) => entry.brand);
       item.fitment = {
-        brands: fitBrands.size ? [...fitBrands] : ["all"],
-        models: (converted.models as string[]) || [],
-        yearFrom: Number(converted.yearFrom) || 2015,
-        yearTo: Number(converted.yearTo) || 2026,
+        brands: fitUniversal ? ["all"] : [...new Set(entries.map((entry) => entry.brand))],
+        models: [...new Set(entries.flatMap((entry) => entry.models))],
+        yearFrom: entries.length ? Math.min(...entries.map((entry) => entry.yearFrom)) : 2015,
+        yearTo: entries.length ? Math.max(...entries.map((entry) => entry.yearTo)) : 2026,
+        universal: fitUniversal,
+        entries,
       };
       item.specs = specs
         .map((spec) => ({
@@ -1256,27 +1283,123 @@ function EntityForm({
       {entity === "products" ? (
         <>
           <div style={{ marginTop: 16 }}>
-            <label>الماركات المتوافقة (لو مخترتش حاجة = يناسب الكل)</label>
-            <div className="brands-box">
-              {db.brands.map((brand) => (
-                <label className="check" key={brand.slug}>
-                  <input
-                    type="checkbox"
-                    value={brand.slug}
-                    checked={fitBrands.has(brand.slug)}
-                    onChange={(event) =>
-                      setFitBrands((current) => {
-                        const next = new Set(current);
-                        if (event.target.checked) next.add(brand.slug);
-                        else next.delete(brand.slug);
-                        return next;
-                      })
-                    }
-                  />{" "}
-                  {brand.name}
-                </label>
-              ))}
-            </div>
+            <label>توافق السيارات (ماركة / موديل / سنة)</label>
+            <label className="check" style={{ display: "block", margin: "8px 0" }}>
+              <input
+                type="checkbox"
+                checked={fitUniversal}
+                onChange={(event) => setFitUniversal(event.target.checked)}
+              />{" "}
+              يناسب كل السيارات (منتج عام)
+            </label>
+            {!fitUniversal ? (
+              <>
+                {fitEntries.map((entry, index) => {
+                  const entryBrand = db.brands.find((brand) => brand.slug === entry.brand);
+                  return (
+                    <div className="fit-entry" key={index}>
+                      <select
+                        value={entry.brand}
+                        aria-label="الماركة"
+                        onChange={(event) =>
+                          setFitEntries((current) =>
+                            current.map((item, itemIndex) =>
+                              itemIndex === index
+                                ? { ...item, brand: event.target.value, models: [] }
+                                : item,
+                            ),
+                          )
+                        }
+                      >
+                        <option value="">اختر الماركة</option>
+                        {db.brands.map((brand) => (
+                          <option key={brand.slug} value={brand.slug}>
+                            {brand.nameAr || brand.name} — {brand.name}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="fit-models">
+                        {(entryBrand?.models || []).map((model) => (
+                          <label className="check" key={model}>
+                            <input
+                              type="checkbox"
+                              checked={entry.models.includes(model)}
+                              onChange={(event) =>
+                                setFitEntries((current) =>
+                                  current.map((item, itemIndex) =>
+                                    itemIndex === index
+                                      ? {
+                                          ...item,
+                                          models: event.target.checked
+                                            ? [...item.models, model]
+                                            : item.models.filter((value) => value !== model),
+                                        }
+                                      : item,
+                                  ),
+                                )
+                              }
+                            />{" "}
+                            {model}
+                          </label>
+                        ))}
+                        {entryBrand && !entry.models.length ? (
+                          <span className="muted small">من غير اختيار = كل موديلات الماركة</span>
+                        ) : null}
+                      </div>
+                      <input
+                        type="number"
+                        aria-label="من سنة"
+                        value={entry.yearFrom}
+                        onChange={(event) =>
+                          setFitEntries((current) =>
+                            current.map((item, itemIndex) =>
+                              itemIndex === index
+                                ? { ...item, yearFrom: Number(event.target.value) || 2015 }
+                                : item,
+                            ),
+                          )
+                        }
+                      />
+                      <input
+                        type="number"
+                        aria-label="حتى سنة"
+                        value={entry.yearTo}
+                        onChange={(event) =>
+                          setFitEntries((current) =>
+                            current.map((item, itemIndex) =>
+                              itemIndex === index
+                                ? { ...item, yearTo: Number(event.target.value) || 2026 }
+                                : item,
+                            ),
+                          )
+                        }
+                      />
+                      <button
+                        className="btn ghost small"
+                        type="button"
+                        onClick={() =>
+                          setFitEntries((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                        }
+                      >
+                        حذف
+                      </button>
+                    </div>
+                  );
+                })}
+                <button
+                  className="btn ghost small"
+                  type="button"
+                  onClick={() =>
+                    setFitEntries((current) => [
+                      ...current,
+                      { brand: "", models: [], yearFrom: 2015, yearTo: 2026 },
+                    ])
+                  }
+                >
+                  + إضافة ماركة متوافقة
+                </button>
+              </>
+            ) : null}
           </div>
           <div style={{ marginTop: 16 }}>
             <label>المواصفات (عربي / إنجليزي)</label>

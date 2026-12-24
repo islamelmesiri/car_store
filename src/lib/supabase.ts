@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
-import { cloneStore, deepMerge } from "./store-data";
+import { cloneStore, deepMerge, normalizeStore } from "./store-data";
 import type { StoreData } from "@/types/store";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -45,13 +45,13 @@ export async function fetchStoreFromSupabase(options?: {
     if (session?.isAdmin) {
       const { data, error } = await supabase.rpc("admin_get_storefront");
       if (error) throw error;
-      return data ? deepMerge(cloneStore(), data) : null;
+      return data ? normalizeStore(deepMerge(cloneStore(), data)) : null;
     }
   }
 
   const { data, error } = await supabase.rpc("get_storefront");
   if (error) throw error;
-  return data ? deepMerge(cloneStore(), data) : null;
+  return data ? normalizeStore(deepMerge(cloneStore(), data)) : null;
 }
 
 export async function publishStoreToSupabase(store: StoreData): Promise<void> {

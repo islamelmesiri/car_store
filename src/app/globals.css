@@ -800,3 +800,12 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
 /* Sold-out badge sits on the end side, under the favorite heart */
 .badge.badge-end{left:auto;right:12px;top:56px}
 [dir="rtl"] .badge.badge-end{right:auto;left:12px}
+
+/* Fitment upgrade */
+.fit-badge{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid var(--red,#d7262d);border-radius:999px;color:var(--red,#d7262d);font-size:12px;font-weight:700}
+.fit-clear{margin-top:10px}
+.car-chip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;padding:10px 14px;border:1px solid var(--border,#2a2d32);border-radius:8px;background:var(--surface,#121417)}
+.fit-section-title{margin:28px 0 14px;font-size:22px}
+.admin-shell .fit-entry{display:grid;grid-template-columns:1.2fr 2fr .7fr .7fr auto;gap:8px;align-items:start;margin-bottom:10px}
+.admin-shell .fit-models{display:flex;flex-wrap:wrap;gap:6px 12px;padding-top:8px}
+@media (max-width:760px){.admin-shell .fit-entry{grid-template-columns:1fr 1fr}}

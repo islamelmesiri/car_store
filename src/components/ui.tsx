@@ -10,9 +10,9 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { assetPath, discount, routePath } from "@/lib/store-data";
+import { assetPath, discount, isUniversal, productFitsCar, routePath } from "@/lib/store-data";
 import { brandLogo } from "@/lib/brand-logos";
-import type { Banner, Brand, Faq, Product, Review } from "@/types/store";
+import type { Banner, Brand, Faq, Fitment, Product, Review } from "@/types/store";
 import { useStore } from "./store-provider";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
@@ -75,6 +75,7 @@ export function QuickViewModal() {
             {money(product.price)}
           </div>
           <StockLabel product={product} />
+          <FitmentNote product={product} />
           <p className="muted qv-desc">{L(asRecord(product), "desc")}</p>
           {product.options?.length ? (
             <>
@@ -147,6 +148,8 @@ export function ProductCard({ product }: { product: Product }) {
           {money(product.price)}
         </div>
         <StockLabel product={product} />
+        {isUniversal(product) ? <span className="fit-badge">{t("universalFit")}</span> : null}
+        <FitmentNote product={product} />
         <button
           className="btn add"
           disabled={product.stock <= 0}
@@ -322,28 +325,69 @@ export function Slider({
   );
 }
 
-export function FitmentBar() {
+export function FitmentBar({
+  initialBrand = "",
+  mode = "navigate",
+  onApply,
+}: {
+  /** Brand page slug: the bar must open with this brand already selected. */
+  initialBrand?: string;
+  /** navigate: go to the brand page. filter: stay and filter in place. */
+  mode?: "navigate" | "filter";
+  onApply?: (car: Fitment) => void;
+}) {
   const { fitment } = useStore();
+  const seed: Fitment = initialBrand
+    ? {
+        brand: initialBrand,
+        model: fitment.brand === initialBrand ? fitment.model || "" : "",
+        year: fitment.brand === initialBrand ? fitment.year || "" : "",
+      }
+    : fitment;
   return (
     <FitmentBarInner
-      key={`${fitment.brand || ""}|${fitment.model || ""}|${fitment.year || ""}`}
+      key={`${initialBrand}|${seed.brand || ""}|${seed.model || ""}|${seed.year || ""}`}
+      seed={seed}
+      mode={mode}
+      onApply={onApply}
     />
   );
 }
 
-function FitmentBarInner() {
-  const { L, brandBySlug, brands, fitment, setFitment, t } = useStore();
+function FitmentBarInner({
+  seed,
+  mode,
+  onApply,
+}: {
+  seed: Fitment;
+  mode: "navigate" | "filter";
+  onApply?: (car: Fitment) => void;
+}) {
+  const { L, brandBySlug, brands, setFitment, t } = useStore();
   const router = useRouter();
-  const [brand, setBrand] = useState(fitment.brand || "");
-  const [model, setModel] = useState(fitment.model || "");
-  const [year, setYear] = useState(fitment.year || "");
+  const [brand, setBrand] = useState(seed.brand || "");
+  const [model, setModel] = useState(seed.model || "");
+  const [year, setYear] = useState(seed.year || "");
   const years = useMemo(() => Array.from({ length: 17 }, (_, index) => 2026 - index), []);
   const selectedBrand = brandBySlug(brand);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFitment({ brand, model, year });
+    const car = { brand, model, year };
+    setFitment(car);
+    if (mode === "filter" && onApply) {
+      onApply(car);
+      return;
+    }
     router.push(brand ? `/cars/${brand}` : "/shop");
+  };
+
+  const clear = () => {
+    setBrand("");
+    setModel("");
+    setYear("");
+    setFitment({});
+    if (mode === "filter" && onApply) onApply({});
   };
 
   return (
@@ -370,7 +414,11 @@ function FitmentBarInner() {
           </div>
           <div>
             <label>{t("fitModel")}</label>
-            <select value={model} onChange={(event) => setModel(event.target.value)}>
+            <select
+              value={model}
+              disabled={!brand}
+              onChange={(event) => setModel(event.target.value)}
+            >
               <option value="">{t("allModels")}</option>
               {(selectedBrand?.models || []).map((item) => (
                 <option key={item} value={item}>
@@ -394,6 +442,11 @@ function FitmentBarInner() {
             {t("fitGo")}
           </button>
         </div>
+        {brand || model || year ? (
+          <button className="btn ghost small fit-clear" type="button" onClick={clear}>
+            {t("clearCar")}
+          </button>
+        ) : null}
       </form>
     </section>
   );
@@ -501,13 +554,6 @@ export function FitmentNote({ product }: { product: Product }) {
   const { brandName, fitment, t } = useStore();
   if (!fitment.brand) return null;
   const car = [brandName(fitment.brand), fitment.model, fitment.year].filter(Boolean).join(" ");
-  const fit = product.fitment;
-  const yearOk =
-    !fitment.year ||
-    ((fit?.yearFrom || 2010) <= Number(fitment.year) && Number(fitment.year) <= (fit?.yearTo || 2026));
-  const modelOk =
-    !fitment.model || !(fit?.models || []).length || fit.models.includes(fitment.model);
-  const brands = fit?.brands || ["all"];
-  const ok = (brands.includes("all") || brands.includes(fitment.brand)) && yearOk && modelOk;
+  const ok = productFitsCar(product, fitment);
   return <p className={`fit-note ${ok ? "ok" : "warn"}`}>{ok ? t("fitOk", { car }) : t("fitNo", { car })}</p>;
 }
