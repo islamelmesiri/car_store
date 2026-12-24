@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Inter, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
+import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { StoreChrome } from "@/components/chrome";
 import { StoreProvider } from "@/components/store-provider";
 import "./globals.css";
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body>
         <StoreProvider>
+          <AnalyticsTracker />
           <StoreChrome>{children}</StoreChrome>
         </StoreProvider>
       </body>

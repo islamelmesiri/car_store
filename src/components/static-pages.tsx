@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { visible } from "@/lib/store-data";
 import { NotFoundContent } from "./home-shop";
 import { useDocumentTitle, useStore } from "./store-provider";
@@ -89,6 +90,7 @@ export function ContactPage() {
     setErrors({ name: !okName, contact: !okContact, message: !okMessage });
     if (!(okName && okContact && okMessage)) return;
     const text = `${isAr ? "رسالة من موقع" : "Message from"} ${settings.storeName}:\n${t("fullName")}: ${name.trim()}\n${t("phoneOrEmail")}: ${contact.trim()}\n${t("yourMsg")}: ${message.trim()}`;
+    trackWhatsAppClick(window.location.pathname);
     window.open(waLink(text), "_blank", "noopener,noreferrer");
     toast(t("waOpened"));
     setName("");

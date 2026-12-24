@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { localized, translate, type TranslationKey } from "@/lib/i18n";
 import {
   DEFAULT_STORE,
@@ -309,6 +310,7 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
       return;
     }
     const message = `${isAr ? "طلب جديد من" : "New order from"} ${store.settings.storeName}:\n${cartLines().join("\n")}\n${t("shipping")}: ${shippingFee === 0 ? t("free") : money(shippingFee)}\n${t("totalCod")}: ${money(cartSubtotal + shippingFee)}`;
+    trackWhatsAppClick(window.location.pathname);
     window.open(waLink(message), "_blank", "noopener,noreferrer");
   }, [cart.length, cartLines, cartSubtotal, isAr, money, shippingFee, store.settings.storeName, t, toast, waLink]);
 

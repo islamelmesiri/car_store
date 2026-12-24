@@ -31,6 +31,7 @@ import {
 } from "@/lib/supabase";
 import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
 import type { LocalOrder, ProductSpec, StoreData } from "@/types/store";
+import { AdminAnalyticsTab } from "./admin-analytics";
 import { useDocumentTitle, useStore } from "./store-provider";
 
 type EntityKey = "brands" | "categories" | "products" | "reviews" | "faqs" | "banners";
@@ -45,6 +46,7 @@ type TabKey =
   | "policies"
   | "homeTexts"
   | "orders"
+  | "analytics"
   | "newsletter"
   | "backup";
 type FitEntry = { brand: string; models: string[]; yearFrom: number; yearTo: number };
@@ -84,6 +86,7 @@ const TABS: Array<[TabKey, string]> = [
   ["policies", "السياسات"],
   ["homeTexts", "نصوص الهوم"],
   ["orders", "الطلبات"],
+  ["analytics", "الإحصائيات"],
   ["newsletter", "مشتركو النشرة"],
   ["backup", "نسخ احتياطي والربط"],
 ];
@@ -869,6 +872,7 @@ function AdminPanel() {
       );
     }
     if (tab === "orders") return <OrdersTab showToast={showToast} />;
+    if (tab === "analytics") return <AdminAnalyticsTab />;
     if (tab === "newsletter") return <NewsletterTab />;
     return (
       <>

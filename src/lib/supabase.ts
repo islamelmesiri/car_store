@@ -76,9 +76,25 @@ export function subscribeToStoreChanges(onStore: (store: StoreData) => void): ()
     }, 500);
   };
 
+  const catalogTables = new Set([
+    "categories",
+    "car_brands",
+    "brand_models",
+    "products",
+    "product_images",
+    "product_fitments",
+    "reviews",
+    "banners",
+    "faqs",
+    "store_settings",
+  ]);
   const channel = supabase
     .channel("auto-zone-catalog")
-    .on("postgres_changes", { event: "*", schema: "public" }, refresh)
+    .on("postgres_changes", { event: "*", schema: "public" }, (payload) => {
+      // Analytics/order/newsletter writes must not make every open storefront
+      // refetch the whole catalog.
+      if (catalogTables.has(payload.table)) refresh();
+    })
     .subscribe();
 
   return () => {
