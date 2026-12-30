@@ -215,16 +215,6 @@ function ProductDetails({ slug }: { slug: string }) {
               {t("buyNow")}
             </button>
           </div>
-          <a
-            className="help-link"
-            href={waLink(
-              `${isAr ? "مرحباً، محتاج مساعدة في اختيار: " : "Hello, I need help choosing: "}${name}`,
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            💬 {t("helpChoose")}
-          </a>
           <div className="product-accordions">
             <details className="faq-item product-accordion" open>
               <summary>{t("description")}</summary>
@@ -298,18 +288,6 @@ function ProductDetails({ slug }: { slug: string }) {
               </p>
             </details>
           </div>
-          <a
-            className="help-link"
-            href={waLink(
-              isAr
-                ? `مرحباً AUTO ZONE، عايز أأكد إن «${name}» يناسب عربيتي (الماركة/الموديل/السنة): `
-                : `Hello AUTO ZONE, please confirm "${name}" fits my car (brand/model/year): `,
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            💬 {t("confirmFitWa")}
-          </a>
         </div>
       </div>
       <div className={`sticky-add ${showStickyAdd ? "show" : ""}`} aria-hidden={!showStickyAdd}>
@@ -322,14 +300,37 @@ function ProductDetails({ slug }: { slug: string }) {
           {product.stock <= 0 ? t("soldOut") : t("addToCart")}
         </button>
       </div>
-      {related.length ? (
-        <section className="page-body">
-          <div className="section-head">
+      {related.length || relatedResult.carKnown ? (
+        <section className="page-body related-section">
+          <div className="section-head related-head">
             <h2>{relatedResult.carKnown ? t("completeCarSetup") : t("related")}</h2>
+            {relatedResult.carKnown ? (
+              <Link
+                className="btn ghost related-shop-all"
+                href={`/shop?brand=${encodeURIComponent(relatedResult.car.brand || "")}${relatedResult.car.model ? `&model=${encodeURIComponent(relatedResult.car.model)}` : ""}${relatedResult.car.year ? `&year=${encodeURIComponent(relatedResult.car.year)}` : ""}`}
+              >
+                {t("shopAllForCar")}
+                <span aria-hidden="true">{isAr ? "←" : "→"}</span>
+              </Link>
+            ) : null}
           </div>
-          <ProductGrid products={related} />
+          {related.length ? <ProductGrid products={related} /> : null}
         </section>
       ) : null}
+      <div className="product-help-final">
+        <a
+          className="help-link"
+          href={waLink(
+            isAr
+              ? `مرحباً AUTO ZONE، محتاج مساعدة أو عايز أأكد إن «${name}» يناسب عربيتي (الماركة/الموديل/السنة): `
+              : `Hello AUTO ZONE, I need help or want to confirm "${name}" fits my car (brand/model/year): `,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          💬 {t("productHelpWa")}
+        </a>
+      </div>
     </div>
   );
 }

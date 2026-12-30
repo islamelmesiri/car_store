@@ -1,44 +1,59 @@
 export type FlyTarget = "favorites" | "cart";
 
-const DURATION = 700;
+const DURATION = 820;
 
 function visibleTarget(kind: FlyTarget): HTMLElement | null {
   const targets = Array.from(
     document.querySelectorAll<HTMLElement>(`[data-fly-target="${kind}"]`),
   );
+  const usable = targets.filter((target) => {
+    const rect = target.getBoundingClientRect();
+    const style = window.getComputedStyle(target);
+    return (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      style.display !== "none" &&
+      style.visibility !== "hidden" &&
+      rect.bottom > 0 &&
+      rect.top < window.innerHeight &&
+      rect.right > 0 &&
+      rect.left < window.innerWidth
+    );
+  });
+  if (!usable.length) return null;
+  // Desktop uses the top navbar target; mobile uses the bottom bar target.
+  // Picking by layout (not just DOM order) prevents flying to a hidden twin.
+  const preferBottom = window.innerWidth <= 900;
   return (
-    targets.find((target) => {
-      const rect = target.getBoundingClientRect();
-      const style = window.getComputedStyle(target);
-      return (
-        rect.width > 0 &&
-        rect.height > 0 &&
-        style.display !== "none" &&
-        style.visibility !== "hidden" &&
-        rect.bottom > 0 &&
-        rect.top < window.innerHeight &&
-        rect.right > 0 &&
-        rect.left < window.innerWidth
-      );
-    }) || null
+    usable.find((target) =>
+      preferBottom
+        ? Boolean(target.closest(".mobile-bottom"))
+        : !target.closest(".mobile-bottom"),
+    ) || usable[0]
   );
 }
 
 function pulseTarget(target: HTMLElement | null) {
   if (!target) return;
   const badge = target.querySelector<HTMLElement>(".cart-count");
-  const pulseEl = badge || target;
-  pulseEl.classList.remove("fly-target-pulse");
-  // Restart the CSS animation without forcing a layout read/write cycle elsewhere.
-  void pulseEl.offsetWidth;
-  pulseEl.classList.add("fly-target-pulse");
-  window.setTimeout(() => pulseEl.classList.remove("fly-target-pulse"), 520);
+  for (const el of [target, badge]) {
+    if (!el) continue;
+    el.classList.remove(el === target ? "fly-target-ring" : "fly-target-pulse");
+    void el.offsetWidth;
+    el.classList.add(el === target ? "fly-target-ring" : "fly-target-pulse");
+    window.setTimeout(
+      () => el.classList.remove(el === target ? "fly-target-ring" : "fly-target-pulse"),
+      620,
+    );
+  }
 }
 
 /**
- * Fly a tiny heart or product thumbnail from the clicked control to the
- * visible favorites/cart action. Transform/opacity only, one temporary
- * element, and a safe no-op for reduced motion or a hidden target.
+ * Fly a heart or product thumbnail from the clicked control to the visible
+ * favorites/cart action. Transform/opacity only, one temporary element.
+ * With prefers-reduced-motion there is no travel across the screen; the
+ * destination icon gets a clear non-moving highlight instead, so the
+ * feedback is never silently invisible (e.g. Windows animation effects off).
  * Returns the animation duration so callers can briefly delay a drawer.
  */
 export function flyToTarget({
@@ -62,14 +77,14 @@ export function flyToTarget({
   const targetRect = target.getBoundingClientRect();
   if (!sourceRect.width || !targetRect.width) return 0;
 
-  const size = kind === "cart" && imageSrc ? 54 : 34;
+  const size = kind === "cart" && imageSrc ? 64 : 42;
   const startX = sourceRect.left + sourceRect.width / 2 - size / 2;
   const startY = sourceRect.top + sourceRect.height / 2 - size / 2;
   const endX = targetRect.left + targetRect.width / 2 - size / 2;
   const endY = targetRect.top + targetRect.height / 2 - size / 2;
   const dx = endX - startX;
   const dy = endY - startY;
-  const lift = Math.min(110, Math.max(42, Math.abs(dx) * 0.16));
+  const lift = Math.min(120, Math.max(48, Math.abs(dx) * 0.16));
 
   const flyer = document.createElement("div");
   flyer.className = `fly-to-target fly-to-${kind}`;
@@ -102,13 +117,18 @@ export function flyToTarget({
       [
         { transform: "translate3d(0,0,0) scale(1)", opacity: 1 },
         {
-          transform: `translate3d(${dx * 0.45}px, ${dy * 0.45 - lift}px, 0) scale(0.88)`,
+          transform: `translate3d(${dx * 0.45}px, ${dy * 0.45 - lift}px, 0) scale(0.92)`,
           opacity: 1,
           offset: 0.48,
         },
         {
-          transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.32)`,
-          opacity: 0.25,
+          transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.4)`,
+          opacity: 0.9,
+          offset: 0.92,
+        },
+        {
+          transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.3)`,
+          opacity: 0,
         },
       ],
       { duration: DURATION, easing: "cubic-bezier(.22,.75,.28,1)", fill: "forwards" },
@@ -125,7 +145,7 @@ export function flyToTarget({
     return 0;
   }
 
-  window.setTimeout(cleanup, DURATION + 120);
+  window.setTimeout(cleanup, DURATION + 140);
   return DURATION;
 }
 

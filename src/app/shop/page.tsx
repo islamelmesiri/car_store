@@ -8,9 +8,11 @@ function ShopWithParams() {
   const params = useSearchParams();
   return (
     <ShopPage
-      key={`${params.get("q") || ""}|${params.get("brand") || ""}|${params.get("cat") || ""}`}
+      key={`${params.get("q") || ""}|${params.get("brand") || ""}|${params.get("model") || ""}|${params.get("year") || ""}|${params.get("cat") || ""}`}
       initialQuery={params.get("q") || ""}
       initialBrand={params.get("brand") || ""}
+      initialModel={params.get("model") || ""}
+      initialYear={params.get("year") || ""}
       initialCategory={params.get("cat") || ""}
     />
   );

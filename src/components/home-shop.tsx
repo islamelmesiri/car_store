@@ -13,7 +13,7 @@ const TRUST_ICONS = [
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { assetPath, compatible, discount, isUniversal, productFitsCar, productMatchesQuery, visible } from "@/lib/store-data";
+import { assetPath, discount, isUniversal, productFitsCar, productMatchesQuery, visible } from "@/lib/store-data";
 import { createNewsletterLead } from "@/lib/supabase";
 import { brandLogo } from "@/lib/brand-logos";
 import { useLocalStorageJSON } from "@/lib/use-local-storage";
@@ -644,18 +644,29 @@ const COLLECTION_DESC: Record<string, TranslationKey> = {
 export function ShopPage({
   initialQuery = "",
   initialBrand = "",
+  initialModel = "",
+  initialYear = "",
   initialCategory = "",
 }: {
   initialQuery?: string;
+  /** Car from a "Shop all for your car" link: brand slug + optional model/year. */
   initialBrand?: string;
+  initialModel?: string;
+  initialYear?: string;
   initialCategory?: string;
 }) {
-  const { L, brandName, brands, categories, subcategories, categoryName, fitment, money, products, setFitment, store, t } = useStore();
+  const { L, brandName, categories, subcategories, categoryName, fitment, money, products, setFitment, store, t } = useStore();
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
-  const [selectedBrands, setSelectedBrands] = useState<Set<string>>(
-    () => new Set(initialBrand ? [initialBrand] : []),
-  );
+
+  // A car in the URL becomes the selected car, so this page lists every
+  // product that fits it (same fitment filter as the bar above).
+  useEffect(() => {
+    if (initialBrand) {
+      setFitment({ brand: initialBrand, model: initialModel || "", year: initialYear || "" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialBrand, initialModel, initialYear]);
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
     () => new Set(initialCategory && categories.some((category) => category.slug === initialCategory) ? [initialCategory] : []),
   );
@@ -681,8 +692,6 @@ export function ShopPage({
       (product) =>
         productMatchesQuery(product, query, `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`) &&
         productFitsCar(product, fitment) &&
-        (selectedBrands.size === 0 ||
-          [...selectedBrands].some((brand) => compatible(product, brand))) &&
         (selectedCategories.size === 0 || selectedCategories.has(product.category)) &&
         (selectedSubcategories.size === 0 || selectedSubcategories.has(product.subcategory || "")) &&
         (!inStockOnly || product.stock > 0) &&
@@ -706,7 +715,6 @@ export function ShopPage({
     maxPriceValue,
     products,
     query,
-    selectedBrands,
     selectedCategories,
     selectedSubcategories,
     sort,
@@ -714,7 +722,6 @@ export function ShopPage({
 
   const clearFilters = () => {
     setQuery("");
-    setSelectedBrands(new Set());
     setSelectedCategories(new Set());
     setSelectedSubcategories(new Set());
     setInStockOnly(false);
@@ -739,22 +746,15 @@ export function ShopPage({
     });
   };
 
+  const categoryCount = (slug: string) =>
+    products.filter((product) => product.category === slug && productFitsCar(product, fitment)).length;
+  const subcategoryCount = (slug: string) =>
+    products.filter((product) => product.subcategory === slug && productFitsCar(product, fitment)).length;
+
+  // Car choice lives in the fitment bar above; the sidebar only narrows by
+  // collection, type, availability and price (no duplicated brand list).
   const filters = (
     <>
-      <div className="f-group">
-        <h4>{t("carBrand")}</h4>
-        {brands.map((brand) => (
-          <label className="check" key={brand.slug}>
-            <input
-              type="checkbox"
-              value={brand.slug}
-              checked={selectedBrands.has(brand.slug)}
-              onChange={(event) => toggleSetValue(setSelectedBrands, brand.slug, event.target.checked)}
-            />{" "}
-            {L(asRecord(brand), "name")}
-          </label>
-        ))}
-      </div>
       <div className="f-group">
         <h4>{t("collection")}</h4>
         {categories.map((category) => (
@@ -766,8 +766,9 @@ export function ShopPage({
               onChange={(event) =>
                 toggleSetValue(setSelectedCategories, category.slug, event.target.checked)
               }
-            />{" "}
-            {L(asRecord(category), "name")}
+            />
+            <span>{L(asRecord(category), "name")}</span>
+            <small className="check-count">{categoryCount(category.slug)}</small>
           </label>
         ))}
       </div>
@@ -782,8 +783,9 @@ export function ShopPage({
               onChange={(event) =>
                 toggleSetValue(setSelectedSubcategories, category.slug, event.target.checked)
               }
-            />{" "}
-            {L(asRecord(category), "name")}
+            />
+            <span>{L(asRecord(category), "name")}</span>
+            <small className="check-count">{subcategoryCount(category.slug)}</small>
           </label>
         ))}
       </div>
@@ -794,8 +796,8 @@ export function ShopPage({
             type="checkbox"
             checked={inStockOnly}
             onChange={(event) => { setInStockOnly(event.target.checked); setVisibleCount(24); }}
-          />{" "}
-          {t("inStockOnly")}
+          />
+          <span>{t("inStockOnly")}</span>
         </label>
         <label className="max-label">
           {t("maxPrice")}: <b>{money(maxPriceValue || maxPrice)}</b>
@@ -807,6 +809,7 @@ export function ShopPage({
           step={50}
           value={maxPriceValue || maxPrice}
           onChange={(event) => { setMaxPriceValue(Number(event.target.value)); setVisibleCount(24); }}
+          aria-label={t("maxPrice")}
         />
       </div>
       <button className="btn ghost block" onClick={clearFilters}>
@@ -848,12 +851,45 @@ export function ShopPage({
             />
             <button className="btn ghost filters-btn" onClick={() => setFiltersOpen(true)}>
               {t("filters")}
+              {selectedCategories.size + selectedSubcategories.size + (inStockOnly ? 1 : 0) + (maxPriceValue ? 1 : 0) ? (
+                <span className="filters-count">
+                  {selectedCategories.size + selectedSubcategories.size + (inStockOnly ? 1 : 0) + (maxPriceValue ? 1 : 0)}
+                </span>
+              ) : null}
             </button>
             <SortSelect value={sort} onChange={(v) => { setSort(v); setVisibleCount(24); }} />
           </div>
-          <p className="muted">
+          <p className="muted" aria-live="polite">
             {filtered.length} {filtered.length === 1 ? t("product") : t("products")}
           </p>
+          {selectedCategories.size || selectedSubcategories.size || inStockOnly || maxPriceValue ? (
+            <div className="active-filters" aria-label={t("activeFilters")}>
+              {[...selectedCategories].map((slug) => (
+                <span className="filter-chip" key={slug}>
+                  {categoryName(slug)}
+                  <button type="button" aria-label={`${t("removeFilter")}: ${categoryName(slug)}`} onClick={() => toggleSetValue(setSelectedCategories, slug, false)}>✕</button>
+                </span>
+              ))}
+              {[...selectedSubcategories].map((slug) => (
+                <span className="filter-chip" key={slug}>
+                  {categoryName(slug)}
+                  <button type="button" aria-label={`${t("removeFilter")}: ${categoryName(slug)}`} onClick={() => toggleSetValue(setSelectedSubcategories, slug, false)}>✕</button>
+                </span>
+              ))}
+              {inStockOnly ? (
+                <span className="filter-chip">
+                  {t("inStockOnly")}
+                  <button type="button" aria-label={`${t("removeFilter")}: ${t("inStockOnly")}`} onClick={() => { setInStockOnly(false); setVisibleCount(24); }}>✕</button>
+                </span>
+              ) : null}
+              {maxPriceValue ? (
+                <span className="filter-chip">
+                  {t("maxPrice")}: {money(maxPriceValue)}
+                  <button type="button" aria-label={`${t("removeFilter")}: ${t("maxPrice")}`} onClick={() => { setMaxPriceValue(0); setVisibleCount(24); }}>✕</button>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           {filtered.length ? (
             <>
               <ProductGrid products={filtered.slice(0, visibleCount)} />

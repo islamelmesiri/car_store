@@ -149,6 +149,10 @@ export function ProductCard({ product }: { product: Product }) {
   const imageSrc = failedSrc === originalSrc ? "/assets/logo/logo-transparent-256.webp" : originalSrc;
   const off = discount(product);
   const name = L(asRecord(product), "name");
+  // Catalog names are "Type — Car/Detail". Splitting them keeps the car
+  // model fully visible instead of being cut off by a two-line clamp.
+  const [cardTitle, ...cardRest] = name.split(" — ");
+  const cardFit = cardRest.join(" — ");
 
   return (
     <article className="card">
@@ -178,8 +182,14 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <div className="body">
         <h3>
-          <Link href={`/products/${product.slug}`}>{name}</Link>
+          <Link href={`/products/${product.slug}`}>{cardTitle}</Link>
         </h3>
+        {cardFit ? (
+          <p className="card-fit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 16 6.5 9.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v3h-2.5v-1.5h-11V19H4z"/><circle cx="7.5" cy="13.5" r=".6" fill="currentColor"/><circle cx="16.5" cy="13.5" r=".6" fill="currentColor"/></svg>
+            <span>{cardFit}</span>
+          </p>
+        ) : null}
         <div className="price">
           {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
           {money(product.price)}
@@ -188,6 +198,7 @@ export function ProductCard({ product }: { product: Product }) {
         <button
           className="btn add"
           disabled={product.stock <= 0}
+          aria-label={`${t("addToCart")}: ${name}`}
           onClick={(event) => {
             if ((product.options?.length || 0) > 1) {
               setQuickView(product);
