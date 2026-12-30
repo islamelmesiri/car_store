@@ -112,7 +112,7 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
   const [cart, setCart] = useState<CartItem[]>(() =>
     hydrated ? readJSON<CartItem[]>("za_cart", []) : [],
   );
-  const [fitment, setFitmentState] = useState<Fitment>(() =>
+  const [savedFitment, setFitmentState] = useState<Fitment>(() =>
     hydrated ? readJSON<Fitment>("za_fitment", {}) : {},
   );
   const [cartOpen, setCartOpen] = useState(false);
@@ -144,6 +144,25 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
   const brands = useMemo(() => visible(store.brands), [store.brands]);
   const categories = useMemo(() => visible(store.categories), [store.categories]);
   const products = useMemo(() => visible(store.products), [store.products]);
+
+  // A car saved before a brand/model was temporarily hidden must not keep
+  // filtering the shop or checkout after the update.
+  const fitment = useMemo<Fitment>(() => {
+    if (!savedFitment.brand) return savedFitment;
+    const brand = brands.find((item) => item.slug === savedFitment.brand);
+    if (!brand) return {};
+    if (savedFitment.model && !brand.models.includes(savedFitment.model)) {
+      return { ...savedFitment, model: "" };
+    }
+    return savedFitment;
+  }, [brands, savedFitment]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (JSON.stringify(fitment) !== JSON.stringify(savedFitment)) {
+      window.localStorage.setItem("za_fitment", JSON.stringify(fitment));
+    }
+  }, [fitment, hydrated, savedFitment]);
 
   const brandBySlug = useCallback(
     (slug?: string) => store.brands.find((brand) => brand.slug === slug),

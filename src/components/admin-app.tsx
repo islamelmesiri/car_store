@@ -101,13 +101,14 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
       { key: "nameAr", label: "اسم الماركة (عربي)" },
       { key: "slug", label: "رابط الصفحة (slug)", dir: "ltr" },
       { key: "logo", label: "لوجو الماركة", type: "image" },
-      { key: "models", label: "الموديلات (افصل بفاصلة)", type: "tags" },
+      { key: "models", label: "الموديلات الظاهرة (افصل بفاصلة)", type: "tags" },
+      { key: "hiddenModels", label: "موديلات مخفية مؤقتًا (افصل بفاصلة)", type: "tags" },
       { key: "descAr", label: "وصف صفحة الماركة (عربي)", type: "textarea", rows: 2 },
       { key: "descEn", label: "وصف صفحة الماركة (إنجليزي)", type: "textarea", rows: 2 },
       { key: "featured", label: "مميزة (أولوية في السلايدر)", type: "checkbox" },
       { key: "hidden", label: "إخفاء من المتجر", type: "checkbox" },
     ],
-    blank: () => ({ id: "", name: "", nameAr: "", slug: "", logo: "", models: [], descAr: "", descEn: "", featured: false, hidden: false }),
+    blank: () => ({ id: "", name: "", nameAr: "", slug: "", logo: "", models: [], hiddenModels: [], descAr: "", descEn: "", featured: false, hidden: false }),
   },
   categories: {
     title: "التصنيفات",
@@ -150,7 +151,7 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
       id: "", name: "", nameAr: "", slug: "", category: db.categories[0]?.slug || "", price: 0,
       compareAt: 0, stock: 10, images: [], options: [], descAr: "", descEn: "", bestSeller: false,
       featured: false, hidden: false,
-      fitment: { brands: ["all"], models: [], yearFrom: 2015, yearTo: 2026, universal: true, entries: [] }, specs: [],
+      fitment: { brands: ["all"], models: [], yearFrom: 2015, yearTo: 2026, universal: true, entries: [], hiddenEntries: [] }, specs: [],
     }),
   },
   reviews: {
@@ -1194,6 +1195,10 @@ function EntityForm({
         yearTo: fitment.yearTo || 2026,
       }));
   });
+  const [hiddenFitEntries, setHiddenFitEntries] = useState<FitEntry[]>(() => {
+    const fitment = (initialItem.fitment || {}) as { hiddenEntries?: FitEntry[] };
+    return structuredClone(fitment.hiddenEntries || []);
+  });
   const [specs, setSpecs] = useState<ProductSpec[]>(() =>
     Array.isArray(initialItem.specs) ? structuredClone(initialItem.specs as ProductSpec[]) : [],
   );
@@ -1217,7 +1222,7 @@ function EntityForm({
 
     if (entity === "products" && !fitUniversal) {
       const validEntries = fitEntries.filter((entry) => entry.brand);
-      if (!validEntries.length) {
+      if (!validEntries.length && !hiddenFitEntries.length) {
         showToast("اختر «يناسب كل السيارات» أو ضيف ماركة متوافقة واحدة على الأقل", true);
         return;
       }
@@ -1251,6 +1256,7 @@ function EntityForm({
         yearTo: entries.length ? Math.max(...entries.map((entry) => entry.yearTo)) : 2026,
         universal: fitUniversal,
         entries,
+        hiddenEntries: hiddenFitEntries.filter((entry) => entry.brand),
       };
       item.specs = specs
         .map((spec) => ({
@@ -1402,6 +1408,39 @@ function EntityForm({
                 >
                   + إضافة ماركة متوافقة
                 </button>
+                {hiddenFitEntries.length ? (
+                  <div style={{ marginTop: 14 }}>
+                    <p className="muted small">
+                      سطور توافق مخفية مؤقتًا (مش ظاهرة للعميل ومش ممسوحة). لإظهار سطر، اظهر
+                      الماركة والموديل الأول من تبويب الماركات، وبعدين دوس «إظهار السطر» هنا واحفظ
+                      وانشر.
+                    </p>
+                    {hiddenFitEntries.map((entry, index) => {
+                      const entryBrand = db.brands.find((brand) => brand.slug === entry.brand);
+                      return (
+                        <div className="fit-entry" key={`hidden-${index}`}>
+                          <span>
+                            {entryBrand ? `${entryBrand.nameAr || entryBrand.name} — ${entryBrand.name}` : entry.brand}
+                            {entry.models.length ? ` · ${entry.models.join("، ")}` : " · كل الموديلات"}
+                            {` · ${entry.yearFrom}–${entry.yearTo}`}
+                          </span>
+                          <button
+                            className="btn ghost small"
+                            type="button"
+                            onClick={() => {
+                              setFitEntries((current) => [...current, entry]);
+                              setHiddenFitEntries((current) =>
+                                current.filter((_, itemIndex) => itemIndex !== index),
+                              );
+                            }}
+                          >
+                            إظهار السطر
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </>
             ) : null}
           </div>

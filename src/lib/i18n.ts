@@ -9,7 +9,7 @@ export const translations = {
   buyNow:["Buy Now","اشتري دلوقتي"], soldOut:["Sold Out","نفدت الكمية"], inStock:["In Stock","متوفر"],
   lowStock:["Low Stock — only {n} left","متبقي {n} بس"], outOfStock:["Out of Stock","غير متوفر"],
   added:["Added to cart ✓","اتضاف للسلة ✓"], unavailable:["This product is unavailable","المنتج غير متوفر حالياً"],
-  viewAll:["View All","عرض الكل"], allBrands:["All 33 Brands","كل الـ33 ماركة"],
+  viewAll:["View All","عرض الكل"], allBrands:["All 29 Brands","كل الـ29 ماركة"],
   filters:["Filters","الفلاتر"], clearFilters:["Clear Filters","مسح الفلاتر"],
   carBrand:["Car Brand","ماركة السيارة"], collection:["Collection","التصنيف"],
   availability:["Availability & Price","التوفر والسعر"], inStockOnly:["In Stock only","المتوفر بس"],

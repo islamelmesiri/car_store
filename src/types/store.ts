@@ -54,7 +54,8 @@ export interface TrustItem {
 
 export interface Brand {
   id: string; name: string; nameAr: string; slug: string; logo: string; featured: boolean;
-  hidden: boolean; order: number; models: string[]; descEn: string; descAr: string;
+  hidden: boolean; order: number; models: string[]; hiddenModels?: string[];
+  descEn: string; descAr: string;
   [key: string]: unknown;
 }
 
@@ -74,6 +75,7 @@ export interface Product {
     brands: string[]; models: string[]; yearFrom: number; yearTo: number;
     universal?: boolean;
     entries?: { brand: string; models: string[]; yearFrom: number; yearTo: number }[];
+    hiddenEntries?: { brand: string; models: string[]; yearFrom: number; yearTo: number }[];
   };
   [key: string]: unknown;
 }

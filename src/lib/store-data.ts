@@ -143,6 +143,62 @@ export function productFitsCar(product: Product, car: Fitment): boolean {
 const TRIAL_IMAGE = /images\.unsplash\.com/;
 
 /**
+ * Old trial model names that are the same car family as a model in the
+ * 2026-12-30 keep-list. Used only to migrate existing fitment rows; the
+ * original names are preserved in fitment.hiddenEntries for restoration.
+ */
+const MODEL_ALIASES: Record<string, Record<string, string[]>> = {
+  bmw: {
+    "320i": ["3 Series (320i / M340i)"],
+    M340i: ["3 Series (320i / M340i)"],
+    "520i": ["5 Series (520i / 530i)"],
+    "530i": ["5 Series (520i / 530i)"],
+    "740i": ["7 Series (740i / 760i)"],
+    "760i": ["7 Series (740i / 760i)"],
+  },
+  changan: { CS35: ["CS35 Plus"], CS55: ["CS55 Plus"], CS75: ["CS75 Plus"] },
+  chery: { "Arrizo 5": ["Arizo 5"] },
+  hyundai: {
+    Elantra: ["Elantra AD", "Elantra CN7"],
+    Tucson: ["Tucson 2018", "Tucson 2025"],
+    Accent: ["Accent RB"],
+  },
+  jetour: { X90: ["X90 Plus"] },
+  kia: {
+    Cerato: ["Cerato 2010"],
+    Sportage: ["Sportage KX5", "Sportage R", "Sportage NQ4"],
+  },
+  "mercedes-benz": {
+    A200: ["A-Class"],
+    C180: ["C-Class"],
+    C200: ["C-Class"],
+    E200: ["E-Class"],
+  },
+  mg: { MG5: ["MG 5"], MG6: ["MG 6"], ZS: ["MG ZS"], HS: ["MG HS"], RX5: ["MG RX5"] },
+  skoda: { Kodiaq: ["Kodiaq 2023", "Kodiaq 2025"] },
+};
+
+type FitEntry = { brand: string; models: string[]; yearFrom: number; yearTo: number };
+
+function mergeFitEntries(entries: FitEntry[]): FitEntry[] {
+  const merged: FitEntry[] = [];
+  for (const entry of entries) {
+    const existing = merged.find(
+      (item) =>
+        item.brand === entry.brand &&
+        item.yearFrom === entry.yearFrom &&
+        item.yearTo === entry.yearTo,
+    );
+    if (existing) {
+      existing.models = [...new Set([...existing.models, ...entry.models])];
+    } else {
+      merged.push({ ...entry, models: [...new Set(entry.models)] });
+    }
+  }
+  return merged;
+}
+
+/**
  * Upgrade trial catalog data in place: products/categories still pointing at
  * generic trial photos, or with the old empty-model fitment, receive the new
  * bundled premium images and model/year compatibility. Anything the admin
@@ -151,6 +207,27 @@ const TRIAL_IMAGE = /images\.unsplash\.com/;
  */
 export function normalizeStore(store: StoreData): StoreData {
   const defaults = DEFAULT_STORE;
+  const defaultBrands = new Map(defaults.brands.map((brand) => [brand.slug, brand]));
+
+  // One-time keep-list migration for data published before version 4. The
+  // Supabase SQL performs the same change in the database; doing it here too
+  // means a stale local copy or a not-yet-migrated remote copy cannot leak
+  // hidden brands/models into the storefront. Admin-added model names are
+  // preserved in hiddenModels instead of being deleted.
+  if ((store.version || 0) < defaults.version) {
+    for (const brand of store.brands || []) {
+      const fallback = defaultBrands.get(brand.slug);
+      if (!fallback) continue;
+      const preserved = [...(brand.models || []), ...(brand.hiddenModels || [])].filter(
+        (model) => !fallback.models.includes(model),
+      );
+      brand.hidden = fallback.hidden;
+      brand.featured = fallback.featured;
+      brand.models = [...fallback.models];
+      brand.hiddenModels = [...new Set([...(fallback.hiddenModels || []), ...preserved])];
+    }
+  }
+
   const defaultProducts = new Map(defaults.products.map((product) => [product.slug, product]));
   for (const product of store.products || []) {
     const fallback = defaultProducts.get(product.slug);
@@ -174,11 +251,76 @@ export function normalizeStore(store: StoreData): StoreData {
       category.image = fallback.image;
     }
   }
-  const defaultBrands = new Map(defaults.brands.map((brand) => [brand.slug, brand]));
   for (const brand of store.brands || []) {
     const fallback = defaultBrands.get(brand.slug);
-    if (fallback && !(brand.models || []).length) brand.models = [...fallback.models];
+    if (fallback && !brand.hidden && !(brand.models || []).length) {
+      brand.models = [...fallback.models];
+    }
+    brand.hiddenModels = brand.hiddenModels || [];
   }
+
+  // Customer-facing fitment may only reference visible brands/models.
+  // Anything else is moved to hiddenEntries (never dropped), and known old
+  // model names gain their keep-list equivalent as a visible entry.
+  const visibleBrands = new Map(
+    (store.brands || []).filter((brand) => !brand.hidden).map((brand) => [brand.slug, brand]),
+  );
+  for (const product of store.products || []) {
+    const fit = product.fitment;
+    if (!fit || fit.universal || (fit.brands || []).includes("all")) {
+      if (fit) fit.hiddenEntries = mergeFitEntries(fit.hiddenEntries || []);
+      continue;
+    }
+    const sourceEntries: FitEntry[] = fit.entries?.length
+      ? fit.entries
+      : (fit.brands || [])
+          .filter((brand) => brand !== "all")
+          .map((brand) => ({
+            brand,
+            models: fit.models || [],
+            yearFrom: fit.yearFrom || 2015,
+            yearTo: fit.yearTo || 2026,
+          }));
+    const visibleEntries: FitEntry[] = [];
+    const hiddenEntries: FitEntry[] = [...(fit.hiddenEntries || [])];
+    for (const entry of sourceEntries) {
+      const brand = visibleBrands.get(entry.brand);
+      const models = entry.models || [];
+      if (!brand) {
+        hiddenEntries.push({ ...entry, models: [...models] });
+        continue;
+      }
+      const visibleModels: string[] = [];
+      const hiddenModels: string[] = [];
+      for (const model of models) {
+        if (brand.models.includes(model)) {
+          visibleModels.push(model);
+        } else {
+          visibleModels.push(...(MODEL_ALIASES[entry.brand]?.[model] || []));
+          hiddenModels.push(model);
+        }
+      }
+      if (!models.length || visibleModels.length) {
+        visibleEntries.push({ ...entry, models: [...new Set(visibleModels)] });
+      }
+      if (hiddenModels.length) {
+        hiddenEntries.push({ ...entry, models: hiddenModels });
+      }
+    }
+    fit.entries = mergeFitEntries(visibleEntries);
+    fit.hiddenEntries = mergeFitEntries(hiddenEntries);
+    fit.brands = [...new Set(fit.entries.map((entry) => entry.brand))];
+    fit.models = [...new Set(fit.entries.flatMap((entry) => entry.models))];
+    if (fit.entries.length) {
+      fit.yearFrom = Math.min(...fit.entries.map((entry) => entry.yearFrom || 2015));
+      fit.yearTo = Math.max(...fit.entries.map((entry) => entry.yearTo || 2026));
+    }
+    // A non-universal product whose every fitment line is temporarily
+    // hidden (for example Sahler Skoda Octavia) stays in admin but must not
+    // appear in the storefront until a visible fitment line is restored.
+    if (sourceEntries.length && !fit.entries.length) product.hidden = true;
+  }
+
   if ((store.version || 0) < defaults.version) store.version = defaults.version;
   return store;
 }
