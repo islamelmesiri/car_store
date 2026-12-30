@@ -86,6 +86,22 @@ export const translations = {
   noFitResults:["No products match this exact car yet","لسه مفيش منتجات مطابقة لعربيتك بالظبط"],
   noFitHint:["Try all models / any year, or ask us on WhatsApp and we will confirm fitment.","جرّب كل الموديلات / أي سنة، أو اسألنا واتساب وهنأكدلك التوافق."],
   confirmFitWa:["Confirm fitment on WhatsApp","أكّد التوافق واتساب"],
+  allProducts:["All","الكل"], searchInCollection:["Search in this collection…","دوّر في التصنيف ده…"],
+  searchOffers:["Search offers…","دوّر في العروض…"], sortBy:["Sort products","ترتيب المنتجات"],
+  resultsCount:["{n} matching products","{n} منتج مطابق"], showingCount:["Showing {shown} of {total}","بنعرض {shown} من {total}"],
+  clearAllFilters:["Clear all filters","مسح كل الفلاتر"], activeFilters:["Active filters","الفلاتر النشطة"],
+  removeFilter:["Remove filter","إزالة الفلتر"], tryAllModels:["Try all models","جرّب كل الموديلات"],
+  noFitCollection:["No products here match this exact car yet","لسه مفيش منتجات هنا مطابقة لعربيتك بالظبط"],
+  noFitCollectionHint:["Clear the car, try all models, or ask us on WhatsApp and we will confirm fitment.","امسح العربية أو جرّب كل الموديلات، أو اسألنا واتساب وهنأكدلك التوافق."],
+  floorMatsDesc:["Choose your car first, then pick the mat type that fits it.","اختار عربيتك الأول، وبعدين اختار نوع الدواسة المناسب ليها."],
+  sahlerDesc:["Turkish Sahler floor mats matched to specific car models.","دواسات ساهلر تركي مخصصة لموديلات سيارات محددة."],
+  tpeDesc:["Custom-fit TPE floor mats matched to specific car models.","دواسات TPE على المقاس لموديلات سيارات محددة."],
+  tpe7Desc:["TPE floor-mat sets for seven-seat cars.","أطقم دواسات TPE للسيارات ذات السبعة مقاعد."],
+  trunkMatsDesc:["Trunk mats matched to your car model.","دواسات شنطة على مقاس موديل عربيتك."],
+  carCoversDesc:["Car covers matched to your car model.","أغطية سيارات على مقاس موديل عربيتك."],
+  keyCoversDesc:["Key covers matched by car brand and remote shape.","جرابات مفاتيح حسب ماركة العربية وشكل الريموت."],
+  collectionsDesc:["Pick a collection, then choose your car to see only what fits.","اختار التصنيف، وبعدين حدد عربيتك عشان تشوف المناسب بس."],
+  offersDesc:["Choose your car to see discounted products that fit it.","حدد عربيتك عشان تشوف المنتجات المخفضة المناسبة ليها."],
 };
 
 export type TranslationKey = keyof typeof translations;

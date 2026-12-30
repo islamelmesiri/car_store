@@ -18,6 +18,8 @@ import { createNewsletterLead } from "@/lib/supabase";
 import { brandLogo } from "@/lib/brand-logos";
 import { useLocalStorageJSON } from "@/lib/use-local-storage";
 import { useDocumentTitle, useStore } from "./store-provider";
+import type { Category, Product } from "@/types/store";
+import type { TranslationKey } from "@/lib/i18n";
 import {
   BannerSection,
   BrandCard,
@@ -305,10 +307,14 @@ export function CollectionsIndexPage() {
   return (
     <section className="section">
       <div className="wrap">
+        <nav className="crumbs">
+          <Link href="/">{t("home")}</Link> / {t("collections")}
+        </nav>
         <div className="section-head">
           <div>
             <span className="eyebrow">{t("collections")}</span>
             <h1>{t("collections")}</h1>
+            <p className="muted page-desc">{t("collectionsDesc")}</p>
           </div>
         </div>
         <div className="grid g-cats">
@@ -332,6 +338,252 @@ export function CollectionsIndexPage() {
 }
 
 type SortValue = "featured" | "price-asc" | "price-desc" | "name" | "discount";
+
+function sortProducts(list: Product[], sort: SortValue, nameOf: (p: Product) => string): Product[] {
+  const sorted = [...list];
+  if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
+  else if (sort === "price-desc") sorted.sort((a, b) => b.price - a.price);
+  else if (sort === "name") sorted.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  else if (sort === "discount") sorted.sort((a, b) => discount(b) - discount(a) || (a.order || 0) - (b.order || 0));
+  else sorted.sort((a, b) => Number(b.bestSeller) - Number(a.bestSeller) || (a.order || 0) - (b.order || 0));
+  return sorted;
+}
+
+function SortSelect({ value, onChange }: { value: SortValue; onChange: (v: SortValue) => void }) {
+  const { t } = useStore();
+  return (
+    <select className="listing-sort" value={value} onChange={(e) => onChange(e.target.value as SortValue)} aria-label={t("sortBy")}>
+      <option value="featured">{t("sortFeatured")}</option>
+      <option value="price-asc">{t("sortLow")}</option>
+      <option value="price-desc">{t("sortHigh")}</option>
+      <option value="name">{t("sortName")}</option>
+      <option value="discount">{t("sortDiscount")}</option>
+    </select>
+  );
+}
+
+/**
+ * Shared discovery block for Collection + Offers pages: prominent car
+ * filter, subcategory segmented tabs, in-collection search, sort, active
+ * filter chips, real result count, load-more and a useful empty state.
+ * In link mode (a subcategory page) tabs are links to sibling collections;
+ * in filter mode (the parent collection) tabs filter in place.
+ */
+function ListingDiscovery({
+  baseList,
+  childCategories = [],
+  parentSlug = "",
+  activeSubcategorySlug = "",
+  searchPlaceholderKey = "searchInCollection",
+  defaultSort = "featured",
+}: {
+  baseList: Product[];
+  childCategories?: Category[];
+  parentSlug?: string;
+  activeSubcategorySlug?: string;
+  searchPlaceholderKey?: TranslationKey;
+  defaultSort?: SortValue;
+}) {
+  const { L, brandName, categoryName, fitment, isAr, setFitment, t, waLink } = useStore();
+  const linkMode = Boolean(activeSubcategorySlug);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortValue>(defaultSort);
+  const [selectedSubcategory, setSelectedSubcategory] = useState("");
+  const [visibleCount, setVisibleCount] = useState(24);
+  const resetPage = () => setVisibleCount(24);
+
+  const carAndSearch = useMemo(
+    () =>
+      baseList.filter(
+        (product) =>
+          productFitsCar(product, fitment) &&
+          productMatchesQuery(
+            product,
+            query,
+            `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`,
+          ),
+      ),
+    [baseList, categoryName, fitment, query],
+  );
+  const activeSub = linkMode ? activeSubcategorySlug : selectedSubcategory;
+  const list = useMemo(() => {
+    const filtered = activeSub
+      ? carAndSearch.filter((product) => product.subcategory === activeSub)
+      : carAndSearch;
+    return sortProducts(filtered, sort, (p) => L(asRecord(p), "name"));
+  }, [L, activeSub, carAndSearch, sort]);
+
+  const carLabel = fitment.brand
+    ? [brandName(fitment.brand), fitment.model, fitment.year].filter(Boolean).join(" ")
+    : "";
+  const hasActiveFilters = Boolean(
+    fitment.brand || query.trim() || (!linkMode && selectedSubcategory) || sort !== defaultSort,
+  );
+  const clearAll = () => {
+    setQuery("");
+    setSort(defaultSort);
+    setSelectedSubcategory("");
+    setFitment({});
+    resetPage();
+  };
+  const waHref = waLink(
+    isAr
+      ? `أهلًا AUTO ZONE، عايز أكد توافق منتج مع عربيتي${carLabel ? ` ${carLabel}` : ""}.`
+      : `Hi AUTO ZONE, I want to confirm fitment for my car${carLabel ? ` ${carLabel}` : ""}.`,
+  );
+  const tabCount = (slug: string) =>
+    slug ? carAndSearch.filter((p) => p.subcategory === slug).length : carAndSearch.length;
+
+  return (
+    <div className="listing-discovery">
+      <FitmentBar mode="filter" compact onApply={resetPage} />
+      {childCategories.length ? (
+        <div className="subcategory-tabs" role="tablist" aria-label={t("subcategory")}>
+          {linkMode ? (
+            <Link
+              role="tab"
+              aria-selected={false}
+              className="subcategory-tab"
+              href={`/collections/${parentSlug}`}
+            >
+              <span>{t("allFloorMats")}</span>
+              <small>{tabCount("")}</small>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedSubcategory === ""}
+              className={`subcategory-tab ${selectedSubcategory === "" ? "on" : ""}`}
+              onClick={() => { setSelectedSubcategory(""); resetPage(); }}
+            >
+              <span>{t("allFloorMats")}</span>
+              <small>{tabCount("")}</small>
+            </button>
+          )}
+          {childCategories.map((child) =>
+            linkMode ? (
+              <Link
+                key={child.slug}
+                role="tab"
+                aria-selected={activeSubcategorySlug === child.slug}
+                className={`subcategory-tab ${activeSubcategorySlug === child.slug ? "on" : ""}`}
+                href={`/collections/${child.slug}`}
+              >
+                <span>{L(asRecord(child), "name")}</span>
+                <small>{tabCount(child.slug)}</small>
+              </Link>
+            ) : (
+              <button
+                key={child.slug}
+                type="button"
+                role="tab"
+                aria-selected={selectedSubcategory === child.slug}
+                className={`subcategory-tab ${selectedSubcategory === child.slug ? "on" : ""}`}
+                onClick={() => { setSelectedSubcategory(child.slug); resetPage(); }}
+              >
+                <span>{L(asRecord(child), "name")}</span>
+                <small>{tabCount(child.slug)}</small>
+              </button>
+            ),
+          )}
+        </div>
+      ) : null}
+      <div className="listing-toolbar">
+        <input
+          className="search listing-search"
+          placeholder={t(searchPlaceholderKey)}
+          value={query}
+          onChange={(event) => { setQuery(event.target.value); resetPage(); }}
+          aria-label={t("search")}
+        />
+        <SortSelect value={sort} onChange={(v) => { setSort(v); resetPage(); }} />
+        <p className="listing-count" aria-live="polite">
+          {t("resultsCount", { n: list.length })}
+        </p>
+      </div>
+      {hasActiveFilters ? (
+        <div className="active-filters" aria-label={t("activeFilters")}>
+          {fitment.brand ? (
+            <span className="filter-chip">
+              {t("yourCar", { car: carLabel })}
+              <button type="button" aria-label={`${t("removeFilter")}: ${carLabel}`} onClick={() => { setFitment({}); resetPage(); }}>✕</button>
+            </span>
+          ) : null}
+          {!linkMode && selectedSubcategory ? (
+            <span className="filter-chip">
+              {categoryName(selectedSubcategory)}
+              <button type="button" aria-label={`${t("removeFilter")}: ${categoryName(selectedSubcategory)}`} onClick={() => { setSelectedSubcategory(""); resetPage(); }}>✕</button>
+            </span>
+          ) : null}
+          {query.trim() ? (
+            <span className="filter-chip">
+              “{query.trim()}”
+              <button type="button" aria-label={`${t("removeFilter")}: ${query.trim()}`} onClick={() => { setQuery(""); resetPage(); }}>✕</button>
+            </span>
+          ) : null}
+          <button className="btn ghost small" type="button" onClick={clearAll}>
+            {t("clearAllFilters")}
+          </button>
+        </div>
+      ) : null}
+      <div className="page-body listing-body">
+        {list.length ? (
+          <>
+            <ProductGrid products={list.slice(0, visibleCount)} />
+            <p className="muted listing-showing">
+              {t("showingCount", { shown: Math.min(visibleCount, list.length), total: list.length })}
+            </p>
+            {visibleCount < list.length ? (
+              <div className="load-more-row">
+                <button className="btn ghost" type="button" onClick={() => setVisibleCount((c) => c + 24)}>
+                  {t("loadMore")} ({list.length - visibleCount})
+                </button>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <div className="empty listing-empty">
+            <h3>{fitment.brand ? t("noFitCollection") : t("noResults")}</h3>
+            <p className="muted">{fitment.brand ? t("noFitCollectionHint") : t("noResultsHint")}</p>
+            <div className="empty-actions">
+              {fitment.brand ? (
+                <>
+                  <button className="btn" type="button" onClick={() => { setFitment({}); resetPage(); }}>
+                    {t("clearCar")}
+                  </button>
+                  {fitment.model || fitment.year ? (
+                    <button className="btn ghost" type="button" onClick={() => { setFitment({ brand: fitment.brand }); resetPage(); }}>
+                      {t("tryAllModels")}
+                    </button>
+                  ) : null}
+                </>
+              ) : null}
+              {hasActiveFilters ? (
+                <button className="btn ghost" type="button" onClick={clearAll}>
+                  {t("clearAllFilters")}
+                </button>
+              ) : null}
+              <a className="btn ghost" href={waHref} target="_blank" rel="noreferrer">
+                {t("confirmFitWa")}
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const COLLECTION_DESC: Record<string, TranslationKey> = {
+  "floor-mats": "floorMatsDesc",
+  "sahler-turkish-floor-mats": "sahlerDesc",
+  "tpe-custom-floor-mats": "tpeDesc",
+  "tpe-7-seat-floor-mats": "tpe7Desc",
+  "trunk-mats": "trunkMatsDesc",
+  "car-covers": "carCoversDesc",
+  "key-covers": "keyCoversDesc",
+};
 
 export function ShopPage({
   initialQuery = "",
@@ -412,6 +664,8 @@ export function ShopPage({
     setInStockOnly(false);
     setMaxPriceValue(0);
     setSort("featured");
+    setFitment({});
+    setVisibleCount(24);
     router.replace("/shop");
   };
 
@@ -511,13 +765,13 @@ export function ShopPage({
         <span className="eyebrow">{t("shop")}</span>
         <h1>{t("shopAll")}</h1>
       </div>
-      <FitmentBar mode="filter" onApply={() => setVisibleCount(24)} />
+      <FitmentBar mode="filter" compact onApply={() => setVisibleCount(24)} />
       {fitment.brand ? (
         <p className="car-chip">
           {t("yourCar", {
             car: [brandName(fitment.brand), fitment.model, fitment.year].filter(Boolean).join(" "),
           })}{" "}
-          <button className="btn ghost small" type="button" onClick={() => setFitment({})}>
+          <button className="btn ghost small" type="button" onClick={() => { setFitment({}); setVisibleCount(24); }}>
             {t("clearCar")}
           </button>
         </p>
@@ -539,17 +793,7 @@ export function ShopPage({
             <button className="btn ghost filters-btn" onClick={() => setFiltersOpen(true)}>
               {t("filters")}
             </button>
-            <select
-              value={sort}
-              onChange={(event) => { setSort(event.target.value as SortValue); setVisibleCount(24); }}
-              aria-label="Sort"
-            >
-              <option value="featured">{t("sortFeatured")}</option>
-              <option value="price-asc">{t("sortLow")}</option>
-              <option value="price-desc">{t("sortHigh")}</option>
-              <option value="name">{t("sortName")}</option>
-              <option value="discount">{t("sortDiscount")}</option>
-            </select>
+            <SortSelect value={sort} onChange={(v) => { setSort(v); setVisibleCount(24); }} />
           </div>
           <p className="muted">
             {filtered.length} {filtered.length === 1 ? t("product") : t("products")}
@@ -602,7 +846,9 @@ export function ShopPage({
 }
 
 export function BrandPage({ slug }: { slug: string }) {
-  const { L, brandBySlug, fitment, isAr, products, store, t } = useStore();
+  const { L, brandBySlug, categoryName, fitment, isAr, products, store, t, waLink } = useStore();
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortValue>("featured");
   const router = useRouter();
   const [logoFailed, setLogoFailed] = useState(false);
   const brand = brandBySlug(slug);
@@ -613,7 +859,14 @@ export function BrandPage({ slug }: { slug: string }) {
     year: fitment.brand === slug ? fitment.year || "" : "",
   }));
   const [visibleCount, setVisibleCount] = useState(24);
-  const list = brand ? products.filter((product) => productFitsCar(product, car)) : [];
+  const carList = brand ? products.filter((product) => productFitsCar(product, car)) : [];
+  const list = sortProducts(
+    carList.filter((product) =>
+      productMatchesQuery(product, query, `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`),
+    ),
+    sort,
+    (p) => L(asRecord(p), "name"),
+  );
   const specific = list.filter((product) => !isUniversal(product));
   const universal = list.filter((product) => isUniversal(product));
   useDocumentTitle(
@@ -659,7 +912,18 @@ export function BrandPage({ slug }: { slug: string }) {
           </p>
         </div>
       </div>
-      <FitmentBar initialBrand={slug} mode="filter" onApply={applyCar} />
+      <FitmentBar initialBrand={slug} mode="filter" compact onApply={applyCar} />
+      <div className="listing-toolbar">
+        <input
+          className="search listing-search"
+          placeholder={t("searchInCollection")}
+          value={query}
+          onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }}
+          aria-label={t("search")}
+        />
+        <SortSelect value={sort} onChange={(v) => { setSort(v); setVisibleCount(24); }} />
+        <p className="listing-count" aria-live="polite">{t("resultsCount", { n: list.length })}</p>
+      </div>
       <div className="page-body">
         {list.length ? (
           <>
@@ -686,12 +950,23 @@ export function BrandPage({ slug }: { slug: string }) {
             ) : null}
           </>
         ) : (
-          <EmptyState
-            title={t("noFitResults")}
-            hint={t("noFitHint")}
-            ctaText={t("clearFilters")}
-            onCta={() => setCar({ brand: slug, model: "", year: "" })}
-          />
+          <div className="empty listing-empty">
+            <h3>{t("noFitResults")}</h3>
+            <p className="muted">{t("noFitHint")}</p>
+            <div className="empty-actions">
+              <button className="btn" type="button" onClick={() => { setCar({ brand: slug, model: "", year: "" }); setQuery(""); setVisibleCount(24); }}>
+                {t("tryAllModels")}
+              </button>
+              <a
+                className="btn ghost"
+                href={waLink(isAr ? `أهلًا AUTO ZONE، عايز أكد توافق منتج مع عربيتي ${[L(asRecord(brand), "name"), car.model, car.year].filter(Boolean).join(" ")}.` : `Hi AUTO ZONE, I want to confirm fitment for my ${[L(asRecord(brand), "name"), car.model, car.year].filter(Boolean).join(" ")}.`)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("confirmFitWa")}
+              </a>
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -701,35 +976,32 @@ export function BrandPage({ slug }: { slug: string }) {
 export function CollectionPage({ slug }: { slug: string }) {
   const { L, categoryBySlug, subcategories, products, store, t } = useStore();
   const category = categoryBySlug(slug);
-  const [selectedSubcategory, setSelectedSubcategory] = useState("");
-  const [visibleCount, setVisibleCount] = useState(24);
-  const childCategories = subcategories.filter((item) => item.parentSlug === slug);
+  const parentSlug = category?.parentSlug || "";
+  const childCategories = parentSlug
+    ? subcategories.filter((item) => item.parentSlug === parentSlug)
+    : subcategories.filter((item) => item.parentSlug === slug);
   const baseList = category
-    ? products.filter((product) =>
-        category.parentSlug ? product.subcategory === slug : product.category === slug,
-      )
+    ? products.filter((product) => product.category === (parentSlug || slug))
     : [];
-  const list = selectedSubcategory
-    ? baseList.filter((product) => product.subcategory === selectedSubcategory)
-    : baseList;
+  const ownCount = category
+    ? parentSlug
+      ? baseList.filter((product) => product.subcategory === slug).length
+      : baseList.length
+    : 0;
   useDocumentTitle(
     category ? `${L(asRecord(category), "name")} — ${store.settings.storeName}` : t("notFound"),
   );
   if (!category || category.hidden) return <NotFoundContent />;
-
-  const chooseSubcategory = (next: string) => {
-    setSelectedSubcategory(next);
-    setVisibleCount(24);
-  };
+  const descKey = COLLECTION_DESC[slug];
 
   return (
     <div className="wrap">
       <nav className="crumbs">
         <Link href="/">{t("home")}</Link> / <Link href="/collections">{t("collections")}</Link> /{" "}
-        {category.parentSlug ? (
+        {parentSlug ? (
           <>
-            <Link href={`/collections/${category.parentSlug}`}>
-              {L(asRecord(categoryBySlug(category.parentSlug) || category), "name")}
+            <Link href={`/collections/${parentSlug}`}>
+              {L(asRecord(categoryBySlug(parentSlug) || category), "name")}
             </Link>{" "}
             / {L(asRecord(category), "name")}
           </>
@@ -737,91 +1009,46 @@ export function CollectionPage({ slug }: { slug: string }) {
           L(asRecord(category), "name")
         )}
       </nav>
-      <div className="page-head">
+      <div className="page-head listing-head">
         <span className="eyebrow">{t("collection")}</span>
         <h1>{L(asRecord(category), "name")}</h1>
         <p className="muted page-desc">
-          {list.length} {t("products")}.
+          {descKey ? `${t(descKey)} ` : ""}
+          {ownCount} {ownCount === 1 ? t("product") : t("products")}.
         </p>
       </div>
-      {childCategories.length ? (
-        <div className="subcategory-grid" aria-label={t("subcategory")}>
-          <button
-            type="button"
-            className={`subcategory-card ${selectedSubcategory === "" ? "on" : ""}`}
-            onClick={() => chooseSubcategory("")}
-          >
-            <span>{t("allFloorMats")}</span>
-            <small>{baseList.length} {t("products")}</small>
-          </button>
-          {childCategories.map((child) => (
-            <button
-              key={child.slug}
-              type="button"
-              className={`subcategory-card ${selectedSubcategory === child.slug ? "on" : ""}`}
-              onClick={() => chooseSubcategory(child.slug)}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={assetPath(child.image)} alt="" loading="lazy" />
-              <span>{L(asRecord(child), "name")}</span>
-              <small>
-                {baseList.filter((product) => product.subcategory === child.slug).length} {t("products")}
-              </small>
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <div className="page-body">
-        {list.length ? (
-          <>
-            <ProductGrid products={list.slice(0, visibleCount)} />
-            {visibleCount < list.length ? (
-              <div className="load-more-row">
-                <button className="btn ghost" type="button" onClick={() => setVisibleCount((count) => count + 24)}>
-                  {t("loadMore")} ({list.length - visibleCount})
-                </button>
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <EmptyState title={t("catEmpty")} ctaHref="/shop" ctaText={t("shopAll")} />
-        )}
-      </div>
+      <ListingDiscovery
+        key={slug}
+        baseList={baseList}
+        childCategories={childCategories}
+        parentSlug={parentSlug}
+        activeSubcategorySlug={parentSlug ? slug : ""}
+      />
     </div>
   );
 }
 
 export function OffersPage() {
   const { isAr, products, store, t } = useStore();
-  const [visibleCount, setVisibleCount] = useState(24);
-  const list = products
-    .filter((product) => discount(product) > 0)
-    .sort((a, b) => discount(b) - discount(a));
+  const list = useMemo(
+    () => products.filter((product) => discount(product) > 0),
+    [products],
+  );
   useDocumentTitle(`${t("offers")} — ${store.settings.storeName}`);
 
   return (
     <div className="wrap">
-      <div className="page-head">
+      <nav className="crumbs">
+        <Link href="/">{t("home")}</Link> / {t("offers")}
+      </nav>
+      <div className="page-head listing-head">
         <span className="eyebrow">{t("offers")}</span>
         <h1>{isAr ? "عروض خاصة" : "Special Offers"}</h1>
-        <p className="muted page-desc">{t("offersCount", { n: list.length })}</p>
+        <p className="muted page-desc">
+          {t("offersDesc")} {t("offersCount", { n: list.length })}
+        </p>
       </div>
-      <div className="page-body">
-        {list.length ? (
-          <>
-            <ProductGrid products={list.slice(0, visibleCount)} />
-            {visibleCount < list.length ? (
-              <div className="load-more-row">
-                <button className="btn ghost" type="button" onClick={() => setVisibleCount((count) => count + 24)}>
-                  {t("loadMore")} ({list.length - visibleCount})
-                </button>
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <EmptyState title={t("noResults")} ctaHref="/shop" ctaText={t("shopAll")} />
-        )}
-      </div>
+      <ListingDiscovery baseList={list} searchPlaceholderKey="searchOffers" defaultSort="discount" />
     </div>
   );
 }

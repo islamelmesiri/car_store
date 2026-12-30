@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -329,12 +330,15 @@ export function FitmentBar({
   initialBrand = "",
   mode = "navigate",
   onApply,
+  compact = false,
 }: {
   /** Brand page slug: the bar must open with this brand already selected. */
   initialBrand?: string;
   /** navigate: go to the brand page. filter: stay and filter in place. */
   mode?: "navigate" | "filter";
   onApply?: (car: Fitment) => void;
+  /** Compact in-page filter for product listing pages (no outer wrap). */
+  compact?: boolean;
 }) {
   const { fitment } = useStore();
   const seed: Fitment = initialBrand
@@ -350,6 +354,7 @@ export function FitmentBar({
       seed={seed}
       mode={mode}
       onApply={onApply}
+      compact={compact}
     />
   );
 }
@@ -358,13 +363,16 @@ function FitmentBarInner({
   seed,
   mode,
   onApply,
+  compact = false,
 }: {
   seed: Fitment;
   mode: "navigate" | "filter";
   onApply?: (car: Fitment) => void;
+  compact?: boolean;
 }) {
   const { L, brandBySlug, brands, setFitment, t } = useStore();
   const router = useRouter();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [brand, setBrand] = useState(seed.brand || "");
   const [model, setModel] = useState(seed.model || "");
   const [year, setYear] = useState(seed.year || "");
@@ -390,66 +398,75 @@ function FitmentBarInner({
     if (mode === "filter" && onApply) onApply({});
   };
 
-  return (
-    <section className="wrap fitment-wrap">
-      <form className="fitment panel" onSubmit={submit}>
+  const form = (
+    <form className={`fitment panel${compact ? " fitment-compact" : ""}`} onSubmit={submit}>
+      <div className="fit-head">
         <h3 className="display">{t("fitTitle")}</h3>
-        <div className="fit-grid">
-          <div>
-            <label>{t("fitBrand")}</label>
-            <select
-              value={brand}
-              onChange={(event) => {
-                setBrand(event.target.value);
-                setModel("");
-              }}
-            >
-              <option value="">{t("choose")}</option>
-              {brands.map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {L(asRecord(item), "name")}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label>{t("fitModel")}</label>
-            <select
-              value={model}
-              disabled={!brand}
-              onChange={(event) => setModel(event.target.value)}
-            >
-              <option value="">{t("allModels")}</option>
-              {(selectedBrand?.models || []).map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label>{t("fitYear")}</label>
-            <select value={year} onChange={(event) => setYear(event.target.value)}>
-              <option value="">{t("anyYear")}</option>
-              {years.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button className="btn fit-go" type="submit">
-            {t("fitGo")}
-          </button>
-        </div>
         {brand || model || year ? (
           <button className="btn ghost small fit-clear" type="button" onClick={clear}>
             {t("clearCar")}
           </button>
         ) : null}
-      </form>
-    </section>
+      </div>
+      <div className="fit-grid">
+        <div>
+          <label htmlFor={`fit-brand-${uid}`}>{t("fitBrand")}</label>
+          <select
+            id={`fit-brand-${uid}`}
+            value={brand}
+            onChange={(event) => {
+              setBrand(event.target.value);
+              setModel("");
+              setYear("");
+            }}
+          >
+            <option value="">{t("choose")}</option>
+            {brands.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {L(asRecord(item), "name")}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={`fit-model-${uid}`}>{t("fitModel")}</label>
+          <select
+            id={`fit-model-${uid}`}
+            value={model}
+            disabled={!brand}
+            onChange={(event) => setModel(event.target.value)}
+          >
+            <option value="">{t("allModels")}</option>
+            {(selectedBrand?.models || []).map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={`fit-year-${uid}`}>{t("fitYear")}</label>
+          <select
+            id={`fit-year-${uid}`}
+            value={year}
+            disabled={!brand}
+            onChange={(event) => setYear(event.target.value)}
+          >
+            <option value="">{t("anyYear")}</option>
+            {years.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button className="btn fit-go" type="submit">
+          {t("fitGo")}
+        </button>
+      </div>
+    </form>
   );
+  return compact ? form : <section className="wrap fitment-wrap">{form}</section>;
 }
 
 export function BrandCard({ brand }: { brand: Brand }) {
