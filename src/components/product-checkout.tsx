@@ -10,7 +10,7 @@ import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
 import type { LocalOrder } from "@/types/store";
 import { NotFoundContent } from "./home-shop";
 import { useDocumentTitle, useStore } from "./store-provider";
-import { FavoriteButton, FitmentNote, ProductGrid, StockPill } from "./ui";
+import { FavoriteButton, FitmentNote, ProductGrid, StockLabel } from "./ui";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
@@ -127,8 +127,6 @@ function ProductDetails({ slug }: { slug: string }) {
             onClick={() => setLightbox({ src: currentImage, alt: name })}
             aria-label={t("zoom")}
           >
-            {off ? <span className="badge">-{off}%</span> : null}
-            <StockPill product={product} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={currentImage} alt={name} />
           </button>
@@ -158,6 +156,7 @@ function ProductDetails({ slug }: { slug: string }) {
               </span>
             ) : null}
           </div>
+          <p className="stock-line"><StockLabel product={product} /></p>
           <FitmentNote product={product} />
           {product.options?.length ? (
             <>

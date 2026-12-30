@@ -99,15 +99,12 @@ export function QuickViewModal() {
   if (!quickView) return null;
   const product = quickView;
   const name = L(asRecord(product), "name");
-  const off = discount(product);
   const needsOption = (product.options?.length || 0) > 1 && !option;
   return (
     <div className="qv-overlay" onClick={() => setQuickView(null)}>
       <div className="qv" role="dialog" aria-modal="true" aria-label={name} onClick={(e) => e.stopPropagation()}>
         <button className="icon-btn qv-close" onClick={() => setQuickView(null)} aria-label={t("close")}>✕</button>
         <div className="qv-img">
-          {off ? <span className="badge">-{off}%</span> : null}
-          <StockPill product={product} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={assetPath(product.images[0])} alt={name} />
         </div>
@@ -117,7 +114,7 @@ export function QuickViewModal() {
             {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
             {money(product.price)}
           </div>
-          <div className="card-meta"><CompactFitChip product={product} /></div>
+          <div className="card-meta"><StockLabel product={product} /><CompactFitChip product={product} /></div>
           <p className="muted qv-desc">{L(asRecord(product), "desc")}</p>
           {product.options?.length ? (
             <>
