@@ -11,7 +11,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { assetPath, discount, isUniversal, productFitsCar, routePath } from "@/lib/store-data";
+import { flyToTarget, popElement } from "@/lib/fly-animation";
+import { assetPath, discount, productFitsCar, routePath } from "@/lib/store-data";
 import { brandLogo } from "@/lib/brand-logos";
 import type { Banner, Brand, Faq, Fitment, Product, Review } from "@/types/store";
 import { useStore } from "./store-provider";
@@ -25,6 +26,24 @@ export function StockLabel({ product }: { product: Product }) {
   return <span className="stock ok">{t("inStock")}</span>;
 }
 
+export function CompactStockLabel({ product }: { product: Product }) {
+  const { t } = useStore();
+  if (product.stock <= 0) return <span className="stock out">{t("outOfStock")}</span>;
+  if (product.stock <= 5) return <span className="stock low">{t("lowStock", { n: product.stock })}</span>;
+  return null;
+}
+
+export function CompactFitChip({ product }: { product: Product }) {
+  const { fitment, t } = useStore();
+  if (!fitment.brand) return null;
+  const ok = productFitsCar(product, fitment);
+  return (
+    <span className={`fit-chip ${ok ? "ok" : "warn"}`}>
+      {ok ? t("fitsYourCarShort") : t("mayNotFitShort")}
+    </span>
+  );
+}
+
 export function FavoriteButton({ product, className = "" }: { product: Product; className?: string }) {
   const { isFavorite, t, toggleFavorite } = useStore();
   const active = isFavorite(product.id);
@@ -36,7 +55,12 @@ export function FavoriteButton({ product, className = "" }: { product: Product; 
       aria-pressed={active}
       onClick={(event) => {
         event.preventDefault();
+        const adding = !active;
         toggleFavorite(product.id);
+        if (adding) {
+          popElement(event.currentTarget);
+          flyToTarget({ kind: "favorites", source: event.currentTarget });
+        }
       }}
     >
       <svg viewBox="0 0 24 24" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
@@ -47,7 +71,7 @@ export function FavoriteButton({ product, className = "" }: { product: Product; 
 }
 
 export function QuickViewModal() {
-  const { L, addToCart, categoryName, money, quickView, setQuickView, t } = useStore();
+  const { L, addToCart, money, quickView, setCartOpen, setQuickView, t } = useStore();
   const [option, setOption] = useState("");
   const [optionError, setOptionError] = useState(false);
   useEffect(() => {
@@ -69,14 +93,12 @@ export function QuickViewModal() {
           <img src={assetPath(product.images[0])} alt={name} />
         </div>
         <div className="qv-body">
-          <span className="cat">{categoryName(product.subcategory || product.category)}</span>
           <h3>{name}</h3>
           <div className="price">
             {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
             {money(product.price)}
           </div>
-          <StockLabel product={product} />
-          <FitmentNote product={product} />
+          <div className="card-meta"><CompactStockLabel product={product} /><CompactFitChip product={product} /></div>
           <p className="muted qv-desc">{L(asRecord(product), "desc")}</p>
           {product.options?.length ? (
             <>
@@ -94,9 +116,18 @@ export function QuickViewModal() {
             </>
           ) : null}
           <div className="qv-actions">
-            <button className="btn" disabled={product.stock <= 0} onClick={() => {
+            <button className="btn" disabled={product.stock <= 0} onClick={(event) => {
               if (needsOption) { setOptionError(true); return; }
-              if (addToCart(product.id, 1, option)) setQuickView(null);
+              const source = event.currentTarget;
+              if (addToCart(product.id, 1, option, false)) {
+                const duration = flyToTarget({
+                  kind: "cart",
+                  source,
+                  imageSrc: assetPath(product.images[0]),
+                });
+                setQuickView(null);
+                window.setTimeout(() => setCartOpen(true), duration ? 620 : 0);
+              }
             }}>
               {product.stock <= 0 ? t("soldOut") : t("addToCart")}
             </button>
@@ -112,7 +143,7 @@ export function QuickViewModal() {
 }
 
 export function ProductCard({ product }: { product: Product }) {
-  const { L, addToCart, categoryName, money, setQuickView, t } = useStore();
+  const { L, addToCart, money, setCartOpen, setQuickView, t } = useStore();
   const [failedSrc, setFailedSrc] = useState("");
   const originalSrc = assetPath(product.images[0]);
   const imageSrc = failedSrc === originalSrc ? "/assets/logo/logo-transparent-256.webp" : originalSrc;
@@ -123,8 +154,14 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="card">
       <div className="imgwrap">
         <FavoriteButton product={product} />
-        <button type="button" className="qv-btn" onClick={() => setQuickView(product)}>
-          {t("quickView")}
+        <button
+          type="button"
+          className="qv-btn"
+          onClick={() => setQuickView(product)}
+          aria-label={t("quickView")}
+          title={t("quickView")}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
         <Link className="imgwrap-link" href={`/products/${product.slug}`} aria-label={name}>
         {off ? <span className="badge">-{off}%</span> : null}
@@ -140,7 +177,6 @@ export function ProductCard({ product }: { product: Product }) {
         </Link>
       </div>
       <div className="body">
-        <span className="cat">{categoryName(product.subcategory || product.category)}</span>
         <h3>
           <Link href={`/products/${product.slug}`}>{name}</Link>
         </h3>
@@ -148,17 +184,25 @@ export function ProductCard({ product }: { product: Product }) {
           {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
           {money(product.price)}
         </div>
-        <StockLabel product={product} />
-        {isUniversal(product) ? <span className="fit-badge">{t("universalFit")}</span> : null}
-        <FitmentNote product={product} />
+        <div className="card-meta"><CompactStockLabel product={product} /><CompactFitChip product={product} /></div>
         <button
           className="btn add"
           disabled={product.stock <= 0}
-          onClick={() =>
-            (product.options?.length || 0) > 1
-              ? setQuickView(product)
-              : addToCart(product.id, 1, product.options?.[0] || "")
-          }
+          onClick={(event) => {
+            if ((product.options?.length || 0) > 1) {
+              setQuickView(product);
+              return;
+            }
+            const source = event.currentTarget;
+            if (addToCart(product.id, 1, product.options?.[0] || "", false)) {
+              const duration = flyToTarget({
+                kind: "cart",
+                source,
+                imageSrc: imageSrc,
+              });
+              window.setTimeout(() => setCartOpen(true), duration ? 620 : 0);
+            }
+          }}
         >
           {product.stock <= 0 ? t("soldOut") : t("addToCart")}
         </button>

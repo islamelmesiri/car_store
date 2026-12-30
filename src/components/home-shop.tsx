@@ -389,6 +389,7 @@ function ListingDiscovery({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortValue>(defaultSort);
   const [selectedSubcategory, setSelectedSubcategory] = useState("");
+  const [typesOpen, setTypesOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(24);
   const resetPage = () => setVisibleCount(24);
 
@@ -433,62 +434,112 @@ function ListingDiscovery({
   );
   const tabCount = (slug: string) =>
     slug ? carAndSearch.filter((p) => p.subcategory === slug).length : carAndSearch.length;
+  const typeOptions = [
+    {
+      slug: "",
+      label: t("allFloorMats"),
+      count: tabCount(""),
+      href: parentSlug ? `/collections/${parentSlug}` : "",
+    },
+    ...childCategories.map((child) => ({
+      slug: child.slug,
+      label: L(asRecord(child), "name"),
+      count: tabCount(child.slug),
+      href: `/collections/${child.slug}`,
+    })),
+  ];
+  const activeTypeSlug = linkMode ? activeSubcategorySlug : selectedSubcategory;
+  const hasMoreTypes = typeOptions.length > 4;
+  const visibleTypeOptions = hasMoreTypes
+    ? typeOptions.slice(0, 3).some((option) => option.slug === activeTypeSlug)
+      ? typeOptions.slice(0, 3)
+      : [
+          ...typeOptions.slice(0, 2),
+          ...typeOptions.filter((option) => option.slug === activeTypeSlug),
+        ]
+    : typeOptions;
+  const renderTypeOption = (
+    option: (typeof typeOptions)[number],
+    className = "subcategory-tab",
+  ) => {
+    const active = activeTypeSlug === option.slug;
+    const content = (
+      <>
+        <span>{option.label}</span>
+        <small>{option.count}</small>
+      </>
+    );
+    return linkMode ? (
+      <Link
+        key={option.slug || "all"}
+        role="tab"
+        aria-selected={active}
+        className={`${className} ${active ? "on" : ""}`}
+        href={option.href}
+        onClick={() => setTypesOpen(false)}
+      >
+        {content}
+      </Link>
+    ) : (
+      <button
+        key={option.slug || "all"}
+        type="button"
+        role="tab"
+        aria-selected={active}
+        className={`${className} ${active ? "on" : ""}`}
+        onClick={() => {
+          setSelectedSubcategory(option.slug);
+          setTypesOpen(false);
+          resetPage();
+        }}
+      >
+        {content}
+      </button>
+    );
+  };
 
   return (
     <div className="listing-discovery">
-      <FitmentBar mode="filter" compact onApply={resetPage} />
       {childCategories.length ? (
-        <div className="subcategory-tabs" role="tablist" aria-label={t("subcategory")}>
-          {linkMode ? (
-            <Link
-              role="tab"
-              aria-selected={false}
-              className="subcategory-tab"
-              href={`/collections/${parentSlug}`}
-            >
-              <span>{t("allFloorMats")}</span>
-              <small>{tabCount("")}</small>
-            </Link>
-          ) : (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedSubcategory === ""}
-              className={`subcategory-tab ${selectedSubcategory === "" ? "on" : ""}`}
-              onClick={() => { setSelectedSubcategory(""); resetPage(); }}
-            >
-              <span>{t("allFloorMats")}</span>
-              <small>{tabCount("")}</small>
-            </button>
-          )}
-          {childCategories.map((child) =>
-            linkMode ? (
-              <Link
-                key={child.slug}
-                role="tab"
-                aria-selected={activeSubcategorySlug === child.slug}
-                className={`subcategory-tab ${activeSubcategorySlug === child.slug ? "on" : ""}`}
-                href={`/collections/${child.slug}`}
-              >
-                <span>{L(asRecord(child), "name")}</span>
-                <small>{tabCount(child.slug)}</small>
-              </Link>
-            ) : (
+        <>
+          <div className="subcategory-tabs" role="tablist" aria-label={t("subcategory")}>
+            {visibleTypeOptions.map((option) => renderTypeOption(option))}
+            {hasMoreTypes ? (
               <button
-                key={child.slug}
                 type="button"
-                role="tab"
-                aria-selected={selectedSubcategory === child.slug}
-                className={`subcategory-tab ${selectedSubcategory === child.slug ? "on" : ""}`}
-                onClick={() => { setSelectedSubcategory(child.slug); resetPage(); }}
+                className="subcategory-tab subcategory-more"
+                onClick={() => setTypesOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={typesOpen}
               >
-                <span>{L(asRecord(child), "name")}</span>
-                <small>{tabCount(child.slug)}</small>
+                <span>{t("moreTypes")}</span>
+                <small>+{typeOptions.length - visibleTypeOptions.length}</small>
               </button>
-            ),
-          )}
-        </div>
+            ) : null}
+          </div>
+          <div
+            className={`sheet-overlay ${typesOpen ? "open" : ""}`}
+            onClick={() => setTypesOpen(false)}
+          />
+          <div
+            className={`bottom-sheet types-sheet ${typesOpen ? "open" : ""}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("chooseType")}
+          >
+            <div className="sheet-head">
+              <h3 className="display">{t("chooseType")}</h3>
+              <button className="icon-btn" onClick={() => setTypesOpen(false)} aria-label={t("close")}>
+                ✕
+              </button>
+            </div>
+            <div className="sheet-body types-sheet-body">
+              {typeOptions.map((option) => renderTypeOption(option, "subcategory-sheet-option"))}
+            </div>
+          </div>
+        </>
       ) : null}
+      <FitmentBar mode="filter" compact onApply={resetPage} />
       <div className="listing-toolbar">
         <input
           className="search listing-search"
@@ -530,7 +581,12 @@ function ListingDiscovery({
       <div className="page-body listing-body">
         {list.length ? (
           <>
-            <ProductGrid products={list.slice(0, visibleCount)} />
+            <div
+              className="listing-results"
+              key={`${activeSub}|${fitment.brand || ""}|${fitment.model || ""}|${fitment.year || ""}|${query}|${sort}`}
+            >
+              <ProductGrid products={list.slice(0, visibleCount)} />
+            </div>
             <p className="muted listing-showing">
               {t("showingCount", { shown: Math.min(visibleCount, list.length), total: list.length })}
             </p>

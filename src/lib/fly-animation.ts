@@ -1,0 +1,138 @@
+export type FlyTarget = "favorites" | "cart";
+
+const DURATION = 700;
+
+function visibleTarget(kind: FlyTarget): HTMLElement | null {
+  const targets = Array.from(
+    document.querySelectorAll<HTMLElement>(`[data-fly-target="${kind}"]`),
+  );
+  return (
+    targets.find((target) => {
+      const rect = target.getBoundingClientRect();
+      const style = window.getComputedStyle(target);
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        rect.bottom > 0 &&
+        rect.top < window.innerHeight &&
+        rect.right > 0 &&
+        rect.left < window.innerWidth
+      );
+    }) || null
+  );
+}
+
+function pulseTarget(target: HTMLElement | null) {
+  if (!target) return;
+  const badge = target.querySelector<HTMLElement>(".cart-count");
+  const pulseEl = badge || target;
+  pulseEl.classList.remove("fly-target-pulse");
+  // Restart the CSS animation without forcing a layout read/write cycle elsewhere.
+  void pulseEl.offsetWidth;
+  pulseEl.classList.add("fly-target-pulse");
+  window.setTimeout(() => pulseEl.classList.remove("fly-target-pulse"), 520);
+}
+
+/**
+ * Fly a tiny heart or product thumbnail from the clicked control to the
+ * visible favorites/cart action. Transform/opacity only, one temporary
+ * element, and a safe no-op for reduced motion or a hidden target.
+ * Returns the animation duration so callers can briefly delay a drawer.
+ */
+export function flyToTarget({
+  kind,
+  source,
+  imageSrc,
+}: {
+  kind: FlyTarget;
+  source: HTMLElement | null;
+  imageSrc?: string;
+}): number {
+  if (typeof window === "undefined" || !source) return 0;
+  const target = visibleTarget(kind);
+  if (!target) return 0;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    pulseTarget(target);
+    return 0;
+  }
+
+  const sourceRect = source.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  if (!sourceRect.width || !targetRect.width) return 0;
+
+  const size = kind === "cart" && imageSrc ? 54 : 34;
+  const startX = sourceRect.left + sourceRect.width / 2 - size / 2;
+  const startY = sourceRect.top + sourceRect.height / 2 - size / 2;
+  const endX = targetRect.left + targetRect.width / 2 - size / 2;
+  const endY = targetRect.top + targetRect.height / 2 - size / 2;
+  const dx = endX - startX;
+  const dy = endY - startY;
+  const lift = Math.min(110, Math.max(42, Math.abs(dx) * 0.16));
+
+  const flyer = document.createElement("div");
+  flyer.className = `fly-to-target fly-to-${kind}`;
+  flyer.setAttribute("aria-hidden", "true");
+  flyer.style.width = `${size}px`;
+  flyer.style.height = `${size}px`;
+  flyer.style.left = `${startX}px`;
+  flyer.style.top = `${startY}px`;
+
+  if (kind === "cart" && imageSrc) {
+    const img = document.createElement("img");
+    img.src = imageSrc;
+    img.alt = "";
+    flyer.appendChild(img);
+  } else {
+    flyer.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5 4.7 13.2a4.9 4.9 0 0 1 0-7 4.8 4.8 0 0 1 6.8 0l.5.6.5-.6a4.8 4.8 0 0 1 6.8 0 4.9 4.9 0 0 1 0 7Z"/></svg>';
+  }
+
+  document.body.appendChild(flyer);
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    flyer.remove();
+  };
+
+  try {
+    const animation = flyer.animate(
+      [
+        { transform: "translate3d(0,0,0) scale(1)", opacity: 1 },
+        {
+          transform: `translate3d(${dx * 0.45}px, ${dy * 0.45 - lift}px, 0) scale(0.88)`,
+          opacity: 1,
+          offset: 0.48,
+        },
+        {
+          transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.32)`,
+          opacity: 0.25,
+        },
+      ],
+      { duration: DURATION, easing: "cubic-bezier(.22,.75,.28,1)", fill: "forwards" },
+    );
+    animation.finished
+      .then(() => {
+        cleanup();
+        pulseTarget(target);
+      })
+      .catch(cleanup);
+  } catch {
+    cleanup();
+    pulseTarget(target);
+    return 0;
+  }
+
+  window.setTimeout(cleanup, DURATION + 120);
+  return DURATION;
+}
+
+export function popElement(element: HTMLElement | null) {
+  if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  element.classList.remove("fav-pop");
+  void element.offsetWidth;
+  element.classList.add("fav-pop");
+  window.setTimeout(() => element.classList.remove("fav-pop"), 460);
+}

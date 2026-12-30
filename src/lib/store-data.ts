@@ -140,6 +140,84 @@ export function productFitsCar(product: Product, car: Fitment): boolean {
   return fitBrands(product).includes(car.brand) && modelOk && yearOk;
 }
 
+export interface RelatedProductsResult {
+  products: Product[];
+  carKnown: boolean;
+  car: Fitment;
+}
+
+function inferredCar(product: Product): Fitment {
+  if (isUniversal(product)) return {};
+  const entry = (product.fitment?.entries || []).find((item) => item.brand);
+  if (entry) return { brand: entry.brand, model: entry.models?.[0] || "" };
+  const brand = fitBrands(product).find((item) => item && item !== "all");
+  return brand ? { brand, model: product.fitment?.models?.[0] || "" } : {};
+}
+
+/**
+ * Hybrid recommendations for the product page.
+ * Compatible complementary collections come first, then compatible
+ * alternatives. An explicitly selected car is a hard compatibility filter;
+ * without one, the opened product's own brand/model is inferred. Category
+ * neighbours only fill gaps when no explicit car was selected.
+ */
+export function relatedProducts(
+  product: Product,
+  products: Product[],
+  selectedCar: Fitment,
+  limit = 4,
+): RelatedProductsResult {
+  const explicitCar = Boolean(selectedCar.brand);
+  const car = explicitCar ? selectedCar : inferredCar(product);
+  const carKnown = Boolean(car.brand);
+  const candidates = products.filter((candidate) => candidate.id !== product.id && !candidate.hidden);
+  const eligible = explicitCar
+    ? candidates.filter((candidate) => productFitsCar(candidate, selectedCar))
+    : candidates;
+
+  const bucket = (candidate: Product) => {
+    const fits = carKnown && productFitsCar(candidate, car);
+    if (fits && candidate.category !== product.category) return 0;
+    if (fits && (candidate.subcategory || "") !== (product.subcategory || "")) return 1;
+    if (fits) return 2;
+    if ((candidate.subcategory || "") && candidate.subcategory === product.subcategory) return 3;
+    if (candidate.category === product.category) return 4;
+    return 5;
+  };
+  const quality = (candidate: Product) =>
+    Number(candidate.stock > 0) * 100 +
+    Number(Boolean(candidate.bestSeller)) * 20 +
+    discount(candidate);
+
+  const ranked = eligible
+    .map((candidate) => ({ candidate, bucket: bucket(candidate), quality: quality(candidate) }))
+    .sort(
+      (a, b) =>
+        a.bucket - b.bucket ||
+        b.quality - a.quality ||
+        (a.candidate.order || 0) - (b.candidate.order || 0) ||
+        a.candidate.slug.localeCompare(b.candidate.slug),
+    );
+
+  // Collection diversity applies to compatible products. Fallback neighbours
+  // then fill in ranked order, so unrelated categories never jump ahead of
+  // same-type alternatives merely to look diverse.
+  const picked: Product[] = [];
+  const usedCategories = new Set<string>();
+  for (const item of ranked.filter((entry) => entry.bucket <= 2)) {
+    if (picked.length >= limit) break;
+    if (usedCategories.has(item.candidate.category)) continue;
+    picked.push(item.candidate);
+    usedCategories.add(item.candidate.category);
+  }
+  for (const item of ranked) {
+    if (picked.length >= limit) break;
+    if (!picked.some((candidate) => candidate.id === item.candidate.id)) picked.push(item.candidate);
+  }
+
+  return { products: picked, carKnown, car };
+}
+
 const TRIAL_IMAGE = /images\.unsplash\.com/;
 
 /**

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { assetPath, discount, fitBrands, isUniversal } from "@/lib/store-data";
+import { flyToTarget } from "@/lib/fly-animation";
+import { assetPath, discount, fitBrands, isUniversal, relatedProducts } from "@/lib/store-data";
 import { createSupabaseOrder, isSupabaseConfigured } from "@/lib/supabase";
 import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
 import type { LocalOrder } from "@/types/store";
 import { NotFoundContent } from "./home-shop";
 import { useDocumentTitle, useStore } from "./store-provider";
-import { FavoriteButton, FitmentNote, ProductGrid, StockLabel } from "./ui";
+import { CompactStockLabel, FavoriteButton, FitmentNote, ProductGrid } from "./ui";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
@@ -23,6 +24,7 @@ function ProductDetails({ slug }: { slug: string }) {
     addToCart,
     brands,
     categoryName,
+    fitment,
     isAr,
     money,
     productBySlug,
@@ -41,6 +43,14 @@ function ProductDetails({ slug }: { slug: string }) {
   );
   const [optionError, setOptionError] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
+  const [showStickyAdd, setShowStickyAdd] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowStickyAdd(window.scrollY > 560);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useDocumentTitle(
     product ? `${L(asRecord(product), "name")} — ${store.settings.storeName}` : t("notFound"),
@@ -62,23 +72,29 @@ function ProductDetails({ slug }: { slug: string }) {
   if (!product) return <NotFoundContent />;
 
   const off = discount(product);
-  const related = products
-    .filter((candidate) => candidate.id !== product.id && candidate.category === product.category)
-    .sort((a, b) => Number(Boolean(product.subcategory) && b.subcategory === product.subcategory) - Number(Boolean(product.subcategory) && a.subcategory === product.subcategory))
-    .slice(0, 4);
+  const relatedResult = relatedProducts(product, products, fitment, 4);
+  const related = relatedResult.products;
   const compatibleBrands = fitBrands(product).includes("all")
     ? brands
     : brands.filter((brand) => fitBrands(product).includes(brand.slug));
   const fit = product.fitment;
   const name = L(asRecord(product), "name");
   const needsOption = (product.options?.length || 0) > 1 && !option;
-  const tryAdd = (openDrawer = true) => {
+  const tryAdd = (openDrawer = true, source?: HTMLElement) => {
     if (needsOption) {
       setOptionError(true);
       document.querySelector(".opts")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return false;
     }
-    return addToCart(product.id, qty, option, openDrawer);
+    const added = addToCart(product.id, qty, option, false);
+    if (!added) return false;
+    if (openDrawer) {
+      const duration = source
+        ? flyToTarget({ kind: "cart", source, imageSrc: assetPath(product.images[0]) })
+        : 0;
+      window.setTimeout(() => setCartOpen(true), duration ? 620 : 0);
+    }
+    return true;
   };
   const currentImage = assetPath(product.images[imageIndex] || product.images[0]);
   const jsonLd = {
@@ -134,7 +150,6 @@ function ProductDetails({ slug }: { slug: string }) {
           <p className="muted small">{t("zoom")}</p>
         </div>
         <div>
-          <span className="eyebrow">{categoryName(product.subcategory || product.category)}</span>
           <h1 className="product-title">{name}</h1>
           <div className="price product-price">
             {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
@@ -145,11 +160,8 @@ function ProductDetails({ slug }: { slug: string }) {
               </span>
             ) : null}
           </div>
-          <p className="stock-line">
-            <StockLabel product={product} />
-          </p>
+          <div className="card-meta product-meta"><CompactStockLabel product={product} /></div>
           <FitmentNote product={product} />
-          <p className="muted">{L(asRecord(product), "desc")}</p>
           {product.options?.length ? (
             <>
               <h4 className="opt-title">{t("option")}</h4>
@@ -185,7 +197,7 @@ function ProductDetails({ slug }: { slug: string }) {
             <button
               className="btn"
               disabled={product.stock <= 0}
-              onClick={() => tryAdd()}
+              onClick={(event) => tryAdd(true, event.currentTarget)}
             >
               {product.stock <= 0 ? t("soldOut") : t("addToCart")}
             </button>
@@ -213,11 +225,13 @@ function ProductDetails({ slug }: { slug: string }) {
           >
             💬 {t("helpChoose")}
           </a>
-          <p className="muted small trust-line">
-            🚚 {t("shipping")}: {L(asRecord(store.settings), "shippingDays")} · 💵 {t("codNote")} · ↩️{" "}
-            {isAr ? "استرجاع خلال 14 يوم" : "14-day returns"}
-          </p>
-          <h3 className="display specs-title">{t("specs")}</h3>
+          <div className="product-accordions">
+            <details className="faq-item product-accordion" open>
+              <summary>{t("description")}</summary>
+              <p className="muted">{L(asRecord(product), "desc")}</p>
+            </details>
+            <details className="faq-item product-accordion">
+              <summary>{t("specs")}</summary>
           <table className="specs">
             <tbody>
               {(product.specs || []).map((spec, index) => (
@@ -240,7 +254,9 @@ function ProductDetails({ slug }: { slug: string }) {
               ) : null}
             </tbody>
           </table>
-          <h3 className="display specs-title">{t("compatible")}</h3>
+            </details>
+            <details className="faq-item product-accordion">
+              <summary>{t("compatible")}</summary>
           {isUniversal(product) ? (
             <p className="fit-badge">{t("universalFit")}</p>
           ) : fit?.entries?.length ? (
@@ -273,6 +289,15 @@ function ProductDetails({ slug }: { slug: string }) {
               ))}
             </div>
           )}
+            </details>
+            <details className="faq-item product-accordion">
+              <summary>{t("shippingReturns")}</summary>
+              <p className="muted">
+                🚚 {t("shipping")}: {L(asRecord(store.settings), "shippingDays")} · 💵 {t("codNote")} · ↩️{" "}
+                {isAr ? "استرجاع خلال 14 يوم" : "14-day returns"}
+              </p>
+            </details>
+          </div>
           <a
             className="help-link"
             href={waLink(
@@ -287,20 +312,20 @@ function ProductDetails({ slug }: { slug: string }) {
           </a>
         </div>
       </div>
-      <div className="sticky-add">
+      <div className={`sticky-add ${showStickyAdd ? "show" : ""}`} aria-hidden={!showStickyAdd}>
         <div className="sticky-price">
           <b>{money(product.price)}</b>
           {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
         </div>
         <FavoriteButton product={product} className="buy-fav" />
-        <button className="btn" disabled={product.stock <= 0} onClick={() => tryAdd()}>
+        <button className="btn" disabled={product.stock <= 0} onClick={(event) => tryAdd(true, event.currentTarget)}>
           {product.stock <= 0 ? t("soldOut") : t("addToCart")}
         </button>
       </div>
       {related.length ? (
         <section className="page-body">
           <div className="section-head">
-            <h2>{t("related")}</h2>
+            <h2>{relatedResult.carKnown ? t("completeCarSetup") : t("related")}</h2>
           </div>
           <ProductGrid products={related} />
         </section>

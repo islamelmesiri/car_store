@@ -244,14 +244,14 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             >
               {isAr ? "EN" : "عربي"}
             </button>
-            <button className="icon-btn" onClick={() => setSearchOpen((value) => !value)} aria-label={t("search")}>
+            <button className="icon-btn nav-duplicate" onClick={() => setSearchOpen((value) => !value)} aria-label={t("search")}>
               {I.search}
             </button>
-            <Link className="icon-btn" href="/favorites" aria-label={t("favorites")}>
+            <Link className="icon-btn nav-duplicate" href="/favorites" aria-label={t("favorites")} data-fly-target="favorites">
               {I.heart}
               {favoritesCount ? <span className="cart-count">{favoritesCount}</span> : null}
             </Link>
-            <button className="icon-btn" onClick={() => setCartOpen(true)} aria-label={t("cart")}>
+            <button className="icon-btn nav-duplicate" onClick={() => setCartOpen(true)} aria-label={t("cart")} data-fly-target="cart">
               {I.cart}<span className="cart-count">{cartCount}</span>
             </button>
           </div>
@@ -465,26 +465,67 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           {I.wa}
         </a>
         <nav className="mobile-bottom" aria-label="Mobile">
-          <Link href="/" className={pathname === "/" ? "on" : ""}>
-            <span>{I.home}</span>
-            {t("home")}
+          <Link
+            href="/"
+            className={pathname === "/" ? "on" : ""}
+            aria-current={pathname === "/" ? "page" : undefined}
+          >
+            <span className="mobile-bottom-icon">{I.home}</span>
+            <span className="mobile-bottom-label">{t("home")}</span>
           </Link>
-          <Link href="/shop" className={pathname.startsWith("/shop") ? "on" : ""}>
-            <span>{I.shop}</span>
-            {t("shop")}
+          <Link
+            href="/collections"
+            className={
+              pathname.startsWith("/collections") ||
+              pathname.startsWith("/shop") ||
+              pathname.startsWith("/products") ||
+              pathname.startsWith("/cars") ||
+              pathname.startsWith("/offers")
+                ? "on"
+                : ""
+            }
+            aria-current={
+              pathname.startsWith("/collections") ||
+              pathname.startsWith("/shop") ||
+              pathname.startsWith("/products") ||
+              pathname.startsWith("/cars") ||
+              pathname.startsWith("/offers")
+                ? "page"
+                : undefined
+            }
+          >
+            <span className="mobile-bottom-icon">{I.shop}</span>
+            <span className="mobile-bottom-label">{t("collections")}</span>
           </Link>
-          <button onClick={() => setSearchOpen((value) => !value)}>
-            <span>{I.search}</span>
-            {t("search")}
+          <button
+            type="button"
+            className={`mobile-search ${searchOpen ? "on" : ""}`}
+            onClick={() => setSearchOpen((value) => !value)}
+            aria-expanded={searchOpen}
+            aria-current={searchOpen ? "page" : undefined}
+          >
+            <span className="mobile-search-circle">{I.search}</span>
+            <span className="mobile-bottom-label">{t("search")}</span>
           </button>
-          <Link href="/favorites" className={pathname.startsWith("/favorites") ? "on" : ""}>
-            <span>{I.heart}</span>
-            {t("favorites")}
+          <Link
+            href="/favorites"
+            className={pathname.startsWith("/favorites") ? "on" : ""}
+            aria-current={pathname.startsWith("/favorites") ? "page" : undefined}
+            data-fly-target="favorites"
+          >
+            <span className="mobile-bottom-icon">{I.heart}</span>
+            <span className="mobile-bottom-label">{t("favorites")}</span>
             {favoritesCount ? <span className="cart-count">{favoritesCount}</span> : null}
           </Link>
-          <button onClick={() => setCartOpen(true)}>
-            <span>{I.cart}</span>
-            {t("cart")}
+          <button
+            type="button"
+            className={cartOpen || pathname.startsWith("/checkout") ? "on" : ""}
+            onClick={() => setCartOpen(true)}
+            aria-current={cartOpen || pathname.startsWith("/checkout") ? "page" : undefined}
+            data-fly-target="cart"
+          >
+            <span className="mobile-bottom-icon">{I.cart}</span>
+            <span className="mobile-bottom-label">{t("cart")}</span>
             <span className="cart-count">{cartCount}</span>
           </button>
         </nav>
