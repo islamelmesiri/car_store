@@ -209,12 +209,14 @@ export function normalizeStore(store: StoreData): StoreData {
   const defaults = DEFAULT_STORE;
   const defaultBrands = new Map(defaults.brands.map((brand) => [brand.slug, brand]));
 
+  const needsRealCatalogMigration = (store.version || 0) < 5;
+
   // One-time keep-list migration for data published before version 4. The
   // Supabase SQL performs the same change in the database; doing it here too
   // means a stale local copy or a not-yet-migrated remote copy cannot leak
   // hidden brands/models into the storefront. Admin-added model names are
   // preserved in hiddenModels instead of being deleted.
-  if ((store.version || 0) < defaults.version) {
+  if ((store.version || 0) < 4) {
     for (const brand of store.brands || []) {
       const fallback = defaultBrands.get(brand.slug);
       if (!fallback) continue;
@@ -235,6 +237,12 @@ export function normalizeStore(store: StoreData): StoreData {
     if (!product.images?.length || product.images.some((image) => TRIAL_IMAGE.test(image))) {
       product.images = [...fallback.images];
     }
+    if (product.subcategory === undefined) product.subcategory = fallback.subcategory || "";
+    if (needsRealCatalogMigration && !product.id.startsWith("real-")) {
+      product.hidden = true;
+      product.bestSeller = false;
+      product.featured = false;
+    }
     const fit = product.fitment;
     const legacyFit =
       !fit || (!fit.entries?.length && !fit.universal && !(fit.models || []).length);
@@ -247,8 +255,34 @@ export function normalizeStore(store: StoreData): StoreData {
   const defaultCategories = new Map(defaults.categories.map((category) => [category.slug, category]));
   for (const category of store.categories || []) {
     const fallback = defaultCategories.get(category.slug);
-    if (fallback && (!category.image || TRIAL_IMAGE.test(category.image))) {
+    if (!fallback) continue;
+    if (!category.image || TRIAL_IMAGE.test(category.image)) category.image = fallback.image;
+    if (category.parentSlug === undefined) category.parentSlug = fallback.parentSlug || "";
+    if (needsRealCatalogMigration) {
+      category.name = fallback.name;
+      category.nameAr = fallback.nameAr;
       category.image = fallback.image;
+      category.hidden = fallback.hidden;
+      category.order = fallback.order;
+      category.parentSlug = fallback.parentSlug || "";
+    }
+  }
+  const knownCategorySlugs = new Set((store.categories || []).map((category) => category.slug));
+  for (const fallback of defaults.categories) {
+    if (!knownCategorySlugs.has(fallback.slug)) store.categories.push(structuredClone(fallback));
+  }
+  if (needsRealCatalogMigration) {
+    store.settings.homeCollectionsDesktop = 4;
+    store.settings.homeCollectionsMobile = 4;
+    store.settings.homeFavoritesDesktop = 8;
+    store.settings.homeFavoritesMobile = 4;
+    store.settings.realCatalogVersion = "2026-12-30";
+    for (const brand of store.brands || []) {
+      const additions = brand.slug === "byd" ? ["F3"] : brand.slug === "chery" ? ["Tiggo 7 Pro Max"] : [];
+      for (const model of additions) {
+        if (!brand.models.includes(model)) brand.models.push(model);
+        brand.hiddenModels = (brand.hiddenModels || []).filter((item) => item !== model);
+      }
     }
   }
   for (const brand of store.brands || []) {
@@ -362,7 +396,7 @@ export function productMatchesQuery(product: Product, query: string, extra = "")
   const q = normalizeSearch(query);
   if (!q) return true;
   const haystack = normalizeSearch(
-    [product.name, product.nameAr, product.slug, product.id, product.category,
+    [product.name, product.nameAr, product.slug, product.id, product.category, product.subcategory || "",
      product.descEn, product.descAr, ...(product.options || []),
      ...(product.fitment?.models || []), ...(product.fitment?.brands || []), extra].join(" "),
   );

@@ -342,15 +342,19 @@ export function ShopPage({
   initialBrand?: string;
   initialCategory?: string;
 }) {
-  const { L, brandName, brands, categories, categoryName, fitment, money, products, setFitment, store, t } = useStore();
+  const { L, brandName, brands, categories, subcategories, categoryName, fitment, money, products, setFitment, store, t } = useStore();
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
   const [selectedBrands, setSelectedBrands] = useState<Set<string>>(
     () => new Set(initialBrand ? [initialBrand] : []),
   );
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
-    () => new Set(initialCategory ? [initialCategory] : []),
+    () => new Set(initialCategory && categories.some((category) => category.slug === initialCategory) ? [initialCategory] : []),
   );
+  const [selectedSubcategories, setSelectedSubcategories] = useState<Set<string>>(
+    () => new Set(initialCategory && subcategories.some((category) => category.slug === initialCategory) ? [initialCategory] : []),
+  );
+  const [visibleCount, setVisibleCount] = useState(24);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [maxPriceValue, setMaxPriceValue] = useState(0);
   const [sort, setSort] = useState<SortValue>("featured");
@@ -367,11 +371,12 @@ export function ShopPage({
   const filtered = useMemo(() => {
     const list = products.filter(
       (product) =>
-        productMatchesQuery(product, query, categoryName(product.category)) &&
+        productMatchesQuery(product, query, `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`) &&
         productFitsCar(product, fitment) &&
         (selectedBrands.size === 0 ||
           [...selectedBrands].some((brand) => compatible(product, brand))) &&
         (selectedCategories.size === 0 || selectedCategories.has(product.category)) &&
+        (selectedSubcategories.size === 0 || selectedSubcategories.has(product.subcategory || "")) &&
         (!inStockOnly || product.stock > 0) &&
         (!maxPriceValue || product.price <= maxPriceValue),
     );
@@ -395,6 +400,7 @@ export function ShopPage({
     query,
     selectedBrands,
     selectedCategories,
+    selectedSubcategories,
     sort,
   ]);
 
@@ -402,6 +408,7 @@ export function ShopPage({
     setQuery("");
     setSelectedBrands(new Set());
     setSelectedCategories(new Set());
+    setSelectedSubcategories(new Set());
     setInStockOnly(false);
     setMaxPriceValue(0);
     setSort("featured");
@@ -413,6 +420,7 @@ export function ShopPage({
     value: string,
     checked: boolean,
   ) => {
+    setVisibleCount(24);
     setter((current) => {
       const next = new Set(current);
       if (checked) next.add(value);
@@ -454,12 +462,28 @@ export function ShopPage({
         ))}
       </div>
       <div className="f-group">
+        <h4>{t("subcategory")}</h4>
+        {subcategories.map((category) => (
+          <label className="check" key={category.slug}>
+            <input
+              type="checkbox"
+              value={category.slug}
+              checked={selectedSubcategories.has(category.slug)}
+              onChange={(event) =>
+                toggleSetValue(setSelectedSubcategories, category.slug, event.target.checked)
+              }
+            />{" "}
+            {L(asRecord(category), "name")}
+          </label>
+        ))}
+      </div>
+      <div className="f-group">
         <h4>{t("availability")}</h4>
         <label className="check">
           <input
             type="checkbox"
             checked={inStockOnly}
-            onChange={(event) => setInStockOnly(event.target.checked)}
+            onChange={(event) => { setInStockOnly(event.target.checked); setVisibleCount(24); }}
           />{" "}
           {t("inStockOnly")}
         </label>
@@ -472,7 +496,7 @@ export function ShopPage({
           max={maxPrice}
           step={50}
           value={maxPriceValue || maxPrice}
-          onChange={(event) => setMaxPriceValue(Number(event.target.value))}
+          onChange={(event) => { setMaxPriceValue(Number(event.target.value)); setVisibleCount(24); }}
         />
       </div>
       <button className="btn ghost block" onClick={clearFilters}>
@@ -487,7 +511,7 @@ export function ShopPage({
         <span className="eyebrow">{t("shop")}</span>
         <h1>{t("shopAll")}</h1>
       </div>
-      <FitmentBar mode="filter" onApply={() => undefined} />
+      <FitmentBar mode="filter" onApply={() => setVisibleCount(24)} />
       {fitment.brand ? (
         <p className="car-chip">
           {t("yourCar", {
@@ -509,7 +533,7 @@ export function ShopPage({
               className="search"
               placeholder={t("searchPh")}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }}
               aria-label={t("search")}
             />
             <button className="btn ghost filters-btn" onClick={() => setFiltersOpen(true)}>
@@ -517,7 +541,7 @@ export function ShopPage({
             </button>
             <select
               value={sort}
-              onChange={(event) => setSort(event.target.value as SortValue)}
+              onChange={(event) => { setSort(event.target.value as SortValue); setVisibleCount(24); }}
               aria-label="Sort"
             >
               <option value="featured">{t("sortFeatured")}</option>
@@ -531,7 +555,16 @@ export function ShopPage({
             {filtered.length} {filtered.length === 1 ? t("product") : t("products")}
           </p>
           {filtered.length ? (
-            <ProductGrid products={filtered} />
+            <>
+              <ProductGrid products={filtered.slice(0, visibleCount)} />
+              {visibleCount < filtered.length ? (
+                <div className="load-more-row">
+                  <button className="btn ghost" type="button" onClick={() => setVisibleCount((count) => count + 24)}>
+                    {t("loadMore")} ({filtered.length - visibleCount})
+                  </button>
+                </div>
+              ) : null}
+            </>
           ) : (
             <EmptyState
               title={t("noResults")}
@@ -579,6 +612,7 @@ export function BrandPage({ slug }: { slug: string }) {
     model: fitment.brand === slug ? fitment.model || "" : "",
     year: fitment.brand === slug ? fitment.year || "" : "",
   }));
+  const [visibleCount, setVisibleCount] = useState(24);
   const list = brand ? products.filter((product) => productFitsCar(product, car)) : [];
   const specific = list.filter((product) => !isUniversal(product));
   const universal = list.filter((product) => isUniversal(product));
@@ -590,6 +624,7 @@ export function BrandPage({ slug }: { slug: string }) {
   if (!brand || brand.hidden) return <NotFoundContent />;
 
   const applyCar = (next: { brand?: string; model?: string; year?: string }) => {
+    setVisibleCount(24);
     if (next.brand && next.brand !== slug) {
       router.push(`/cars/${next.brand}`);
       return;
@@ -633,13 +668,20 @@ export function BrandPage({ slug }: { slug: string }) {
                 <h2 className="fit-section-title">
                   {t("fitForBrand", { brand: L(asRecord(brand), "name") })}
                 </h2>
-                <ProductGrid products={specific} />
+                <ProductGrid products={specific.slice(0, visibleCount)} />
               </>
             ) : null}
-            {universal.length ? (
+            {visibleCount < list.length ? (
+              <div className="load-more-row">
+                <button className="btn ghost" type="button" onClick={() => setVisibleCount((count) => count + 24)}>
+                  {t("loadMore")} ({list.length - visibleCount})
+                </button>
+              </div>
+            ) : null}
+            {universal.length && visibleCount > specific.length ? (
               <>
                 <h2 className="fit-section-title">{t("universalFit")}</h2>
-                <ProductGrid products={universal} />
+                <ProductGrid products={universal.slice(0, Math.max(0, visibleCount - specific.length))} />
               </>
             ) : null}
           </>
@@ -657,19 +699,43 @@ export function BrandPage({ slug }: { slug: string }) {
 }
 
 export function CollectionPage({ slug }: { slug: string }) {
-  const { L, categoryBySlug, products, store, t } = useStore();
+  const { L, categoryBySlug, subcategories, products, store, t } = useStore();
   const category = categoryBySlug(slug);
-  const list = category ? products.filter((product) => product.category === slug) : [];
+  const [selectedSubcategory, setSelectedSubcategory] = useState("");
+  const [visibleCount, setVisibleCount] = useState(24);
+  const childCategories = subcategories.filter((item) => item.parentSlug === slug);
+  const baseList = category
+    ? products.filter((product) =>
+        category.parentSlug ? product.subcategory === slug : product.category === slug,
+      )
+    : [];
+  const list = selectedSubcategory
+    ? baseList.filter((product) => product.subcategory === selectedSubcategory)
+    : baseList;
   useDocumentTitle(
     category ? `${L(asRecord(category), "name")} — ${store.settings.storeName}` : t("notFound"),
   );
   if (!category || category.hidden) return <NotFoundContent />;
 
+  const chooseSubcategory = (next: string) => {
+    setSelectedSubcategory(next);
+    setVisibleCount(24);
+  };
+
   return (
     <div className="wrap">
       <nav className="crumbs">
-        <Link href="/">{t("home")}</Link> / <Link href="/shop">{t("collections")}</Link> /{" "}
-        {L(asRecord(category), "name")}
+        <Link href="/">{t("home")}</Link> / <Link href="/collections">{t("collections")}</Link> /{" "}
+        {category.parentSlug ? (
+          <>
+            <Link href={`/collections/${category.parentSlug}`}>
+              {L(asRecord(categoryBySlug(category.parentSlug) || category), "name")}
+            </Link>{" "}
+            / {L(asRecord(category), "name")}
+          </>
+        ) : (
+          L(asRecord(category), "name")
+        )}
       </nav>
       <div className="page-head">
         <span className="eyebrow">{t("collection")}</span>
@@ -678,9 +744,45 @@ export function CollectionPage({ slug }: { slug: string }) {
           {list.length} {t("products")}.
         </p>
       </div>
+      {childCategories.length ? (
+        <div className="subcategory-grid" aria-label={t("subcategory")}>
+          <button
+            type="button"
+            className={`subcategory-card ${selectedSubcategory === "" ? "on" : ""}`}
+            onClick={() => chooseSubcategory("")}
+          >
+            <span>{t("allFloorMats")}</span>
+            <small>{baseList.length} {t("products")}</small>
+          </button>
+          {childCategories.map((child) => (
+            <button
+              key={child.slug}
+              type="button"
+              className={`subcategory-card ${selectedSubcategory === child.slug ? "on" : ""}`}
+              onClick={() => chooseSubcategory(child.slug)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={assetPath(child.image)} alt="" loading="lazy" />
+              <span>{L(asRecord(child), "name")}</span>
+              <small>
+                {baseList.filter((product) => product.subcategory === child.slug).length} {t("products")}
+              </small>
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="page-body">
         {list.length ? (
-          <ProductGrid products={list} />
+          <>
+            <ProductGrid products={list.slice(0, visibleCount)} />
+            {visibleCount < list.length ? (
+              <div className="load-more-row">
+                <button className="btn ghost" type="button" onClick={() => setVisibleCount((count) => count + 24)}>
+                  {t("loadMore")} ({list.length - visibleCount})
+                </button>
+              </div>
+            ) : null}
+          </>
         ) : (
           <EmptyState title={t("catEmpty")} ctaHref="/shop" ctaText={t("shopAll")} />
         )}
@@ -691,6 +793,7 @@ export function CollectionPage({ slug }: { slug: string }) {
 
 export function OffersPage() {
   const { isAr, products, store, t } = useStore();
+  const [visibleCount, setVisibleCount] = useState(24);
   const list = products
     .filter((product) => discount(product) > 0)
     .sort((a, b) => discount(b) - discount(a));
@@ -705,7 +808,16 @@ export function OffersPage() {
       </div>
       <div className="page-body">
         {list.length ? (
-          <ProductGrid products={list} />
+          <>
+            <ProductGrid products={list.slice(0, visibleCount)} />
+            {visibleCount < list.length ? (
+              <div className="load-more-row">
+                <button className="btn ghost" type="button" onClick={() => setVisibleCount((count) => count + 24)}>
+                  {t("loadMore")} ({list.length - visibleCount})
+                </button>
+              </div>
+            ) : null}
+          </>
         ) : (
           <EmptyState title={t("noResults")} ctaHref="/shop" ctaText={t("shopAll")} />
         )}

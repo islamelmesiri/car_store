@@ -152,7 +152,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const social = settings.social || {};
   const suggestions = globalQuery.trim()
     ? products
-        .filter((product) => productMatchesQuery(product, globalQuery, categoryName(product.category)))
+        .filter((product) => productMatchesQuery(product, globalQuery, `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`))
         .sort(
           (a, b) =>
             Number(productFitsCar(b, fitment)) - Number(productFitsCar(a, fitment)),
@@ -300,7 +300,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
                         <img src={assetPath(product.images[0])} alt="" loading="lazy" />
                         <span className="suggest-name">
                           {L(asRecord(product), "name")}
-                          <small>{categoryName(product.category)}</small>
+                          <small>{`${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`}</small>
                         </span>
                         <b>{money(product.price)}</b>
                       </Link>

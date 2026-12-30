@@ -61,13 +61,14 @@ export interface Brand {
 
 export interface Category {
   id: string; name: string; nameAr: string; slug: string; image: string; hidden: boolean; order: number;
+  parentSlug?: string;
   [key: string]: unknown;
 }
 
 export interface ProductSpec { kAr: string; vAr: string; kEn: string; vEn: string }
 
 export interface Product {
-  id: string; slug: string; name: string; nameAr: string; category: string; price: number;
+  id: string; slug: string; name: string; nameAr: string; category: string; subcategory?: string; price: number;
   compareAt: number; stock: number; bestSeller: boolean; featured: boolean; hidden: boolean;
   order: number; images: string[]; options: string[]; descAr: string; descEn: string;
   specs: ProductSpec[];

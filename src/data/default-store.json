@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "settings": {
     "storeName": "AUTO ZONE",
     "storeNameAr": "AUTO ZONE",
@@ -39,10 +39,11 @@
     "seoTitleAr": "AUTO ZONE — إكسسوارات سيارات فاخرة",
     "seoDescEn": "Premium car accessories by car brand and collection. Cash on delivery across Egypt.",
     "seoDescAr": "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",
-    "homeCollectionsDesktop": 6,
-    "homeCollectionsMobile": 6,
+    "homeCollectionsDesktop": 4,
+    "homeCollectionsMobile": 4,
     "homeFavoritesDesktop": 8,
-    "homeFavoritesMobile": 8
+    "homeFavoritesMobile": 4,
+    "realCatalogVersion": "2026-12-30"
   },
   "hero": {
     "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=80",
@@ -247,7 +248,8 @@
       "order": 4,
       "models": [
         "Song Plus",
-        "Song L"
+        "Song L",
+        "F3"
       ],
       "descEn": "Accessories compatible with BYD — precise fit, durable materials.",
       "descAr": "إكسسوارات متوافقة مع BYD — مقاسات مظبوطة وخامات تعيش.",
@@ -301,6 +303,7 @@
         "Tiggo 4 Pro",
         "Tiggo 7",
         "Tiggo 7 Pro",
+        "Tiggo 7 Pro Max",
         "Tiggo 8",
         "Tiggo 8 Pro",
         "Tiggo 8 Pro Max"
@@ -944,18 +947,70 @@
       "name": "Floor Mats",
       "nameAr": "دواسات أرضية",
       "slug": "floor-mats",
-      "image": "/assets/products/floor-mats-leather.jpg",
+      "image": "/assets/products-real/sahler-turkish-floor-mats-mercedes-benz-c-class.webp",
       "hidden": false,
-      "order": 1
+      "order": 1,
+      "parentSlug": ""
     },
     {
       "id": "cat-trunk-mats",
       "name": "Trunk Mats",
       "nameAr": "دواسات شنطة",
       "slug": "trunk-mats",
-      "image": "/assets/products/trunk-mat.jpg",
+      "image": "/assets/products-real/custom-trunk-mat-mg-mg-zs.webp",
       "hidden": false,
-      "order": 2
+      "order": 2,
+      "parentSlug": ""
+    },
+    {
+      "id": "cat-car-covers",
+      "name": "Car Covers",
+      "nameAr": "أغطية سيارات",
+      "slug": "car-covers",
+      "image": "/assets/products-real/all-weather-car-cover-chery-tiggo-7.webp",
+      "hidden": false,
+      "order": 3,
+      "parentSlug": ""
+    },
+    {
+      "id": "cat-key-covers",
+      "name": "Key Covers",
+      "nameAr": "جرابات مفاتيح",
+      "slug": "key-covers",
+      "image": "/assets/products-real/metal-smart-key-cover-mg-smart-key-3-button.webp",
+      "hidden": false,
+      "order": 4,
+      "parentSlug": ""
+    },
+    {
+      "id": "cat-sahler-turkish-floor-mats",
+      "name": "Sahler Turkish Floor Mats",
+      "nameAr": "دواسات ساهلر تركي",
+      "slug": "sahler-turkish-floor-mats",
+      "image": "/assets/products-real/sahler-turkish-floor-mats-mercedes-benz-c-class.webp",
+      "hidden": false,
+      "order": 11,
+      "parentSlug": "floor-mats"
+    },
+    {
+      "id": "cat-tpe-custom-floor-mats",
+      "name": "Custom TPE Floor Mats",
+      "nameAr": "دواسات TPE متخصصة",
+      "slug": "tpe-custom-floor-mats",
+      "image": "/assets/products-real/custom-tpe-floor-mats-hyundai-elantra-cn7.webp",
+      "hidden": false,
+      "order": 12,
+      "parentSlug": "floor-mats"
+    },
+    {
+      "id": "cat-tpe-7-seat-floor-mats",
+      "name": "TPE Floor Mats — 7 Seats",
+      "nameAr": "دواسات TPE لسبعة مقاعد",
+      "slug": "tpe-7-seat-floor-mats",
+      "image": "/assets/products-real/tpe-floor-mats-7-seats-chery-tiggo-8.webp",
+      "hidden": false,
+      "order": 13,
+      "parentSlug": "floor-mats"
     },
     {
       "id": "cat-dashboard-mats",
@@ -963,8 +1018,9 @@
       "nameAr": "دواسات تابلوه",
       "slug": "dashboard-mats",
       "image": "/assets/products/dashboard-mat.jpg",
-      "hidden": false,
-      "order": 3
+      "hidden": true,
+      "order": 103,
+      "parentSlug": ""
     },
     {
       "id": "cat-sunshades",
@@ -972,17 +1028,9 @@
       "nameAr": "شماسات",
       "slug": "sunshades",
       "image": "/assets/products/sunshade.jpg",
-      "hidden": false,
-      "order": 4
-    },
-    {
-      "id": "cat-car-covers",
-      "name": "Car Covers",
-      "nameAr": "أغطية سيارات",
-      "slug": "car-covers",
-      "image": "/assets/products/car-cover.jpg",
-      "hidden": false,
-      "order": 5
+      "hidden": true,
+      "order": 104,
+      "parentSlug": ""
     },
     {
       "id": "cat-steering-wheel-covers",
@@ -990,17 +1038,9 @@
       "nameAr": "أغطية دركسيون",
       "slug": "steering-wheel-covers",
       "image": "/assets/products/steering-cover.jpg",
-      "hidden": false,
-      "order": 6
-    },
-    {
-      "id": "cat-key-covers",
-      "name": "Key Covers",
-      "nameAr": "أغطية مفاتيح",
-      "slug": "key-covers",
-      "image": "/assets/products/key-shell.jpg",
-      "hidden": false,
-      "order": 7
+      "hidden": true,
+      "order": 106,
+      "parentSlug": ""
     },
     {
       "id": "cat-accessories",
@@ -1008,11 +1048,5180 @@
       "nameAr": "إكسسوارات",
       "slug": "accessories",
       "image": "/assets/products/carplay-box.jpg",
-      "hidden": false,
-      "order": 8
+      "hidden": true,
+      "order": 108,
+      "parentSlug": ""
     }
   ],
   "products": [
+    {
+      "id": "real-metal-smart-key-cover-chery-smart-key-rectangular-3-button",
+      "slug": "metal-smart-key-cover-chery-smart-key-rectangular-3-button",
+      "name": "Metal Smart Key Cover — Chery Smart Key — Rectangular 3-Button",
+      "nameAr": "جراب مفتاح معدني — شيري مفتاح ذكي — مستطيل 3-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 401,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-chery-smart-key-rectangular-3-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت شيري مفتاح ذكي — مستطيل 3-زر بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the Chery Smart Key — Rectangular 3-Button key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-hyundai-smart-key-4-button",
+      "slug": "metal-smart-key-cover-hyundai-smart-key-4-button",
+      "name": "Metal Smart Key Cover — Hyundai Smart Key — 4-Button",
+      "nameAr": "جراب مفتاح معدني — هيونداي مفتاح ذكي — 4-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 402,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-hyundai-smart-key-4-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت هيونداي مفتاح ذكي — 4-زر بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the Hyundai Smart Key — 4-Button key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-smart-key-diamond-5-button",
+      "slug": "metal-smart-key-cover-smart-key-diamond-5-button",
+      "name": "Metal Smart Key Cover — Smart Key — Diamond 5-Button",
+      "nameAr": "جراب مفتاح معدني — مفتاح ذكي — معين 5-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 403,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-smart-key-diamond-5-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت السيارة بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the smart key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-smart-key-oval-4-button",
+      "slug": "metal-smart-key-cover-smart-key-oval-4-button",
+      "name": "Metal Smart Key Cover — Smart Key — Oval 4-Button",
+      "nameAr": "جراب مفتاح معدني — مفتاح ذكي — بيضاوي 4-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 404,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-smart-key-oval-4-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت السيارة بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the smart key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-mg-smart-key-3-button",
+      "slug": "metal-smart-key-cover-mg-smart-key-3-button",
+      "name": "Metal Smart Key Cover — MG Smart Key — 3-Button",
+      "nameAr": "جراب مفتاح معدني — MG مفتاح ذكي — 3-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 405,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-mg-smart-key-3-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت MG مفتاح ذكي — 3-زر بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the MG Smart Key — 3-Button key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-mercedes-benz-smart-key-oval-3-button",
+      "slug": "metal-smart-key-cover-mercedes-benz-smart-key-oval-3-button",
+      "name": "Metal Smart Key Cover — Mercedes-Benz Smart Key — Oval 3-Button",
+      "nameAr": "جراب مفتاح معدني — مرسيدس مفتاح ذكي — بيضاوي 3-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 406,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-mercedes-benz-smart-key-oval-3-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت مرسيدس مفتاح ذكي — بيضاوي 3-زر بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the Mercedes-Benz Smart Key — Oval 3-Button key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mercedes-benz",
+            "models": [],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-nissan-smart-key-3-button",
+      "slug": "metal-smart-key-cover-nissan-smart-key-3-button",
+      "name": "Metal Smart Key Cover — Nissan Smart Key — 3-Button",
+      "nameAr": "جراب مفتاح معدني — نيسان مفتاح ذكي — 3-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 407,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-nissan-smart-key-3-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت نيسان مفتاح ذكي — 3-زر بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the Nissan Smart Key — 3-Button key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "nissan"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "nissan",
+            "models": [],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-mercedes-benz-smart-key-black-3-button",
+      "slug": "metal-smart-key-cover-mercedes-benz-smart-key-black-3-button",
+      "name": "Metal Smart Key Cover — Mercedes-Benz Smart Key — Black 3-Button",
+      "nameAr": "جراب مفتاح معدني — مرسيدس مفتاح ذكي — Black 3-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 408,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-mercedes-benz-smart-key-black-3-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت مرسيدس مفتاح ذكي — Black 3-زر بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the Mercedes-Benz Smart Key — Black 3-Button key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mercedes-benz",
+            "models": [],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-haval-smart-key-4-button",
+      "slug": "metal-smart-key-cover-haval-smart-key-4-button",
+      "name": "Metal Smart Key Cover — Haval Smart Key — 4-Button",
+      "nameAr": "جراب مفتاح معدني — هافال مفتاح ذكي — 4-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 409,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-haval-smart-key-4-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت هافال مفتاح ذكي — 4-زر بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the Haval Smart Key — 4-Button key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "haval"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "haval",
+            "models": [],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-smart-key-slim-4-button",
+      "slug": "metal-smart-key-cover-smart-key-slim-4-button",
+      "name": "Metal Smart Key Cover — Smart Key — Slim 4-Button",
+      "nameAr": "جراب مفتاح معدني — مفتاح ذكي — رفيع 4-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 410,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-smart-key-slim-4-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت السيارة بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the smart key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-smart-key-oval-4-button-remote-start",
+      "slug": "metal-smart-key-cover-smart-key-oval-4-button-remote-start",
+      "name": "Metal Smart Key Cover — Smart Key — Oval 4-Button Remote Start",
+      "nameAr": "جراب مفتاح معدني — مفتاح ذكي — بيضاوي 4-زر تشغيل عن بعد",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 411,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-smart-key-oval-4-button-remote-start.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت السيارة بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the smart key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-metal-smart-key-cover-mg-smart-key-oval-leather-3-button",
+      "slug": "metal-smart-key-cover-mg-smart-key-oval-leather-3-button",
+      "name": "Metal Smart Key Cover — MG Smart Key — Oval Leather 3-Button",
+      "nameAr": "جراب مفتاح معدني — MG مفتاح ذكي — بيضاوي جلد 3-زر",
+      "category": "key-covers",
+      "subcategory": "",
+      "price": 350,
+      "compareAt": 500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 412,
+      "images": [
+        "/assets/products-real/metal-smart-key-cover-mg-smart-key-oval-leather-3-button.webp"
+      ],
+      "options": [],
+      "descAr": "جراب حماية معدني لريموت MG مفتاح ذكي — بيضاوي جلد 3-زر بالشكل الظاهر في الصورة. قارن شكل الريموت وعدد الأزرار قبل الطلب، وتأكد من التوافق معنا على واتساب.",
+      "descEn": "Metal protective cover for the MG Smart Key — Oval Leather 3-Button key shape shown in the photo. Compare your remote shape and button layout before ordering and confirm fitment with us on WhatsApp.",
+      "specs": [
+        {
+          "kAr": "التوافق",
+          "vAr": "حسب شكل الريموت في الصورة",
+          "kEn": "Fitment",
+          "vEn": "By remote shape in photo"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-sahler-turkish-floor-mats-mercedes-benz-c-class",
+      "slug": "sahler-turkish-floor-mats-mercedes-benz-c-class",
+      "name": "Sahler Turkish Floor Mats — Mercedes-Benz C-Class",
+      "nameAr": "دواسات ساهلر تركي — مرسيدس الفئة C",
+      "category": "floor-mats",
+      "subcategory": "sahler-turkish-floor-mats",
+      "price": 1850,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 113,
+      "images": [
+        "/assets/products-real/sahler-turkish-floor-mats-mercedes-benz-c-class.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات ساهلر تركي مخصصة لـمرسيدس الفئة C. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Sahler Turkish Floor Mats made for Mercedes-Benz C-Class. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "مرسيدس الفئة C",
+          "kEn": "Model",
+          "vEn": "Mercedes-Benz C-Class"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات ساهلر تركي",
+          "kEn": "Type",
+          "vEn": "Sahler Turkish Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "models": [
+          "C-Class"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mercedes-benz",
+            "models": [
+              "C-Class"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-sahler-turkish-floor-mats-nissan-qashqai",
+      "slug": "sahler-turkish-floor-mats-nissan-qashqai",
+      "name": "Sahler Turkish Floor Mats — Nissan Qashqai",
+      "nameAr": "دواسات ساهلر تركي — نيسان قشقاي",
+      "category": "floor-mats",
+      "subcategory": "sahler-turkish-floor-mats",
+      "price": 1850,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 114,
+      "images": [
+        "/assets/products-real/sahler-turkish-floor-mats-nissan-qashqai.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات ساهلر تركي مخصصة لـنيسان قشقاي. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Sahler Turkish Floor Mats made for Nissan Qashqai. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "نيسان قشقاي",
+          "kEn": "Model",
+          "vEn": "Nissan Qashqai"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات ساهلر تركي",
+          "kEn": "Type",
+          "vEn": "Sahler Turkish Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "nissan"
+        ],
+        "models": [
+          "Qashqai"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "nissan",
+            "models": [
+              "Qashqai"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-sahler-turkish-floor-mats-peugeot-408",
+      "slug": "sahler-turkish-floor-mats-peugeot-408",
+      "name": "Sahler Turkish Floor Mats — Peugeot 408",
+      "nameAr": "دواسات ساهلر تركي — بيجو 408",
+      "category": "floor-mats",
+      "subcategory": "sahler-turkish-floor-mats",
+      "price": 1850,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 115,
+      "images": [
+        "/assets/products-real/sahler-turkish-floor-mats-peugeot-408.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات ساهلر تركي مخصصة لـبيجو 408. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Sahler Turkish Floor Mats made for Peugeot 408. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "بيجو 408",
+          "kEn": "Model",
+          "vEn": "Peugeot 408"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات ساهلر تركي",
+          "kEn": "Type",
+          "vEn": "Sahler Turkish Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "peugeot"
+        ],
+        "models": [
+          "408"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "peugeot",
+            "models": [
+              "408"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-sahler-turkish-floor-mats-nissan-magnite",
+      "slug": "sahler-turkish-floor-mats-nissan-magnite",
+      "name": "Sahler Turkish Floor Mats — Nissan Magnite",
+      "nameAr": "دواسات ساهلر تركي — نيسان ماجنيت",
+      "category": "floor-mats",
+      "subcategory": "sahler-turkish-floor-mats",
+      "price": 1850,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 116,
+      "images": [
+        "/assets/products-real/sahler-turkish-floor-mats-nissan-magnite.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات ساهلر تركي مخصصة لـنيسان ماجنيت. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Sahler Turkish Floor Mats made for Nissan Magnite. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "نيسان ماجنيت",
+          "kEn": "Model",
+          "vEn": "Nissan Magnite"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات ساهلر تركي",
+          "kEn": "Type",
+          "vEn": "Sahler Turkish Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "nissan"
+        ],
+        "models": [
+          "Magnite"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "nissan",
+            "models": [
+              "Magnite"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-sahler-turkish-floor-mats-renault-boreal",
+      "slug": "sahler-turkish-floor-mats-renault-boreal",
+      "name": "Sahler Turkish Floor Mats — Renault Boreal",
+      "nameAr": "دواسات ساهلر تركي — رينو بوريال",
+      "category": "floor-mats",
+      "subcategory": "sahler-turkish-floor-mats",
+      "price": 1850,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 117,
+      "images": [
+        "/assets/products-real/sahler-turkish-floor-mats-renault-boreal.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات ساهلر تركي مخصصة لـرينو بوريال. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Sahler Turkish Floor Mats made for Renault Boreal. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "رينو بوريال",
+          "kEn": "Model",
+          "vEn": "Renault Boreal"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات ساهلر تركي",
+          "kEn": "Type",
+          "vEn": "Sahler Turkish Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "renault"
+        ],
+        "models": [
+          "Boreal"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "renault",
+            "models": [
+              "Boreal"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-sahler-turkish-floor-mats-opel-frontera",
+      "slug": "sahler-turkish-floor-mats-opel-frontera",
+      "name": "Sahler Turkish Floor Mats — Opel Frontera",
+      "nameAr": "دواسات ساهلر تركي — أوبل فرونتيرا",
+      "category": "floor-mats",
+      "subcategory": "sahler-turkish-floor-mats",
+      "price": 1850,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 118,
+      "images": [
+        "/assets/products-real/sahler-turkish-floor-mats-opel-frontera.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات ساهلر تركي مخصصة لـأوبل فرونتيرا. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Sahler Turkish Floor Mats made for Opel Frontera. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "أوبل فرونتيرا",
+          "kEn": "Model",
+          "vEn": "Opel Frontera"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات ساهلر تركي",
+          "kEn": "Type",
+          "vEn": "Sahler Turkish Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "opel"
+        ],
+        "models": [
+          "Frontera"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "opel",
+            "models": [
+              "Frontera"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-tpe-floor-mats-7-seats-chery-tiggo-8",
+      "slug": "tpe-floor-mats-7-seats-chery-tiggo-8",
+      "name": "TPE Floor Mats — 7 Seats — Chery Tiggo 8",
+      "nameAr": "دواسات TPE لسبعة مقاعد — شيري تيجو 8",
+      "category": "floor-mats",
+      "subcategory": "tpe-7-seat-floor-mats",
+      "price": 2400,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 319,
+      "images": [
+        "/assets/products-real/tpe-floor-mats-7-seats-chery-tiggo-8.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE لسبعة مقاعد مخصصة لـشيري تيجو 8. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "TPE Floor Mats — 7 Seats made for Chery Tiggo 8. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 8",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 8"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE لسبعة مقاعد",
+          "kEn": "Type",
+          "vEn": "TPE Floor Mats — 7 Seats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 8"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 8"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-tpe-floor-mats-7-seats-soueast-s09",
+      "slug": "tpe-floor-mats-7-seats-soueast-s09",
+      "name": "TPE Floor Mats — 7 Seats — Soueast S09",
+      "nameAr": "دواسات TPE لسبعة مقاعد — ساوإيست S09",
+      "category": "floor-mats",
+      "subcategory": "tpe-7-seat-floor-mats",
+      "price": 2400,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 320,
+      "images": [
+        "/assets/products-real/tpe-floor-mats-7-seats-soueast-s09.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE لسبعة مقاعد مخصصة لـساوإيست S09. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "TPE Floor Mats — 7 Seats made for Soueast S09. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "ساوإيست S09",
+          "kEn": "Model",
+          "vEn": "Soueast S09"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE لسبعة مقاعد",
+          "kEn": "Type",
+          "vEn": "TPE Floor Mats — 7 Seats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "soueast"
+        ],
+        "models": [
+          "S09"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "soueast",
+            "models": [
+              "S09"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-tpe-floor-mats-7-seats-jetour-x70",
+      "slug": "tpe-floor-mats-7-seats-jetour-x70",
+      "name": "TPE Floor Mats — 7 Seats — Jetour X70",
+      "nameAr": "دواسات TPE لسبعة مقاعد — جيتور X70",
+      "category": "floor-mats",
+      "subcategory": "tpe-7-seat-floor-mats",
+      "price": 2400,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 321,
+      "images": [
+        "/assets/products-real/tpe-floor-mats-7-seats-jetour-x70.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE لسبعة مقاعد مخصصة لـجيتور X70. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "TPE Floor Mats — 7 Seats made for Jetour X70. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيتور X70",
+          "kEn": "Model",
+          "vEn": "Jetour X70"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE لسبعة مقاعد",
+          "kEn": "Type",
+          "vEn": "TPE Floor Mats — 7 Seats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "jetour"
+        ],
+        "models": [
+          "X70",
+          "X70 Plus"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "jetour",
+            "models": [
+              "X70",
+              "X70 Plus"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-tpe-floor-mats-7-seats-mitsubishi-xpander",
+      "slug": "tpe-floor-mats-7-seats-mitsubishi-xpander",
+      "name": "TPE Floor Mats — 7 Seats — Mitsubishi Xpander",
+      "nameAr": "دواسات TPE لسبعة مقاعد — ميتسوبيشي إكسباندر",
+      "category": "floor-mats",
+      "subcategory": "tpe-7-seat-floor-mats",
+      "price": 2400,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 322,
+      "images": [
+        "/assets/products-real/tpe-floor-mats-7-seats-mitsubishi-xpander.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE لسبعة مقاعد مخصصة لـميتسوبيشي إكسباندر. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "TPE Floor Mats — 7 Seats made for Mitsubishi Xpander. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "ميتسوبيشي إكسباندر",
+          "kEn": "Model",
+          "vEn": "Mitsubishi Xpander"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE لسبعة مقاعد",
+          "kEn": "Type",
+          "vEn": "TPE Floor Mats — 7 Seats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mitsubishi"
+        ],
+        "models": [
+          "Xpander"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mitsubishi",
+            "models": [
+              "Xpander"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-haval-h6",
+      "slug": "custom-tpe-floor-mats-haval-h6",
+      "name": "Custom TPE Floor Mats — Haval H6",
+      "nameAr": "دواسات TPE متخصصة — هافال H6",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 223,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-haval-h6.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـهافال H6. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Haval H6. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هافال H6",
+          "kEn": "Model",
+          "vEn": "Haval H6"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "haval"
+        ],
+        "models": [
+          "H6"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "haval",
+            "models": [
+              "H6"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-geely-coolray",
+      "slug": "custom-tpe-floor-mats-geely-coolray",
+      "name": "Custom TPE Floor Mats — Geely Coolray",
+      "nameAr": "دواسات TPE متخصصة — جيلي كولراي",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 224,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-geely-coolray.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـجيلي كولراي. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Geely Coolray. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيلي كولراي",
+          "kEn": "Model",
+          "vEn": "Geely Coolray"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "geely"
+        ],
+        "models": [
+          "Coolray"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "geely",
+            "models": [
+              "Coolray"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-jetour-dashing",
+      "slug": "custom-tpe-floor-mats-jetour-dashing",
+      "name": "Custom TPE Floor Mats — Jetour Dashing",
+      "nameAr": "دواسات TPE متخصصة — جيتور داشينج",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 225,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-jetour-dashing.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـجيتور داشينج. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Jetour Dashing. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيتور داشينج",
+          "kEn": "Model",
+          "vEn": "Jetour Dashing"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "jetour"
+        ],
+        "models": [
+          "Dashing"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "jetour",
+            "models": [
+              "Dashing"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-hyundai-hd",
+      "slug": "custom-tpe-floor-mats-hyundai-hd",
+      "name": "Custom TPE Floor Mats — Hyundai HD",
+      "nameAr": "دواسات TPE متخصصة — هيونداي HD",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 226,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-hyundai-hd.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـهيونداي HD. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Hyundai HD. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي HD",
+          "kEn": "Model",
+          "vEn": "Hyundai HD"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "HD"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "HD"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-hyundai-elantra-cn7",
+      "slug": "custom-tpe-floor-mats-hyundai-elantra-cn7",
+      "name": "Custom TPE Floor Mats — Hyundai Elantra CN7",
+      "nameAr": "دواسات TPE متخصصة — هيونداي إلنترا CN7",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 227,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-hyundai-elantra-cn7.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـهيونداي إلنترا CN7. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Hyundai Elantra CN7. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي إلنترا CN7",
+          "kEn": "Model",
+          "vEn": "Hyundai Elantra CN7"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "Elantra CN7"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "Elantra CN7"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-haval-jolion",
+      "slug": "custom-tpe-floor-mats-haval-jolion",
+      "name": "Custom TPE Floor Mats — Haval Jolion",
+      "nameAr": "دواسات TPE متخصصة — هافال جوليون",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 228,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-haval-jolion.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـهافال جوليون. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Haval Jolion. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هافال جوليون",
+          "kEn": "Model",
+          "vEn": "Haval Jolion"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "haval"
+        ],
+        "models": [
+          "Jolion"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "haval",
+            "models": [
+              "Jolion"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-geely-emgrand",
+      "slug": "custom-tpe-floor-mats-geely-emgrand",
+      "name": "Custom TPE Floor Mats — Geely Emgrand",
+      "nameAr": "دواسات TPE متخصصة — جيلي إمجراند",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 229,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-geely-emgrand.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـجيلي إمجراند. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Geely Emgrand. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيلي إمجراند",
+          "kEn": "Model",
+          "vEn": "Geely Emgrand"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "geely"
+        ],
+        "models": [
+          "Emgrand"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "geely",
+            "models": [
+              "Emgrand"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-mg-mg-hs",
+      "slug": "custom-tpe-floor-mats-mg-mg-hs",
+      "name": "Custom TPE Floor Mats — MG MG HS",
+      "nameAr": "دواسات TPE متخصصة — MG MG HS",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 230,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-mg-mg-hs.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـMG MG HS. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for MG MG HS. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG HS",
+          "kEn": "Model",
+          "vEn": "MG MG HS"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG HS"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG HS"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-mg-mg-gt",
+      "slug": "custom-tpe-floor-mats-mg-mg-gt",
+      "name": "Custom TPE Floor Mats — MG MG GT",
+      "nameAr": "دواسات TPE متخصصة — MG MG GT",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 231,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-mg-mg-gt.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـMG MG GT. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for MG MG GT. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG GT",
+          "kEn": "Model",
+          "vEn": "MG MG GT"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG GT"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG GT"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-baic-u5-plus",
+      "slug": "custom-tpe-floor-mats-baic-u5-plus",
+      "name": "Custom TPE Floor Mats — BAIC U5 Plus",
+      "nameAr": "دواسات TPE متخصصة — بايك U5 بلس",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 232,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-baic-u5-plus.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـبايك U5 بلس. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for BAIC U5 Plus. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "بايك U5 بلس",
+          "kEn": "Model",
+          "vEn": "BAIC U5 Plus"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "baic"
+        ],
+        "models": [
+          "U5 Plus"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "baic",
+            "models": [
+              "U5 Plus"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-changan-cs55-plus",
+      "slug": "custom-tpe-floor-mats-changan-cs55-plus",
+      "name": "Custom TPE Floor Mats — Changan CS55 Plus",
+      "nameAr": "دواسات TPE متخصصة — شانجان CS55 بلس",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 233,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-changan-cs55-plus.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـشانجان CS55 بلس. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Changan CS55 Plus. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شانجان CS55 بلس",
+          "kEn": "Model",
+          "vEn": "Changan CS55 Plus"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "changan"
+        ],
+        "models": [
+          "CS55 Plus"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "changan",
+            "models": [
+              "CS55 Plus"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-soueast-s09",
+      "slug": "custom-tpe-floor-mats-soueast-s09",
+      "name": "Custom TPE Floor Mats — Soueast S09",
+      "nameAr": "دواسات TPE متخصصة — ساوإيست S09",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 234,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-soueast-s09.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـساوإيست S09. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Soueast S09. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "ساوإيست S09",
+          "kEn": "Model",
+          "vEn": "Soueast S09"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "soueast"
+        ],
+        "models": [
+          "S09"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "soueast",
+            "models": [
+              "S09"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-jetour-x90-plus",
+      "slug": "custom-tpe-floor-mats-jetour-x90-plus",
+      "name": "Custom TPE Floor Mats — Jetour X90 Plus",
+      "nameAr": "دواسات TPE متخصصة — جيتور X90 بلس",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 235,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-jetour-x90-plus.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـجيتور X90 بلس. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Jetour X90 Plus. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيتور X90 بلس",
+          "kEn": "Model",
+          "vEn": "Jetour X90 Plus"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "jetour"
+        ],
+        "models": [
+          "X90 Plus"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "jetour",
+            "models": [
+              "X90 Plus"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-jetour-x70",
+      "slug": "custom-tpe-floor-mats-jetour-x70",
+      "name": "Custom TPE Floor Mats — Jetour X70",
+      "nameAr": "دواسات TPE متخصصة — جيتور X70",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 236,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-jetour-x70.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـجيتور X70. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Jetour X70. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيتور X70",
+          "kEn": "Model",
+          "vEn": "Jetour X70"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "jetour"
+        ],
+        "models": [
+          "X70"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "jetour",
+            "models": [
+              "X70"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-kia-sportage",
+      "slug": "custom-tpe-floor-mats-kia-sportage",
+      "name": "Custom TPE Floor Mats — Kia Sportage",
+      "nameAr": "دواسات TPE متخصصة — كيا سبورتاج",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 237,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-kia-sportage.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـكيا سبورتاج. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Kia Sportage. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "كيا سبورتاج",
+          "kEn": "Model",
+          "vEn": "Kia Sportage"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "kia"
+        ],
+        "models": [
+          "Sportage NQ4"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "kia",
+            "models": [
+              "Sportage NQ4"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-hyundai-elantra-ad",
+      "slug": "custom-tpe-floor-mats-hyundai-elantra-ad",
+      "name": "Custom TPE Floor Mats — Hyundai Elantra AD",
+      "nameAr": "دواسات TPE متخصصة — هيونداي إلنترا AD",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 238,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-hyundai-elantra-ad.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـهيونداي إلنترا AD. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Hyundai Elantra AD. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي إلنترا AD",
+          "kEn": "Model",
+          "vEn": "Hyundai Elantra AD"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "Elantra AD"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "Elantra AD"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-chery-tiggo-8",
+      "slug": "custom-tpe-floor-mats-chery-tiggo-8",
+      "name": "Custom TPE Floor Mats — Chery Tiggo 8",
+      "nameAr": "دواسات TPE متخصصة — شيري تيجو 8",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 239,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-chery-tiggo-8.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـشيري تيجو 8. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Chery Tiggo 8. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 8",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 8"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 8"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 8"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-mg-mg-rx5",
+      "slug": "custom-tpe-floor-mats-mg-mg-rx5",
+      "name": "Custom TPE Floor Mats — MG MG RX5",
+      "nameAr": "دواسات TPE متخصصة — MG MG RX5",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 240,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-mg-mg-rx5.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـMG MG RX5. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for MG MG RX5. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG RX5",
+          "kEn": "Model",
+          "vEn": "MG MG RX5"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG RX5"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG RX5"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-jetour-t2",
+      "slug": "custom-tpe-floor-mats-jetour-t2",
+      "name": "Custom TPE Floor Mats — Jetour T2",
+      "nameAr": "دواسات TPE متخصصة — جيتور T2",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 241,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-jetour-t2.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـجيتور T2. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Jetour T2. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيتور T2",
+          "kEn": "Model",
+          "vEn": "Jetour T2"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "jetour"
+        ],
+        "models": [
+          "T2"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "jetour",
+            "models": [
+              "T2"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-chery-tiggo-4",
+      "slug": "custom-tpe-floor-mats-chery-tiggo-4",
+      "name": "Custom TPE Floor Mats — Chery Tiggo 4",
+      "nameAr": "دواسات TPE متخصصة — شيري تيجو 4",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 242,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-chery-tiggo-4.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـشيري تيجو 4. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Chery Tiggo 4. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 4",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 4"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 4"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 4"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-soueast-s05",
+      "slug": "custom-tpe-floor-mats-soueast-s05",
+      "name": "Custom TPE Floor Mats — Soueast S05",
+      "nameAr": "دواسات TPE متخصصة — ساوإيست S05",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 243,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-soueast-s05.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـساوإيست S05. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Soueast S05. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "ساوإيست S05",
+          "kEn": "Model",
+          "vEn": "Soueast S05"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "soueast"
+        ],
+        "models": [
+          "S05"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "soueast",
+            "models": [
+              "S05"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-soueast-s07",
+      "slug": "custom-tpe-floor-mats-soueast-s07",
+      "name": "Custom TPE Floor Mats — Soueast S07",
+      "nameAr": "دواسات TPE متخصصة — ساوإيست S07",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 244,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-soueast-s07.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـساوإيست S07. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Soueast S07. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "ساوإيست S07",
+          "kEn": "Model",
+          "vEn": "Soueast S07"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "soueast"
+        ],
+        "models": [
+          "S07"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "soueast",
+            "models": [
+              "S07"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-forthing-t5-evo",
+      "slug": "custom-tpe-floor-mats-forthing-t5-evo",
+      "name": "Custom TPE Floor Mats — Forthing T5 EVO",
+      "nameAr": "دواسات TPE متخصصة — فورثينج T5 EVO",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 245,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-forthing-t5-evo.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـفورثينج T5 EVO. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Forthing T5 EVO. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "فورثينج T5 EVO",
+          "kEn": "Model",
+          "vEn": "Forthing T5 EVO"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "forthing"
+        ],
+        "models": [
+          "T5 EVO"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "forthing",
+            "models": [
+              "T5 EVO"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-mg-mg-6",
+      "slug": "custom-tpe-floor-mats-mg-mg-6",
+      "name": "Custom TPE Floor Mats — MG MG 6",
+      "nameAr": "دواسات TPE متخصصة — MG MG 6",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 246,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-mg-mg-6.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـMG MG 6. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for MG MG 6. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG 6",
+          "kEn": "Model",
+          "vEn": "MG MG 6"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG 6"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG 6"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-mg-mg-rx9",
+      "slug": "custom-tpe-floor-mats-mg-mg-rx9",
+      "name": "Custom TPE Floor Mats — MG MG RX9",
+      "nameAr": "دواسات TPE متخصصة — MG MG RX9",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 247,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-mg-mg-rx9.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـMG MG RX9. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for MG MG RX9. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG RX9",
+          "kEn": "Model",
+          "vEn": "MG MG RX9"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG RX9"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG RX9"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-mg-mg-zs",
+      "slug": "custom-tpe-floor-mats-mg-mg-zs",
+      "name": "Custom TPE Floor Mats — MG MG ZS",
+      "nameAr": "دواسات TPE متخصصة — MG MG ZS",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 248,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-mg-mg-zs.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـMG MG ZS. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for MG MG ZS. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG ZS",
+          "kEn": "Model",
+          "vEn": "MG MG ZS"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG ZS"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG ZS"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-byd-f3",
+      "slug": "custom-tpe-floor-mats-byd-f3",
+      "name": "Custom TPE Floor Mats — BYD F3",
+      "nameAr": "دواسات TPE متخصصة — BYD F3",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 249,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-byd-f3.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـBYD F3. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for BYD F3. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "BYD F3",
+          "kEn": "Model",
+          "vEn": "BYD F3"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "byd"
+        ],
+        "models": [
+          "F3"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "byd",
+            "models": [
+              "F3"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-chery-tiggo-7",
+      "slug": "custom-tpe-floor-mats-chery-tiggo-7",
+      "name": "Custom TPE Floor Mats — Chery Tiggo 7",
+      "nameAr": "دواسات TPE متخصصة — شيري تيجو 7",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 250,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-chery-tiggo-7.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـشيري تيجو 7. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Chery Tiggo 7. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 7",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 7"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 7"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 7"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-soueast-s06",
+      "slug": "custom-tpe-floor-mats-soueast-s06",
+      "name": "Custom TPE Floor Mats — Soueast S06",
+      "nameAr": "دواسات TPE متخصصة — ساوإيست S06",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 251,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-soueast-s06.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـساوإيست S06. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Soueast S06. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "ساوإيست S06",
+          "kEn": "Model",
+          "vEn": "Soueast S06"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "soueast"
+        ],
+        "models": [
+          "S06"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "soueast",
+            "models": [
+              "S06"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-chery-arizo-5",
+      "slug": "custom-tpe-floor-mats-chery-arizo-5",
+      "name": "Custom TPE Floor Mats — Chery Arizo 5",
+      "nameAr": "دواسات TPE متخصصة — شيري أريزو 5",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 252,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-chery-arizo-5.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـشيري أريزو 5. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Chery Arizo 5. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري أريزو 5",
+          "kEn": "Model",
+          "vEn": "Chery Arizo 5"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Arizo 5"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Arizo 5"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-chery-arizo-6-gt",
+      "slug": "custom-tpe-floor-mats-chery-arizo-6-gt",
+      "name": "Custom TPE Floor Mats — Chery Arizo 6 GT",
+      "nameAr": "دواسات TPE متخصصة — شيري أريزو 6 GT",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 253,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-chery-arizo-6-gt.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـشيري أريزو 6 GT. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Chery Arizo 6 GT. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري أريزو 6 GT",
+          "kEn": "Model",
+          "vEn": "Chery Arizo 6 GT"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Arizo 6 GT"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Arizo 6 GT"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-tpe-floor-mats-hyundai-tucson",
+      "slug": "custom-tpe-floor-mats-hyundai-tucson",
+      "name": "Custom TPE Floor Mats — Hyundai Tucson",
+      "nameAr": "دواسات TPE متخصصة — هيونداي توسان",
+      "category": "floor-mats",
+      "subcategory": "tpe-custom-floor-mats",
+      "price": 1800,
+      "compareAt": 2500,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 254,
+      "images": [
+        "/assets/products-real/custom-tpe-floor-mats-hyundai-tucson.webp"
+      ],
+      "options": [],
+      "descAr": "دواسات TPE متخصصة مخصصة لـهيونداي توسان. الصورة توضح العربية والدواسات؛ تأكد من الموديل وسنة الصنع معنا قبل الطلب لأن التوافق بالسنة يحتاج تأكيد العميل.",
+      "descEn": "Custom TPE Floor Mats made for Hyundai Tucson. The photo shows the car and mats; confirm model and year with us before ordering because year fitment needs client confirmation.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي توسان",
+          "kEn": "Model",
+          "vEn": "Hyundai Tucson"
+        },
+        {
+          "kAr": "النوع",
+          "vAr": "دواسات TPE متخصصة",
+          "kEn": "Type",
+          "vEn": "Custom TPE Floor Mats"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "Tucson 2018"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "Tucson 2018"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-chery-tiggo-7-pro-max",
+      "slug": "custom-trunk-mat-chery-tiggo-7-pro-max",
+      "name": "Custom Trunk Mat — Chery Tiggo 7 Pro Max",
+      "nameAr": "دواسة شنطة على المقاس — شيري تيجو 7 برو ماكس",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 555,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-chery-tiggo-7-pro-max.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس شيري تيجو 7 برو ماكس لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Chery Tiggo 7 Pro Max to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 7 برو ماكس",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 7 Pro Max"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 7 Pro Max"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 7 Pro Max"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-mg-mg-zs",
+      "slug": "custom-trunk-mat-mg-mg-zs",
+      "name": "Custom Trunk Mat — MG MG ZS",
+      "nameAr": "دواسة شنطة على المقاس — MG MG ZS",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 556,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-mg-mg-zs.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس MG MG ZS لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for MG MG ZS to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG ZS",
+          "kEn": "Model",
+          "vEn": "MG MG ZS"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG ZS"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG ZS"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-kia-sportage",
+      "slug": "custom-trunk-mat-kia-sportage",
+      "name": "Custom Trunk Mat — Kia Sportage",
+      "nameAr": "دواسة شنطة على المقاس — كيا سبورتاج",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 557,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-kia-sportage.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس كيا سبورتاج لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Kia Sportage to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "كيا سبورتاج",
+          "kEn": "Model",
+          "vEn": "Kia Sportage"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "kia"
+        ],
+        "models": [
+          "Sportage NQ4"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "kia",
+            "models": [
+              "Sportage NQ4"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-mg-mg-5",
+      "slug": "custom-trunk-mat-mg-mg-5",
+      "name": "Custom Trunk Mat — MG MG 5",
+      "nameAr": "دواسة شنطة على المقاس — MG MG 5",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 558,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-mg-mg-5.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس MG MG 5 لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for MG MG 5 to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG 5",
+          "kEn": "Model",
+          "vEn": "MG MG 5"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG 5"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG 5"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-changan-cs55-plus",
+      "slug": "custom-trunk-mat-changan-cs55-plus",
+      "name": "Custom Trunk Mat — Changan CS55 Plus",
+      "nameAr": "دواسة شنطة على المقاس — شانجان CS55 بلس",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 559,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-changan-cs55-plus.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس شانجان CS55 بلس لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Changan CS55 Plus to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شانجان CS55 بلس",
+          "kEn": "Model",
+          "vEn": "Changan CS55 Plus"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "changan"
+        ],
+        "models": [
+          "CS55 Plus"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "changan",
+            "models": [
+              "CS55 Plus"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-haval-h6",
+      "slug": "custom-trunk-mat-haval-h6",
+      "name": "Custom Trunk Mat — Haval H6",
+      "nameAr": "دواسة شنطة على المقاس — هافال H6",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 560,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-haval-h6.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس هافال H6 لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Haval H6 to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هافال H6",
+          "kEn": "Model",
+          "vEn": "Haval H6"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "haval"
+        ],
+        "models": [
+          "H6"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "haval",
+            "models": [
+              "H6"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-mg-mg-one",
+      "slug": "custom-trunk-mat-mg-mg-one",
+      "name": "Custom Trunk Mat — MG MG One",
+      "nameAr": "دواسة شنطة على المقاس — MG MG وان",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 561,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-mg-mg-one.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس MG MG وان لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for MG MG One to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG وان",
+          "kEn": "Model",
+          "vEn": "MG MG One"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG One"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG One"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-geely-starray",
+      "slug": "custom-trunk-mat-geely-starray",
+      "name": "Custom Trunk Mat — Geely Starray",
+      "nameAr": "دواسة شنطة على المقاس — جيلي ستاراي",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 562,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-geely-starray.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس جيلي ستاراي لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Geely Starray to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيلي ستاراي",
+          "kEn": "Model",
+          "vEn": "Geely Starray"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "geely"
+        ],
+        "models": [
+          "Starray"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "geely",
+            "models": [
+              "Starray"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-geely-coolray",
+      "slug": "custom-trunk-mat-geely-coolray",
+      "name": "Custom Trunk Mat — Geely Coolray",
+      "nameAr": "دواسة شنطة على المقاس — جيلي كولراي",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 563,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-geely-coolray.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس جيلي كولراي لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Geely Coolray to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيلي كولراي",
+          "kEn": "Model",
+          "vEn": "Geely Coolray"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "geely"
+        ],
+        "models": [
+          "Coolray"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "geely",
+            "models": [
+              "Coolray"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-baic-u5-plus",
+      "slug": "custom-trunk-mat-baic-u5-plus",
+      "name": "Custom Trunk Mat — BAIC U5 Plus",
+      "nameAr": "دواسة شنطة على المقاس — بايك U5 بلس",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 564,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-baic-u5-plus.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس بايك U5 بلس لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for BAIC U5 Plus to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "بايك U5 بلس",
+          "kEn": "Model",
+          "vEn": "BAIC U5 Plus"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "baic"
+        ],
+        "models": [
+          "U5 Plus"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "baic",
+            "models": [
+              "U5 Plus"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-mg-mg-hs",
+      "slug": "custom-trunk-mat-mg-mg-hs",
+      "name": "Custom Trunk Mat — MG MG HS",
+      "nameAr": "دواسة شنطة على المقاس — MG MG HS",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 565,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-mg-mg-hs.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس MG MG HS لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for MG MG HS to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG HS",
+          "kEn": "Model",
+          "vEn": "MG MG HS"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG HS"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG HS"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-geely-cityray",
+      "slug": "custom-trunk-mat-geely-cityray",
+      "name": "Custom Trunk Mat — Geely Cityray",
+      "nameAr": "دواسة شنطة على المقاس — جيلي سيتي راي",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 566,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-geely-cityray.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس جيلي سيتي راي لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Geely Cityray to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيلي سيتي راي",
+          "kEn": "Model",
+          "vEn": "Geely Cityray"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "geely"
+        ],
+        "models": [
+          "Cityray"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "geely",
+            "models": [
+              "Cityray"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-jetour-x70",
+      "slug": "custom-trunk-mat-jetour-x70",
+      "name": "Custom Trunk Mat — Jetour X70",
+      "nameAr": "دواسة شنطة على المقاس — جيتور X70",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 567,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-jetour-x70.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس جيتور X70 لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Jetour X70 to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيتور X70",
+          "kEn": "Model",
+          "vEn": "Jetour X70"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "jetour"
+        ],
+        "models": [
+          "X70"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "jetour",
+            "models": [
+              "X70"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-custom-trunk-mat-hyundai-elantra-ad",
+      "slug": "custom-trunk-mat-hyundai-elantra-ad",
+      "name": "Custom Trunk Mat — Hyundai Elantra AD",
+      "nameAr": "دواسة شنطة على المقاس — هيونداي إلنترا AD",
+      "category": "trunk-mats",
+      "subcategory": "",
+      "price": 725,
+      "compareAt": 1000,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 568,
+      "images": [
+        "/assets/products-real/custom-trunk-mat-hyundai-elantra-ad.webp"
+      ],
+      "options": [],
+      "descAr": "دواسة شنطة على مقاس هيونداي إلنترا AD لحماية أرضية الشنطة وتنظيفها بسهولة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Custom trunk mat for Hyundai Elantra AD to protect the cargo floor and make cleaning easier. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي إلنترا AD",
+          "kEn": "Model",
+          "vEn": "Hyundai Elantra AD"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "Elantra AD"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "Elantra AD"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-haval-jolion",
+      "slug": "all-weather-car-cover-haval-jolion",
+      "name": "All-Weather Car Cover — Haval Jolion",
+      "nameAr": "غطاء عربية لكل الفصول — هافال جوليون",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 669,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-haval-jolion.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـهافال جوليون للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Haval Jolion for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هافال جوليون",
+          "kEn": "Model",
+          "vEn": "Haval Jolion"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "haval"
+        ],
+        "models": [
+          "Jolion"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "haval",
+            "models": [
+              "Jolion"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-chery-tiggo-8-pro",
+      "slug": "all-weather-car-cover-chery-tiggo-8-pro",
+      "name": "All-Weather Car Cover — Chery Tiggo 8 Pro",
+      "nameAr": "غطاء عربية لكل الفصول — شيري تيجو 8 برو",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 670,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-chery-tiggo-8-pro.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـشيري تيجو 8 برو للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Chery Tiggo 8 Pro for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 8 برو",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 8 Pro"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 8 Pro"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 8 Pro"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-jetour-t2",
+      "slug": "all-weather-car-cover-jetour-t2",
+      "name": "All-Weather Car Cover — Jetour T2",
+      "nameAr": "غطاء عربية لكل الفصول — جيتور T2",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 671,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-jetour-t2.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـجيتور T2 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Jetour T2 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيتور T2",
+          "kEn": "Model",
+          "vEn": "Jetour T2"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "jetour"
+        ],
+        "models": [
+          "T2"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "jetour",
+            "models": [
+              "T2"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-changan-eado",
+      "slug": "all-weather-car-cover-changan-eado",
+      "name": "All-Weather Car Cover — Changan Eado",
+      "nameAr": "غطاء عربية لكل الفصول — شانجان إيدو",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 672,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-changan-eado.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـشانجان إيدو للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Changan Eado for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شانجان إيدو",
+          "kEn": "Model",
+          "vEn": "Changan Eado"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "changan"
+        ],
+        "models": [
+          "Eado"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "changan",
+            "models": [
+              "Eado"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-hyundai-accent-rb",
+      "slug": "all-weather-car-cover-hyundai-accent-rb",
+      "name": "All-Weather Car Cover — Hyundai Accent RB",
+      "nameAr": "غطاء عربية لكل الفصول — هيونداي أكسنت RB",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 673,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-hyundai-accent-rb.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـهيونداي أكسنت RB للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Hyundai Accent RB for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي أكسنت RB",
+          "kEn": "Model",
+          "vEn": "Hyundai Accent RB"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "Accent RB"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "Accent RB"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-hyundai-elantra-cn7",
+      "slug": "all-weather-car-cover-hyundai-elantra-cn7",
+      "name": "All-Weather Car Cover — Hyundai Elantra CN7",
+      "nameAr": "غطاء عربية لكل الفصول — هيونداي إلنترا CN7",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 674,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-hyundai-elantra-cn7.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـهيونداي إلنترا CN7 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Hyundai Elantra CN7 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي إلنترا CN7",
+          "kEn": "Model",
+          "vEn": "Hyundai Elantra CN7"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "Elantra CN7"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "Elantra CN7"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-peugeot-408",
+      "slug": "all-weather-car-cover-peugeot-408",
+      "name": "All-Weather Car Cover — Peugeot 408",
+      "nameAr": "غطاء عربية لكل الفصول — بيجو 408",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 675,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-peugeot-408.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـبيجو 408 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Peugeot 408 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "بيجو 408",
+          "kEn": "Model",
+          "vEn": "Peugeot 408"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "peugeot"
+        ],
+        "models": [
+          "408"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "peugeot",
+            "models": [
+              "408"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-geely-emgrand",
+      "slug": "all-weather-car-cover-geely-emgrand",
+      "name": "All-Weather Car Cover — Geely Emgrand",
+      "nameAr": "غطاء عربية لكل الفصول — جيلي إمجراند",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 676,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-geely-emgrand.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـجيلي إمجراند للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Geely Emgrand for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "جيلي إمجراند",
+          "kEn": "Model",
+          "vEn": "Geely Emgrand"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "geely"
+        ],
+        "models": [
+          "Emgrand"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "geely",
+            "models": [
+              "Emgrand"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-mg-mg-gt",
+      "slug": "all-weather-car-cover-mg-mg-gt",
+      "name": "All-Weather Car Cover — MG MG GT",
+      "nameAr": "غطاء عربية لكل الفصول — MG MG GT",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 677,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-mg-mg-gt.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـMG MG GT للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for MG MG GT for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG GT",
+          "kEn": "Model",
+          "vEn": "MG MG GT"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG GT"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG GT"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-mercedes-benz-gle",
+      "slug": "all-weather-car-cover-mercedes-benz-gle",
+      "name": "All-Weather Car Cover — Mercedes-Benz GLE",
+      "nameAr": "غطاء عربية لكل الفصول — مرسيدس GLE",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 678,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-mercedes-benz-gle.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـمرسيدس GLE للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Mercedes-Benz GLE for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "مرسيدس GLE",
+          "kEn": "Model",
+          "vEn": "Mercedes-Benz GLE"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "models": [
+          "GLE"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mercedes-benz",
+            "models": [
+              "GLE"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-mg-mg-hs",
+      "slug": "all-weather-car-cover-mg-mg-hs",
+      "name": "All-Weather Car Cover — MG MG HS",
+      "nameAr": "غطاء عربية لكل الفصول — MG MG HS",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 679,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-mg-mg-hs.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـMG MG HS للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for MG MG HS for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG HS",
+          "kEn": "Model",
+          "vEn": "MG MG HS"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG HS"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG HS"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-mg-mg-rx9",
+      "slug": "all-weather-car-cover-mg-mg-rx9",
+      "name": "All-Weather Car Cover — MG MG RX9",
+      "nameAr": "غطاء عربية لكل الفصول — MG MG RX9",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 680,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-mg-mg-rx9.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـMG MG RX9 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for MG MG RX9 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG RX9",
+          "kEn": "Model",
+          "vEn": "MG MG RX9"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG RX9"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG RX9"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-hyundai-hd",
+      "slug": "all-weather-car-cover-hyundai-hd",
+      "name": "All-Weather Car Cover — Hyundai HD",
+      "nameAr": "غطاء عربية لكل الفصول — هيونداي HD",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 681,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-hyundai-hd.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـهيونداي HD للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Hyundai HD for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي HD",
+          "kEn": "Model",
+          "vEn": "Hyundai HD"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "HD"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "HD"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-haval-h7",
+      "slug": "all-weather-car-cover-haval-h7",
+      "name": "All-Weather Car Cover — Haval H7",
+      "nameAr": "غطاء عربية لكل الفصول — هافال H7",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 682,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-haval-h7.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـهافال H7 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Haval H7 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هافال H7",
+          "kEn": "Model",
+          "vEn": "Haval H7"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "haval"
+        ],
+        "models": [
+          "H7"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "haval",
+            "models": [
+              "H7"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-chery-tiggo-7",
+      "slug": "all-weather-car-cover-chery-tiggo-7",
+      "name": "All-Weather Car Cover — Chery Tiggo 7",
+      "nameAr": "غطاء عربية لكل الفصول — شيري تيجو 7",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 683,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-chery-tiggo-7.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـشيري تيجو 7 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Chery Tiggo 7 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 7",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 7"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 7"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 7"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-chery-arizo-6-gt",
+      "slug": "all-weather-car-cover-chery-arizo-6-gt",
+      "name": "All-Weather Car Cover — Chery Arizo 6 GT",
+      "nameAr": "غطاء عربية لكل الفصول — شيري أريزو 6 GT",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 684,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-chery-arizo-6-gt.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـشيري أريزو 6 GT للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Chery Arizo 6 GT for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري أريزو 6 GT",
+          "kEn": "Model",
+          "vEn": "Chery Arizo 6 GT"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Arizo 6 GT"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Arizo 6 GT"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-chery-tiggo-4",
+      "slug": "all-weather-car-cover-chery-tiggo-4",
+      "name": "All-Weather Car Cover — Chery Tiggo 4",
+      "nameAr": "غطاء عربية لكل الفصول — شيري تيجو 4",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 685,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-chery-tiggo-4.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـشيري تيجو 4 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Chery Tiggo 4 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 4",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 4"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 4"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 4"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-changan-cs35-plus",
+      "slug": "all-weather-car-cover-changan-cs35-plus",
+      "name": "All-Weather Car Cover — Changan CS35 Plus",
+      "nameAr": "غطاء عربية لكل الفصول — شانجان CS35 بلس",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 686,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-changan-cs35-plus.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـشانجان CS35 بلس للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Changan CS35 Plus for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شانجان CS35 بلس",
+          "kEn": "Model",
+          "vEn": "Changan CS35 Plus"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "changan"
+        ],
+        "models": [
+          "CS35 Plus"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "changan",
+            "models": [
+              "CS35 Plus"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-chery-arizo-5",
+      "slug": "all-weather-car-cover-chery-arizo-5",
+      "name": "All-Weather Car Cover — Chery Arizo 5",
+      "nameAr": "غطاء عربية لكل الفصول — شيري أريزو 5",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 687,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-chery-arizo-5.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـشيري أريزو 5 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Chery Arizo 5 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري أريزو 5",
+          "kEn": "Model",
+          "vEn": "Chery Arizo 5"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Arizo 5"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Arizo 5"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-soueast-s07",
+      "slug": "all-weather-car-cover-soueast-s07",
+      "name": "All-Weather Car Cover — Soueast S07",
+      "nameAr": "غطاء عربية لكل الفصول — ساوإيست S07",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 688,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-soueast-s07.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـساوإيست S07 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Soueast S07 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "ساوإيست S07",
+          "kEn": "Model",
+          "vEn": "Soueast S07"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "soueast"
+        ],
+        "models": [
+          "S07"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "soueast",
+            "models": [
+              "S07"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-chery-tiggo-8",
+      "slug": "all-weather-car-cover-chery-tiggo-8",
+      "name": "All-Weather Car Cover — Chery Tiggo 8",
+      "nameAr": "غطاء عربية لكل الفصول — شيري تيجو 8",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 689,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-chery-tiggo-8.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـشيري تيجو 8 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Chery Tiggo 8 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "شيري تيجو 8",
+          "kEn": "Model",
+          "vEn": "Chery Tiggo 8"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "chery"
+        ],
+        "models": [
+          "Tiggo 8"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "chery",
+            "models": [
+              "Tiggo 8"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-kia-sportage",
+      "slug": "all-weather-car-cover-kia-sportage",
+      "name": "All-Weather Car Cover — Kia Sportage",
+      "nameAr": "غطاء عربية لكل الفصول — كيا سبورتاج",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 690,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-kia-sportage.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـكيا سبورتاج للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Kia Sportage for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "كيا سبورتاج",
+          "kEn": "Model",
+          "vEn": "Kia Sportage"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "kia"
+        ],
+        "models": [
+          "Sportage NQ4"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "kia",
+            "models": [
+              "Sportage NQ4"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-hyundai-tucson-2025",
+      "slug": "all-weather-car-cover-hyundai-tucson-2025",
+      "name": "All-Weather Car Cover — Hyundai Tucson 2025",
+      "nameAr": "غطاء عربية لكل الفصول — هيونداي توسان 2025",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": true,
+      "featured": true,
+      "hidden": false,
+      "order": 691,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-hyundai-tucson-2025.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـهيونداي توسان 2025 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Hyundai Tucson 2025 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي توسان 2025",
+          "kEn": "Model",
+          "vEn": "Hyundai Tucson 2025"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "Tucson 2025"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "Tucson 2025"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-nissan-qashqai",
+      "slug": "all-weather-car-cover-nissan-qashqai",
+      "name": "All-Weather Car Cover — Nissan Qashqai",
+      "nameAr": "غطاء عربية لكل الفصول — نيسان قشقاي",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 692,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-nissan-qashqai.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـنيسان قشقاي للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Nissan Qashqai for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "نيسان قشقاي",
+          "kEn": "Model",
+          "vEn": "Nissan Qashqai"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "nissan"
+        ],
+        "models": [
+          "Qashqai"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "nissan",
+            "models": [
+              "Qashqai"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-opel-frontera",
+      "slug": "all-weather-car-cover-opel-frontera",
+      "name": "All-Weather Car Cover — Opel Frontera",
+      "nameAr": "غطاء عربية لكل الفصول — أوبل فرونتيرا",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 693,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-opel-frontera.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـأوبل فرونتيرا للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Opel Frontera for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "أوبل فرونتيرا",
+          "kEn": "Model",
+          "vEn": "Opel Frontera"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "opel"
+        ],
+        "models": [
+          "Frontera"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "opel",
+            "models": [
+              "Frontera"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-hyundai-elantra-ad",
+      "slug": "all-weather-car-cover-hyundai-elantra-ad",
+      "name": "All-Weather Car Cover — Hyundai Elantra AD",
+      "nameAr": "غطاء عربية لكل الفصول — هيونداي إلنترا AD",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 694,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-hyundai-elantra-ad.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـهيونداي إلنترا AD للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Hyundai Elantra AD for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "هيونداي إلنترا AD",
+          "kEn": "Model",
+          "vEn": "Hyundai Elantra AD"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "hyundai"
+        ],
+        "models": [
+          "Elantra AD"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "hyundai",
+            "models": [
+              "Elantra AD"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-mg-mg-6",
+      "slug": "all-weather-car-cover-mg-mg-6",
+      "name": "All-Weather Car Cover — MG MG 6",
+      "nameAr": "غطاء عربية لكل الفصول — MG MG 6",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 695,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-mg-mg-6.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـMG MG 6 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for MG MG 6 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG 6",
+          "kEn": "Model",
+          "vEn": "MG MG 6"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG 6"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG 6"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-mercedes-benz-glc",
+      "slug": "all-weather-car-cover-mercedes-benz-glc",
+      "name": "All-Weather Car Cover — Mercedes-Benz GLC",
+      "nameAr": "غطاء عربية لكل الفصول — مرسيدس GLC",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 696,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-mercedes-benz-glc.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـمرسيدس GLC للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for Mercedes-Benz GLC for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "مرسيدس GLC",
+          "kEn": "Model",
+          "vEn": "Mercedes-Benz GLC"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mercedes-benz"
+        ],
+        "models": [
+          "GLC"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mercedes-benz",
+            "models": [
+              "GLC"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-mg-mg-5",
+      "slug": "all-weather-car-cover-mg-mg-5",
+      "name": "All-Weather Car Cover — MG MG 5",
+      "nameAr": "غطاء عربية لكل الفصول — MG MG 5",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 697,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-mg-mg-5.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـMG MG 5 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for MG MG 5 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "MG MG 5",
+          "kEn": "Model",
+          "vEn": "MG MG 5"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "mg"
+        ],
+        "models": [
+          "MG 5"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "mg",
+            "models": [
+              "MG 5"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
+    {
+      "id": "real-all-weather-car-cover-byd-f3",
+      "slug": "all-weather-car-cover-byd-f3",
+      "name": "All-Weather Car Cover — BYD F3",
+      "nameAr": "غطاء عربية لكل الفصول — BYD F3",
+      "category": "car-covers",
+      "subcategory": "",
+      "price": 1500,
+      "compareAt": 0,
+      "stock": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": false,
+      "order": 698,
+      "images": [
+        "/assets/products-real/all-weather-car-cover-byd-f3.webp"
+      ],
+      "options": [],
+      "descAr": "غطاء عربية مخصص لـBYD F3 للحماية من الشمس والتراب والمطر حسب الصورة. تأكد من الموديل وسنة الصنع معنا قبل الطلب.",
+      "descEn": "Car cover made for BYD F3 for sun, dust and rain protection as shown. Confirm model and year with us before ordering.",
+      "specs": [
+        {
+          "kAr": "الموديل",
+          "vAr": "BYD F3",
+          "kEn": "Model",
+          "vEn": "BYD F3"
+        }
+      ],
+      "fitment": {
+        "brands": [
+          "byd"
+        ],
+        "models": [
+          "F3"
+        ],
+        "yearFrom": 2015,
+        "yearTo": 2026,
+        "universal": false,
+        "entries": [
+          {
+            "brand": "byd",
+            "models": [
+              "F3"
+            ],
+            "yearFrom": 2015,
+            "yearTo": 2026
+          }
+        ],
+        "hiddenEntries": []
+      }
+    },
     {
       "id": "p1",
       "slug": "precision-tpe-floor-mat-set",
@@ -1022,10 +6231,10 @@
       "price": 1800,
       "compareAt": 2500,
       "stock": 24,
-      "bestSeller": true,
-      "featured": true,
-      "hidden": false,
-      "order": 1,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": true,
+      "order": 1001,
       "images": [
         "/assets/products/floor-mats-tpe.jpg",
         "/assets/products/floor-mats-leather.jpg",
@@ -1163,7 +6372,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p2",
@@ -1174,10 +6384,10 @@
       "price": 3890,
       "compareAt": 4600,
       "stock": 12,
-      "bestSeller": true,
-      "featured": true,
-      "hidden": false,
-      "order": 2,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": true,
+      "order": 1002,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/floor-mats-tpe.jpg",
@@ -1286,7 +6496,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p3",
@@ -1299,8 +6510,8 @@
       "stock": 40,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 3,
+      "hidden": true,
+      "order": 1003,
       "images": [
         "/assets/products/floor-mats-rubber.jpg",
         "/assets/products/floor-mats-tpe.jpg",
@@ -1336,7 +6547,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p4",
@@ -1347,10 +6559,10 @@
       "price": 725,
       "compareAt": 1000,
       "stock": 18,
-      "bestSeller": true,
-      "featured": true,
-      "hidden": false,
-      "order": 4,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": true,
+      "order": 1004,
       "images": [
         "/assets/products/trunk-mat.jpg",
         "/assets/products/cargo-liner.jpg",
@@ -1496,7 +6708,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p5",
@@ -1509,8 +6722,8 @@
       "stock": 9,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 5,
+      "hidden": true,
+      "order": 1005,
       "images": [
         "/assets/products/cargo-liner.jpg",
         "/assets/products/trunk-mat.jpg",
@@ -1593,7 +6806,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p6",
@@ -1606,8 +6820,8 @@
       "stock": 35,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 6,
+      "hidden": true,
+      "order": 1006,
       "images": [
         "/assets/products/dashboard-mat.jpg",
         "/assets/products/dashboard-cover-carbon.jpg",
@@ -1895,7 +7109,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p7",
@@ -1908,8 +7123,8 @@
       "stock": 0,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 7,
+      "hidden": true,
+      "order": 1007,
       "images": [
         "/assets/products/dashboard-cover-carbon.jpg",
         "/assets/products/dashboard-mat.jpg",
@@ -2012,7 +7227,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p8",
@@ -2023,10 +7239,10 @@
       "price": 260,
       "compareAt": 350,
       "stock": 60,
-      "bestSeller": true,
-      "featured": true,
-      "hidden": false,
-      "order": 8,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": true,
+      "order": 1008,
       "images": [
         "/assets/products/sunshade.jpg",
         "/assets/products/window-shades.jpg",
@@ -2062,7 +7278,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p9",
@@ -2075,8 +7292,8 @@
       "stock": 22,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 9,
+      "hidden": true,
+      "order": 1009,
       "images": [
         "/assets/products/window-shades.jpg",
         "/assets/products/sunshade.jpg",
@@ -2286,7 +7503,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p10",
@@ -2297,10 +7515,10 @@
       "price": 1500,
       "compareAt": 0,
       "stock": 14,
-      "bestSeller": true,
-      "featured": true,
-      "hidden": false,
-      "order": 10,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": true,
+      "order": 1010,
       "images": [
         "/assets/products/car-cover.jpg",
         "/assets/products/window-shades.jpg",
@@ -2342,7 +7560,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p11",
@@ -2355,8 +7574,8 @@
       "stock": 6,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 11,
+      "hidden": true,
+      "order": 1011,
       "images": [
         "/assets/products/car-cover.jpg",
         "/assets/products/floor-mats-leather.jpg",
@@ -2469,7 +7688,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p12",
@@ -2480,10 +7700,10 @@
       "price": 395,
       "compareAt": 550,
       "stock": 28,
-      "bestSeller": true,
-      "featured": true,
-      "hidden": false,
-      "order": 12,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": true,
+      "order": 1012,
       "images": [
         "/assets/products/steering-cover.jpg",
         "/assets/products/dashboard-cover-carbon.jpg",
@@ -2519,7 +7739,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p13",
@@ -2532,8 +7753,8 @@
       "stock": 3,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 13,
+      "hidden": true,
+      "order": 1013,
       "images": [
         "/assets/products/steering-cover.jpg",
         "/assets/products/key-case.jpg",
@@ -2652,7 +7873,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p14",
@@ -2663,10 +7885,10 @@
       "price": 350,
       "compareAt": 500,
       "stock": 45,
-      "bestSeller": true,
-      "featured": true,
-      "hidden": false,
-      "order": 14,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": true,
+      "order": 1014,
       "images": [
         "/assets/products/key-shell.jpg",
         "/assets/products/key-case.jpg",
@@ -2782,7 +8004,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p15",
@@ -2795,8 +8018,8 @@
       "stock": 70,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 15,
+      "hidden": true,
+      "order": 1015,
       "images": [
         "/assets/products/key-case.jpg",
         "/assets/products/key-shell.jpg",
@@ -2832,7 +8055,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p16",
@@ -2843,10 +8067,10 @@
       "price": 3950,
       "compareAt": 4500,
       "stock": 11,
-      "bestSeller": true,
-      "featured": true,
-      "hidden": false,
-      "order": 16,
+      "bestSeller": false,
+      "featured": false,
+      "hidden": true,
+      "order": 1016,
       "images": [
         "/assets/products/carplay-box.jpg",
         "/assets/products/vent-mount.jpg",
@@ -2888,7 +8112,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p17",
@@ -2901,8 +8126,8 @@
       "stock": 80,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 17,
+      "hidden": true,
+      "order": 1017,
       "images": [
         "/assets/products/vent-mount.jpg",
         "/assets/products/carplay-box.jpg",
@@ -2938,7 +8163,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p18",
@@ -2951,8 +8177,8 @@
       "stock": 38,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 18,
+      "hidden": true,
+      "order": 1018,
       "images": [
         "/assets/products/diffuser.jpg",
         "/assets/products/led-kit.jpg",
@@ -2989,7 +8215,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p19",
@@ -3002,8 +8229,8 @@
       "stock": 26,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 19,
+      "hidden": true,
+      "order": 1019,
       "images": [
         "/assets/products/led-kit.jpg",
         "/assets/products/diffuser.jpg",
@@ -3040,7 +8267,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p20",
@@ -3053,8 +8281,8 @@
       "stock": 19,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 20,
+      "hidden": true,
+      "order": 1020,
       "images": [
         "/assets/products/seat-organizer.jpg",
         "/assets/products/trunk-mat.jpg",
@@ -3089,7 +8317,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-mercedes-c-class-mats",
@@ -3100,10 +8329,10 @@
       "price": 1850,
       "compareAt": 2500,
       "stock": 15,
-      "bestSeller": true,
+      "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 21,
+      "hidden": true,
+      "order": 1021,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/floor-mats-tpe.jpg",
@@ -3166,7 +8395,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-bmw-3-series-mats",
@@ -3177,10 +8407,10 @@
       "price": 2650,
       "compareAt": 3500,
       "stock": 15,
-      "bestSeller": true,
+      "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 22,
+      "hidden": true,
+      "order": 1022,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/floor-mats-tpe.jpg",
@@ -3242,7 +8472,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-hyundai-elantra-mats",
@@ -3253,10 +8484,10 @@
       "price": 1850,
       "compareAt": 2500,
       "stock": 15,
-      "bestSeller": true,
+      "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 23,
+      "hidden": true,
+      "order": 1023,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/floor-mats-rubber.jpg",
@@ -3320,7 +8551,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-kia-cerato-mats",
@@ -3331,10 +8563,10 @@
       "price": 1800,
       "compareAt": 2500,
       "stock": 15,
-      "bestSeller": true,
+      "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 24,
+      "hidden": true,
+      "order": 1024,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/floor-mats-rubber.jpg",
@@ -3396,7 +8628,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-toyota-corolla-mats",
@@ -3409,8 +8642,8 @@
       "stock": 15,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 25,
+      "hidden": true,
+      "order": 1025,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/trunk-mat.jpg",
@@ -3463,7 +8696,8 @@
           }
         ],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-nissan-sunny-mats",
@@ -3476,8 +8710,8 @@
       "stock": 15,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 26,
+      "hidden": true,
+      "order": 1026,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/floor-mats-rubber.jpg",
@@ -3530,7 +8764,8 @@
           }
         ],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-mg-zs-mats",
@@ -3543,8 +8778,8 @@
       "stock": 15,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 27,
+      "hidden": true,
+      "order": 1027,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/window-shades.jpg",
@@ -3606,7 +8841,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-skoda-octavia-mats",
@@ -3620,7 +8856,7 @@
       "bestSeller": false,
       "featured": false,
       "hidden": true,
-      "order": 28,
+      "order": 1028,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/dashboard-mat.jpg",
@@ -3669,7 +8905,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-vw-golf-mats",
@@ -3682,8 +8919,8 @@
       "stock": 15,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 29,
+      "hidden": true,
+      "order": 1029,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/dashboard-cover-carbon.jpg",
@@ -3736,7 +8973,8 @@
           }
         ],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-sahler-chery-tiggo-mats",
@@ -3749,8 +8987,8 @@
       "stock": 15,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 30,
+      "hidden": true,
+      "order": 1030,
       "images": [
         "/assets/products/floor-mats-leather.jpg",
         "/assets/products/trunk-mat.jpg",
@@ -3805,7 +9043,8 @@
           }
         ],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-metal-key-cover",
@@ -3818,8 +9057,8 @@
       "stock": 15,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 31,
+      "hidden": true,
+      "order": 1031,
       "images": [
         "/assets/products/key-shell.jpg",
         "/assets/products/key-case.jpg",
@@ -3978,7 +9217,8 @@
             "yearTo": 2026
           }
         ]
-      }
+      },
+      "subcategory": ""
     },
     {
       "id": "p-trunk-organizer",
@@ -3991,8 +9231,8 @@
       "stock": 15,
       "bestSeller": false,
       "featured": false,
-      "hidden": false,
-      "order": 32,
+      "hidden": true,
+      "order": 1032,
       "images": [
         "/assets/products/seat-organizer.jpg",
         "/assets/products/cargo-liner.jpg",
@@ -4033,7 +9273,8 @@
         "universal": true,
         "entries": [],
         "hiddenEntries": []
-      }
+      },
+      "subcategory": ""
     }
   ],
   "reviews": [

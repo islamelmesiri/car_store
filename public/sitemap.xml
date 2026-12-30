@@ -7,6 +7,7 @@
   <url><loc>/about</loc></url>
   <url><loc>/contact</loc></url>
   <url><loc>/faq</loc></url>
+  <url><loc>/collections</loc></url>
   <url><loc>/cars/audi</loc></url>
   <url><loc>/cars/baic</loc></url>
   <url><loc>/cars/bmw</loc></url>
@@ -38,32 +39,109 @@
   <url><loc>/cars/volkswagen</loc></url>
   <url><loc>/collections/floor-mats</loc></url>
   <url><loc>/collections/trunk-mats</loc></url>
-  <url><loc>/collections/dashboard-mats</loc></url>
-  <url><loc>/collections/sunshades</loc></url>
   <url><loc>/collections/car-covers</loc></url>
-  <url><loc>/collections/steering-wheel-covers</loc></url>
   <url><loc>/collections/key-covers</loc></url>
-  <url><loc>/collections/accessories</loc></url>
-  <url><loc>/products/precision-tpe-floor-mat-set</loc></url>
-  <url><loc>/products/leather-floor-mat-set</loc></url>
-  <url><loc>/products/all-weather-rubber-mats</loc></url>
-  <url><loc>/products/custom-trunk-mat</loc></url>
-  <url><loc>/products/cargo-liner-pro</loc></url>
-  <url><loc>/products/dashboard-mat-suede</loc></url>
-  <url><loc>/products/carbon-dashboard-cover</loc></url>
-  <url><loc>/products/thermal-shield-sunshade</loc></url>
-  <url><loc>/products/magnetic-window-shades</loc></url>
-  <url><loc>/products/premium-car-cover</loc></url>
-  <url><loc>/products/indoor-show-cover</loc></url>
-  <url><loc>/products/alcantara-steering-cover</loc></url>
-  <url><loc>/products/leather-steering-cover</loc></url>
-  <url><loc>/products/forged-carbon-key-shell</loc></url>
-  <url><loc>/products/leather-key-case</loc></url>
-  <url><loc>/products/wireless-carplay-box</loc></url>
-  <url><loc>/products/magnetic-vent-mount</loc></url>
-  <url><loc>/products/cabin-diffuser</loc></url>
-  <url><loc>/products/led-interior-light-kit</loc></url>
-  <url><loc>/products/seat-back-organizer</loc></url>
+  <url><loc>/collections/sahler-turkish-floor-mats</loc></url>
+  <url><loc>/collections/tpe-custom-floor-mats</loc></url>
+  <url><loc>/collections/tpe-7-seat-floor-mats</loc></url>
+  <url><loc>/products/metal-smart-key-cover-chery-smart-key-rectangular-3-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-hyundai-smart-key-4-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-smart-key-diamond-5-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-smart-key-oval-4-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-mg-smart-key-3-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-mercedes-benz-smart-key-oval-3-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-nissan-smart-key-3-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-mercedes-benz-smart-key-black-3-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-haval-smart-key-4-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-smart-key-slim-4-button</loc></url>
+  <url><loc>/products/metal-smart-key-cover-smart-key-oval-4-button-remote-start</loc></url>
+  <url><loc>/products/metal-smart-key-cover-mg-smart-key-oval-leather-3-button</loc></url>
+  <url><loc>/products/sahler-turkish-floor-mats-mercedes-benz-c-class</loc></url>
+  <url><loc>/products/sahler-turkish-floor-mats-nissan-qashqai</loc></url>
+  <url><loc>/products/sahler-turkish-floor-mats-peugeot-408</loc></url>
+  <url><loc>/products/sahler-turkish-floor-mats-nissan-magnite</loc></url>
+  <url><loc>/products/sahler-turkish-floor-mats-renault-boreal</loc></url>
+  <url><loc>/products/sahler-turkish-floor-mats-opel-frontera</loc></url>
+  <url><loc>/products/tpe-floor-mats-7-seats-chery-tiggo-8</loc></url>
+  <url><loc>/products/tpe-floor-mats-7-seats-soueast-s09</loc></url>
+  <url><loc>/products/tpe-floor-mats-7-seats-jetour-x70</loc></url>
+  <url><loc>/products/tpe-floor-mats-7-seats-mitsubishi-xpander</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-haval-h6</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-geely-coolray</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-jetour-dashing</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-hyundai-hd</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-hyundai-elantra-cn7</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-haval-jolion</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-geely-emgrand</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-mg-mg-hs</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-mg-mg-gt</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-baic-u5-plus</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-changan-cs55-plus</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-soueast-s09</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-jetour-x90-plus</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-jetour-x70</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-kia-sportage</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-hyundai-elantra-ad</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-chery-tiggo-8</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-mg-mg-rx5</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-jetour-t2</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-chery-tiggo-4</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-soueast-s05</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-soueast-s07</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-forthing-t5-evo</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-mg-mg-6</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-mg-mg-rx9</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-mg-mg-zs</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-byd-f3</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-chery-tiggo-7</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-soueast-s06</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-chery-arizo-5</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-chery-arizo-6-gt</loc></url>
+  <url><loc>/products/custom-tpe-floor-mats-hyundai-tucson</loc></url>
+  <url><loc>/products/custom-trunk-mat-chery-tiggo-7-pro-max</loc></url>
+  <url><loc>/products/custom-trunk-mat-mg-mg-zs</loc></url>
+  <url><loc>/products/custom-trunk-mat-kia-sportage</loc></url>
+  <url><loc>/products/custom-trunk-mat-mg-mg-5</loc></url>
+  <url><loc>/products/custom-trunk-mat-changan-cs55-plus</loc></url>
+  <url><loc>/products/custom-trunk-mat-haval-h6</loc></url>
+  <url><loc>/products/custom-trunk-mat-mg-mg-one</loc></url>
+  <url><loc>/products/custom-trunk-mat-geely-starray</loc></url>
+  <url><loc>/products/custom-trunk-mat-geely-coolray</loc></url>
+  <url><loc>/products/custom-trunk-mat-baic-u5-plus</loc></url>
+  <url><loc>/products/custom-trunk-mat-mg-mg-hs</loc></url>
+  <url><loc>/products/custom-trunk-mat-geely-cityray</loc></url>
+  <url><loc>/products/custom-trunk-mat-jetour-x70</loc></url>
+  <url><loc>/products/custom-trunk-mat-hyundai-elantra-ad</loc></url>
+  <url><loc>/products/all-weather-car-cover-haval-jolion</loc></url>
+  <url><loc>/products/all-weather-car-cover-chery-tiggo-8-pro</loc></url>
+  <url><loc>/products/all-weather-car-cover-jetour-t2</loc></url>
+  <url><loc>/products/all-weather-car-cover-changan-eado</loc></url>
+  <url><loc>/products/all-weather-car-cover-hyundai-accent-rb</loc></url>
+  <url><loc>/products/all-weather-car-cover-hyundai-elantra-cn7</loc></url>
+  <url><loc>/products/all-weather-car-cover-peugeot-408</loc></url>
+  <url><loc>/products/all-weather-car-cover-geely-emgrand</loc></url>
+  <url><loc>/products/all-weather-car-cover-mg-mg-gt</loc></url>
+  <url><loc>/products/all-weather-car-cover-mercedes-benz-gle</loc></url>
+  <url><loc>/products/all-weather-car-cover-mg-mg-hs</loc></url>
+  <url><loc>/products/all-weather-car-cover-mg-mg-rx9</loc></url>
+  <url><loc>/products/all-weather-car-cover-hyundai-hd</loc></url>
+  <url><loc>/products/all-weather-car-cover-haval-h7</loc></url>
+  <url><loc>/products/all-weather-car-cover-chery-tiggo-7</loc></url>
+  <url><loc>/products/all-weather-car-cover-chery-arizo-6-gt</loc></url>
+  <url><loc>/products/all-weather-car-cover-chery-tiggo-4</loc></url>
+  <url><loc>/products/all-weather-car-cover-changan-cs35-plus</loc></url>
+  <url><loc>/products/all-weather-car-cover-chery-arizo-5</loc></url>
+  <url><loc>/products/all-weather-car-cover-soueast-s07</loc></url>
+  <url><loc>/products/all-weather-car-cover-chery-tiggo-8</loc></url>
+  <url><loc>/products/all-weather-car-cover-kia-sportage</loc></url>
+  <url><loc>/products/all-weather-car-cover-hyundai-tucson-2025</loc></url>
+  <url><loc>/products/all-weather-car-cover-nissan-qashqai</loc></url>
+  <url><loc>/products/all-weather-car-cover-opel-frontera</loc></url>
+  <url><loc>/products/all-weather-car-cover-hyundai-elantra-ad</loc></url>
+  <url><loc>/products/all-weather-car-cover-mg-mg-6</loc></url>
+  <url><loc>/products/all-weather-car-cover-mercedes-benz-glc</loc></url>
+  <url><loc>/products/all-weather-car-cover-mg-mg-5</loc></url>
+  <url><loc>/products/all-weather-car-cover-byd-f3</loc></url>
   <url><loc>/policies/shipping</loc></url>
   <url><loc>/policies/returns</loc></url>
   <url><loc>/policies/privacy</loc></url>

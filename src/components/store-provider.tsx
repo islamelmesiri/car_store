@@ -43,6 +43,7 @@ interface StoreContextValue {
   money: (value: number) => string;
   brands: Brand[];
   categories: Category[];
+  subcategories: Category[];
   products: Product[];
   brandBySlug: (slug?: string) => Brand | undefined;
   categoryBySlug: (slug?: string) => Category | undefined;
@@ -142,7 +143,14 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
   );
 
   const brands = useMemo(() => visible(store.brands), [store.brands]);
-  const categories = useMemo(() => visible(store.categories), [store.categories]);
+  const categories = useMemo(
+    () => visible(store.categories).filter((category) => !category.parentSlug),
+    [store.categories],
+  );
+  const subcategories = useMemo(
+    () => visible(store.categories).filter((category) => Boolean(category.parentSlug)),
+    [store.categories],
+  );
   const products = useMemo(() => visible(store.products), [store.products]);
 
   // A car saved before a brand/model was temporarily hidden must not keep
@@ -379,6 +387,7 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     money,
     brands,
     categories,
+    subcategories,
     products,
     brandBySlug,
     categoryBySlug,

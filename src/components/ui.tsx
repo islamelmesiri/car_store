@@ -68,7 +68,7 @@ export function QuickViewModal() {
           <img src={assetPath(product.images[0])} alt={name} />
         </div>
         <div className="qv-body">
-          <span className="cat">{categoryName(product.category)}</span>
+          <span className="cat">{categoryName(product.subcategory || product.category)}</span>
           <h3>{name}</h3>
           <div className="price">
             {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
@@ -139,7 +139,7 @@ export function ProductCard({ product }: { product: Product }) {
         </Link>
       </div>
       <div className="body">
-        <span className="cat">{categoryName(product.category)}</span>
+        <span className="cat">{categoryName(product.subcategory || product.category)}</span>
         <h3>
           <Link href={`/products/${product.slug}`}>{name}</Link>
         </h3>

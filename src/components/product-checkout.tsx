@@ -64,6 +64,7 @@ function ProductDetails({ slug }: { slug: string }) {
   const off = discount(product);
   const related = products
     .filter((candidate) => candidate.id !== product.id && candidate.category === product.category)
+    .sort((a, b) => Number(Boolean(product.subcategory) && b.subcategory === product.subcategory) - Number(Boolean(product.subcategory) && a.subcategory === product.subcategory))
     .slice(0, 4);
   const compatibleBrands = fitBrands(product).includes("all")
     ? brands
@@ -104,7 +105,7 @@ function ProductDetails({ slug }: { slug: string }) {
       />
       <nav className="crumbs">
         <Link href="/">{t("home")}</Link> / <Link href="/shop">{t("shop")}</Link> /{" "}
-        <Link href={`/collections/${product.category}`}>{categoryName(product.category)}</Link> / {name}
+        <Link href={`/collections/${product.subcategory || product.category}`}>{categoryName(product.subcategory || product.category)}</Link> / {name}
       </nav>
       <div className="product-layout">
         <div>
@@ -133,7 +134,7 @@ function ProductDetails({ slug }: { slug: string }) {
           <p className="muted small">{t("zoom")}</p>
         </div>
         <div>
-          <span className="eyebrow">{categoryName(product.category)}</span>
+          <span className="eyebrow">{categoryName(product.subcategory || product.category)}</span>
           <h1 className="product-title">{name}</h1>
           <div className="price product-price">
             {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}

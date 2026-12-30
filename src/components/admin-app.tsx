@@ -113,15 +113,26 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
   categories: {
     title: "التصنيفات",
     addLabel: "إضافة تصنيف",
-    columns: [["image", "الصورة", "img"], ["nameAr", "التصنيف"], ["name", "English"], ["hidden", "الحالة", "state"]],
+    columns: [["image", "الصورة", "img"], ["nameAr", "التصنيف"], ["name", "English"], ["parentSlug", "داخل تصنيف"], ["hidden", "الحالة", "state"]],
     fields: [
       { key: "nameAr", label: "اسم التصنيف (عربي)", required: true },
       { key: "name", label: "اسم التصنيف (إنجليزي)", required: true, dir: "ltr" },
       { key: "slug", label: "رابط الصفحة (slug)", dir: "ltr" },
       { key: "image", label: "صورة التصنيف", type: "image" },
+      {
+        key: "parentSlug",
+        label: "داخل Collection رئيسية (فاضي = رئيسية)",
+        type: "select",
+        options: (db) => [
+          ["", "Collection رئيسية"],
+          ...db.categories
+            .filter((category) => !category.parentSlug)
+            .map((category) => [category.slug, `${category.nameAr} — ${category.name}`] as [string, string]),
+        ],
+      },
       { key: "hidden", label: "إخفاء من المتجر", type: "checkbox" },
     ],
-    blank: () => ({ id: "", name: "", nameAr: "", slug: "", image: "", hidden: false }),
+    blank: () => ({ id: "", name: "", nameAr: "", slug: "", image: "", parentSlug: "", hidden: false }),
   },
   products: {
     title: "المنتجات",
@@ -135,7 +146,21 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
         key: "category",
         label: "التصنيف",
         type: "select",
-        options: (db) => db.categories.map((category) => [category.slug, `${category.nameAr} — ${category.name}`]),
+        options: (db) =>
+          db.categories
+            .filter((category) => !category.parentSlug)
+            .map((category) => [category.slug, `${category.nameAr} — ${category.name}`]),
+      },
+      {
+        key: "subcategory",
+        label: "التصنيف الفرعي (للدواسات الأرضية)",
+        type: "select",
+        options: (db) => [
+          ["", "بدون تصنيف فرعي"],
+          ...db.categories
+            .filter((category) => Boolean(category.parentSlug))
+            .map((category) => [category.slug, `${category.nameAr} — ${category.name}`] as [string, string]),
+        ],
       },
       { key: "price", label: "السعر (جنيه)", type: "number", required: true },
       { key: "compareAt", label: "السعر قبل الخصم (0 = بدون خصم)", type: "number" },
@@ -148,7 +173,7 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
       { key: "hidden", label: "إخفاء من المتجر", type: "checkbox" },
     ],
     blank: (db) => ({
-      id: "", name: "", nameAr: "", slug: "", category: db.categories[0]?.slug || "", price: 0,
+      id: "", name: "", nameAr: "", slug: "", category: db.categories.find((category) => !category.parentSlug)?.slug || "", subcategory: "", price: 0,
       compareAt: 0, stock: 10, images: [], options: [], descAr: "", descEn: "", bestSeller: false,
       featured: false, hidden: false,
       fitment: { brands: ["all"], models: [], yearFrom: 2015, yearTo: 2026, universal: true, entries: [], hiddenEntries: [] }, specs: [],
