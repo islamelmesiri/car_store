@@ -287,8 +287,8 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
           )
         : [...cart, { key, id, qty: Math.min(qty, product.stock), option }];
       persistCart(next);
-      toast(t("added"));
-      if (openDrawer) setCartOpen(true);
+      // Animation + cart badge are the confirmation; never auto-open the drawer.
+      void openDrawer;
       return true;
     },
     [cart, persistCart, products, t, toast],
@@ -354,9 +354,8 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
         : [...favorites, id];
       setFavorites(next);
       window.localStorage.setItem("za_favorites", JSON.stringify(next));
-      toast(favorites.includes(id) ? t("removeFavorite") : t("addFavorite"));
     },
-    [favorites, t, toast],
+    [favorites],
   );
 
   const refreshStore = useCallback(() => {

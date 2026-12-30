@@ -51,10 +51,11 @@ function pulseTarget(target: HTMLElement | null) {
 /**
  * Fly a heart or product thumbnail from the clicked control to the visible
  * favorites/cart action. Transform/opacity only, one temporary element.
- * With prefers-reduced-motion there is no travel across the screen; the
- * destination icon gets a clear non-moving highlight instead, so the
- * feedback is never silently invisible (e.g. Windows animation effects off).
- * Returns the animation duration so callers can briefly delay a drawer.
+ * The owner explicitly wants this feedback visible on desktop too. Windows
+ * "Animation effects off" exposes prefers-reduced-motion and previously
+ * cancelled the flight silently, leaving only an easy-to-miss ring. Reduced
+ * motion therefore gets a shorter, calmer flight (no lift/pop), never a
+ * silent no-op. Returns the animation duration.
  */
 export function flyToTarget({
   kind,
@@ -68,10 +69,8 @@ export function flyToTarget({
   if (typeof window === "undefined" || !source) return 0;
   const target = visibleTarget(kind);
   if (!target) return 0;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    pulseTarget(target);
-    return 0;
-  }
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const duration = reducedMotion ? 520 : DURATION;
 
   const sourceRect = source.getBoundingClientRect();
   const targetRect = target.getBoundingClientRect();
@@ -84,7 +83,7 @@ export function flyToTarget({
   const endY = targetRect.top + targetRect.height / 2 - size / 2;
   const dx = endX - startX;
   const dy = endY - startY;
-  const lift = Math.min(120, Math.max(48, Math.abs(dx) * 0.16));
+  const lift = reducedMotion ? 0 : Math.min(120, Math.max(48, Math.abs(dx) * 0.16));
 
   const flyer = document.createElement("div");
   flyer.className = `fly-to-target fly-to-${kind}`;
@@ -93,6 +92,11 @@ export function flyToTarget({
   flyer.style.height = `${size}px`;
   flyer.style.left = `${startX}px`;
   flyer.style.top = `${startY}px`;
+  // Critical geometry inline: global reduced-motion CSS cannot hide it.
+  flyer.style.position = "fixed";
+  flyer.style.zIndex = "9999";
+  flyer.style.pointerEvents = "none";
+  flyer.style.opacity = "1";
 
   if (kind === "cart" && imageSrc) {
     const img = document.createElement("img");
@@ -131,7 +135,7 @@ export function flyToTarget({
           opacity: 0,
         },
       ],
-      { duration: DURATION, easing: "cubic-bezier(.22,.75,.28,1)", fill: "forwards" },
+      { duration, easing: reducedMotion ? "ease-out" : "cubic-bezier(.22,.75,.28,1)", fill: "forwards" },
     );
     animation.finished
       .then(() => {
@@ -145,12 +149,12 @@ export function flyToTarget({
     return 0;
   }
 
-  window.setTimeout(cleanup, DURATION + 140);
-  return DURATION;
+  window.setTimeout(cleanup, duration + 140);
+  return duration;
 }
 
 export function popElement(element: HTMLElement | null) {
-  if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!element) return;
   element.classList.remove("fav-pop");
   void element.offsetWidth;
   element.classList.add("fav-pop");

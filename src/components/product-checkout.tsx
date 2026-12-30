@@ -80,7 +80,7 @@ function ProductDetails({ slug }: { slug: string }) {
   const fit = product.fitment;
   const name = L(asRecord(product), "name");
   const needsOption = (product.options?.length || 0) > 1 && !option;
-  const tryAdd = (openDrawer = true, source?: HTMLElement) => {
+  const tryAdd = (animate = true, source?: HTMLElement) => {
     if (needsOption) {
       setOptionError(true);
       document.querySelector(".opts")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -88,11 +88,8 @@ function ProductDetails({ slug }: { slug: string }) {
     }
     const added = addToCart(product.id, qty, option, false);
     if (!added) return false;
-    if (openDrawer) {
-      const duration = source
-        ? flyToTarget({ kind: "cart", source, imageSrc: assetPath(product.images[0]) })
-        : 0;
-      window.setTimeout(() => setCartOpen(true), duration ? 620 : 0);
+    if (animate && source) {
+      flyToTarget({ kind: "cart", source, imageSrc: assetPath(product.images[0]) });
     }
     return true;
   };
@@ -288,6 +285,20 @@ function ProductDetails({ slug }: { slug: string }) {
               </p>
             </details>
           </div>
+      <div className="product-help-final product-help-under-details">
+        <a
+          className="help-link"
+          href={waLink(
+            isAr
+              ? `مرحباً AUTO ZONE، محتاج مساعدة أو عايز أأكد إن «${name}» يناسب عربيتي (الماركة/الموديل/السنة): `
+              : `Hello AUTO ZONE, I need help or want to confirm "${name}" fits my car (brand/model/year): `,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          💬 {t("productHelpWa")}
+        </a>
+      </div>
         </div>
       </div>
       <div className={`sticky-add ${showStickyAdd ? "show" : ""}`} aria-hidden={!showStickyAdd}>
@@ -317,20 +328,6 @@ function ProductDetails({ slug }: { slug: string }) {
           {related.length ? <ProductGrid products={related} /> : null}
         </section>
       ) : null}
-      <div className="product-help-final">
-        <a
-          className="help-link"
-          href={waLink(
-            isAr
-              ? `مرحباً AUTO ZONE، محتاج مساعدة أو عايز أأكد إن «${name}» يناسب عربيتي (الماركة/الموديل/السنة): `
-              : `Hello AUTO ZONE, I need help or want to confirm "${name}" fits my car (brand/model/year): `,
-          )}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          💬 {t("productHelpWa")}
-        </a>
-      </div>
     </div>
   );
 }

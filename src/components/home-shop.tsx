@@ -12,7 +12,7 @@ const TRUST_ICONS = [
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { assetPath, discount, isUniversal, productFitsCar, productMatchesQuery, visible } from "@/lib/store-data";
 import { createNewsletterLead } from "@/lib/supabase";
 import { brandLogo } from "@/lib/brand-logos";
@@ -48,6 +48,101 @@ function useIsMobile(): boolean {
     return () => query.removeEventListener("change", update);
   }, []);
   return isMobile;
+}
+
+const COLLECTION_ART: Record<string, string> = {
+  "floor-mats": "/assets/collections/floor-mats.webp",
+  "trunk-mats": "/assets/collections/trunk-mats.webp",
+  "car-covers": "/assets/collections/car-covers.webp",
+  "key-covers": "/assets/collections/key-covers.webp",
+};
+
+function CollectionCard({ category, count }: { category: Category; count: number }) {
+  const { L, isAr, t } = useStore();
+  const name = L(asRecord(category), "name");
+  return (
+    <Link className="cat-card collection-entry" href={`/collections/${category.slug}`} aria-label={`${name} — ${count} ${t("products")}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={COLLECTION_ART[category.slug] || assetPath(category.image)} alt="" loading="lazy" />
+      <span className="collection-entry-shade" aria-hidden="true" />
+      <span className="label collection-entry-label">
+        <span className="collection-entry-name">{name}</span>
+        <small>{count} {t("products")}</small>
+        <span className="collection-entry-cta">
+          {isAr ? "اتسوق التصنيف" : "Shop collection"}
+          <span aria-hidden="true">{isAr ? "←" : "→"}</span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function HeroMedia() {
+  const videoEnabled = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      return !reduced && !connection?.saveData;
+    },
+    () => false,
+  );
+  if (!videoEnabled) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className="bg hero-poster" id="hero-bg" src="/assets/hero/auto-zone-hero-poster.webp" alt="" fetchPriority="high" />
+    );
+  }
+  return (
+    <video
+      className="bg hero-video"
+      id="hero-bg"
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      poster="/assets/hero/auto-zone-hero-poster.webp"
+      aria-hidden="true"
+      tabIndex={-1}
+    >
+      <source src="/assets/hero/auto-zone-hero-mobile.mp4" type="video/mp4" media="(max-width: 900px)" />
+      <source src="/assets/hero/auto-zone-hero-desktop.mp4" type="video/mp4" />
+    </video>
+  );
+}
+
+/** Mobile sticky toolbar: hide while scrolling down, reveal scrolling up. */
+function useSmartToolbar() {
+  const [hidden, setHidden] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const lastY = useRef(0);
+  useEffect(() => {
+    lastY.current = window.scrollY;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const y = Math.max(0, window.scrollY);
+        const delta = y - lastY.current;
+        if (window.innerWidth > 900 || y < 180 || focused) setHidden(false);
+        else if (delta > 8) setHidden(true);
+        else if (delta < -8) setHidden(false);
+        if (Math.abs(delta) > 4) lastY.current = y;
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [focused]);
+  return {
+    hidden: hidden && !focused,
+    toolbarProps: {
+      onFocus: () => { setFocused(true); setHidden(false); },
+      onBlur: () => setFocused(false),
+    },
+  };
 }
 
 export function HomePage() {
@@ -115,8 +210,7 @@ export function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <section className="hero">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="bg" id="hero-bg" src={assetPath(hero.image)} alt="" fetchPriority="high" />
+        <HeroMedia />
         <div className="wrap hero-in">
           <span className="eyebrow hero-anim">{L(asRecord(hero), "eyebrow")}</span>
           <h1 className="hero-anim">{L(asRecord(hero), "title")}</h1>
@@ -166,17 +260,11 @@ export function HomePage() {
           </div>
           <div className="grid g-cats">
             {categories.slice(0, collectionsCount).map((category) => (
-              <Link key={category.id} className="cat-card" href={`/collections/${category.slug}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={assetPath(category.image)} alt={L(asRecord(category), "name")} loading="lazy" />
-                <span className="label">
-                  {L(asRecord(category), "name")}
-                  <small>
-                    {products.filter((product) => product.category === category.slug).length}{" "}
-                    {t("products")}
-                  </small>
-                </span>
-              </Link>
+              <CollectionCard
+                key={category.id}
+                category={category}
+                count={products.filter((product) => product.category === category.slug).length}
+              />
             ))}
           </div>
         </div>
@@ -302,7 +390,7 @@ export function HomePage() {
 
 
 export function CollectionsIndexPage() {
-  const { L, categories, products, t } = useStore();
+  const { categories, products, t } = useStore();
   useDocumentTitle(t("collections"));
   return (
     <section className="section">
@@ -319,17 +407,11 @@ export function CollectionsIndexPage() {
         </div>
         <div className="grid g-cats">
           {categories.map((category) => (
-            <Link key={category.id} className="cat-card" href={`/collections/${category.slug}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={assetPath(category.image)} alt={L(asRecord(category), "name")} loading="lazy" />
-              <span className="label">
-                {L(asRecord(category), "name")}
-                <small>
-                  {products.filter((product) => product.category === category.slug).length}{" "}
-                  {t("products")}
-                </small>
-              </span>
-            </Link>
+            <CollectionCard
+              key={category.id}
+              category={category}
+              count={products.filter((product) => product.category === category.slug).length}
+            />
           ))}
         </div>
       </div>
@@ -391,6 +473,7 @@ function ListingDiscovery({
   const [selectedSubcategory, setSelectedSubcategory] = useState("");
   const [typesOpen, setTypesOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(24);
+  const smartToolbar = useSmartToolbar();
   const resetPage = () => setVisibleCount(24);
 
   const carAndSearch = useMemo(
@@ -540,7 +623,7 @@ function ListingDiscovery({
         </>
       ) : null}
       <FitmentBar mode="filter" compact onApply={resetPage} />
-      <div className="listing-toolbar">
+      <div className={`listing-toolbar smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
         <input
           className="search listing-search"
           placeholder={t(searchPlaceholderKey)}
@@ -667,9 +750,12 @@ export function ShopPage({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialBrand, initialModel, initialYear]);
-  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
-    () => new Set(initialCategory && categories.some((category) => category.slug === initialCategory) ? [initialCategory] : []),
-  );
+  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(() => {
+    if (!initialCategory) return new Set();
+    if (categories.some((category) => category.slug === initialCategory)) return new Set([initialCategory]);
+    const parent = subcategories.find((category) => category.slug === initialCategory)?.parentSlug;
+    return new Set(parent ? [parent] : []);
+  });
   const [selectedSubcategories, setSelectedSubcategories] = useState<Set<string>>(
     () => new Set(initialCategory && subcategories.some((category) => category.slug === initialCategory) ? [initialCategory] : []),
   );
@@ -678,6 +764,10 @@ export function ShopPage({
   const [maxPriceValue, setMaxPriceValue] = useState(0);
   const [sort, setSort] = useState<SortValue>("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const smartToolbar = useSmartToolbar();
+  const visibleSubcategories = subcategories.filter(
+    (category) => category.parentSlug && selectedCategories.has(category.parentSlug),
+  );
   const maxPrice = Math.max(...products.map((product) => product.price), 1000);
 
   useDocumentTitle(`${t("shopAll")} — ${store.settings.storeName}`);
@@ -763,18 +853,29 @@ export function ShopPage({
               type="checkbox"
               value={category.slug}
               checked={selectedCategories.has(category.slug)}
-              onChange={(event) =>
-                toggleSetValue(setSelectedCategories, category.slug, event.target.checked)
-              }
+              onChange={(event) => {
+                toggleSetValue(setSelectedCategories, category.slug, event.target.checked);
+                if (!event.target.checked) {
+                  setSelectedSubcategories((current) =>
+                    new Set(
+                      [...current].filter(
+                        (slug) =>
+                          subcategories.find((item) => item.slug === slug)?.parentSlug !== category.slug,
+                      ),
+                    ),
+                  );
+                }
+              }}
             />
             <span>{L(asRecord(category), "name")}</span>
             <small className="check-count">{categoryCount(category.slug)}</small>
           </label>
         ))}
       </div>
+      {visibleSubcategories.length ? (
       <div className="f-group">
         <h4>{t("subcategory")}</h4>
-        {subcategories.map((category) => (
+        {visibleSubcategories.map((category) => (
           <label className="check" key={category.slug}>
             <input
               type="checkbox"
@@ -789,6 +890,7 @@ export function ShopPage({
           </label>
         ))}
       </div>
+      ) : null}
       <div className="f-group">
         <h4>{t("availability")}</h4>
         <label className="check">
@@ -841,7 +943,7 @@ export function ShopPage({
           {filters}
         </aside>
         <div>
-          <div className="shop-top">
+          <div className={`shop-top smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
             <input
               className="search"
               placeholder={t("searchPh")}

@@ -71,7 +71,7 @@ export function FavoriteButton({ product, className = "" }: { product: Product; 
 }
 
 export function QuickViewModal() {
-  const { L, addToCart, money, quickView, setCartOpen, setQuickView, t } = useStore();
+  const { L, addToCart, money, quickView, setQuickView, t } = useStore();
   const [option, setOption] = useState("");
   const [optionError, setOptionError] = useState(false);
   useEffect(() => {
@@ -120,13 +120,13 @@ export function QuickViewModal() {
               if (needsOption) { setOptionError(true); return; }
               const source = event.currentTarget;
               if (addToCart(product.id, 1, option, false)) {
-                const duration = flyToTarget({
+                flyToTarget({
                   kind: "cart",
                   source,
                   imageSrc: assetPath(product.images[0]),
                 });
-                setQuickView(null);
-                window.setTimeout(() => setCartOpen(true), duration ? 620 : 0);
+                // Close QV so the flight/badge are visible; cart stays closed.
+                window.setTimeout(() => setQuickView(null), 120);
               }
             }}>
               {product.stock <= 0 ? t("soldOut") : t("addToCart")}
@@ -143,7 +143,7 @@ export function QuickViewModal() {
 }
 
 export function ProductCard({ product }: { product: Product }) {
-  const { L, addToCart, money, setCartOpen, setQuickView, t } = useStore();
+  const { L, addToCart, money, setQuickView, t } = useStore();
   const [failedSrc, setFailedSrc] = useState("");
   const originalSrc = assetPath(product.images[0]);
   const imageSrc = failedSrc === originalSrc ? "/assets/logo/logo-transparent-256.webp" : originalSrc;
@@ -206,12 +206,11 @@ export function ProductCard({ product }: { product: Product }) {
             }
             const source = event.currentTarget;
             if (addToCart(product.id, 1, product.options?.[0] || "", false)) {
-              const duration = flyToTarget({
+              flyToTarget({
                 kind: "cart",
                 source,
                 imageSrc: imageSrc,
               });
-              window.setTimeout(() => setCartOpen(true), duration ? 620 : 0);
             }
           }}
         >

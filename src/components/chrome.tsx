@@ -586,8 +586,14 @@ export function StoreChrome({ children }: { children: ReactNode }) {
                     <div className="cart-line-end">
                       <b>{money(product.price * item.qty)}</b>
                       <br />
-                      <button className="remove" onClick={() => removeLine(item.key)}>
-                        {t("remove")}
+                      <button
+                        type="button"
+                        className="remove cart-remove-x"
+                        onClick={() => removeLine(item.key)}
+                        aria-label={`${t("remove")}: ${name}`}
+                        title={t("remove")}
+                      >
+                        ×
                       </button>
                     </div>
                   </div>
