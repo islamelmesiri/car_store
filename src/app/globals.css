@@ -1147,3 +1147,158 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
   .collection-entry img{transition:none}
   .collection-entry:hover img{transform:none}
 }
+
+/* UX fixes 4: desktop hero, collection hover, smart sticky search, stock pill */
+/* Collections: image first, no CTA pill covering it; arrow lives on the side. */
+.collection-entry{
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.collection-entry-label{
+  inset-inline:0 auto;
+  max-width:calc(100% - 76px);
+  padding:52px 18px 16px;
+}
+.collection-entry-arrow{
+  position:absolute;
+  z-index:3;
+  inset-inline-end:16px;
+  bottom:16px;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.34);
+  background:rgba(8,9,11,.46);
+  color:#fff;
+  backdrop-filter:blur(7px);
+  transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease;
+}
+.collection-entry-arrow svg{width:20px;height:20px}
+@media(hover:hover){
+  .collection-entry:hover,.collection-entry:focus-visible{
+    transform:translateY(-5px);
+    border-color:var(--red);
+    box-shadow:0 0 0 1px var(--red),0 18px 42px rgba(0,0,0,.48),0 10px 30px rgba(215,38,45,.18);
+  }
+  .collection-entry:hover .collection-entry-arrow,
+  .collection-entry:focus-visible .collection-entry-arrow{
+    background:var(--red);
+    border-color:var(--red);
+    color:#fff;
+    transform:translateX(2px);
+  }
+  [dir="rtl"] .collection-entry:hover .collection-entry-arrow,
+  [dir="rtl"] .collection-entry:focus-visible .collection-entry-arrow{transform:translateX(-2px)}
+}
+.collection-entry:active{
+  border-color:var(--red);
+  box-shadow:0 0 0 1px var(--red),0 12px 30px rgba(0,0,0,.42);
+}
+.collection-entry:active .collection-entry-arrow{background:var(--red);border-color:var(--red)}
+
+/* Search toolbars stick on desktop too; hiding is transform-only, no layout jump. */
+.shop-top.smart-toolbar{
+  position:sticky;
+  top:88px;
+  z-index:40;
+  padding:10px;
+  border:1px solid var(--line2);
+  border-radius:14px;
+  background:rgba(13,16,20,.95);
+  backdrop-filter:blur(9px);
+}
+.smart-toolbar.toolbar-hidden{
+  transform:translateY(calc(-100% - 104px));
+  opacity:0;
+  pointer-events:none;
+}
+
+/* Product imagery: discount on one top corner, stock on the other;
+   quick view and favorite balance each other along the bottom. */
+.card .card-fav{
+  top:auto;
+  bottom:10px;
+  inset-inline-end:10px;
+  width:42px;
+  height:42px;
+  background:rgba(8,9,11,.78);
+  backdrop-filter:blur(6px);
+}
+.stock-pill{
+  position:absolute;
+  z-index:3;
+  top:12px;
+  inset-inline-end:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  max-width:calc(100% - 92px);
+  min-height:30px;
+  padding:6px 11px;
+  border-radius:999px;
+  border:1px solid rgba(255,138,76,.48);
+  background:linear-gradient(135deg,rgba(43,18,12,.92),rgba(91,24,20,.9) 58%,rgba(215,38,45,.72));
+  color:#fff4ec;
+  box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);
+  font-family:Inter,sans-serif;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.15;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.stock-pill-dot{
+  width:8px;
+  height:8px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:linear-gradient(145deg,#ffb25e,#ff6a2a 58%,var(--red));
+  box-shadow:0 0 0 3px rgba(255,122,45,.18),0 0 12px rgba(255,106,42,.72);
+}
+.stock-pill.low{border-color:rgba(255,166,66,.72)}
+.stock-pill.out{
+  border-color:rgba(255,255,255,.24);
+  background:linear-gradient(135deg,rgba(24,26,30,.94),rgba(58,35,35,.92));
+  color:#e8e2df;
+}
+.stock-pill.out .stock-pill-dot{
+  background:#9a8f8b;
+  box-shadow:0 0 0 3px rgba(255,255,255,.08);
+}
+.qv-img .stock-pill,.gallery-main .stock-pill{top:14px;inset-inline-end:14px}
+.qv-img .badge,.gallery-main .badge{top:14px}
+
+/* Official WhatsApp glyph, sized like the mobile float on every interface. */
+.wa-float{width:56px;height:56px;background:#25d366}
+.wa-float svg{width:31px;height:31px;display:block}
+
+@media(max-width:900px){
+  .shop-top.smart-toolbar{top:68px}
+  .smart-toolbar.toolbar-hidden{transform:translateY(calc(-100% - 84px))}
+  .wa-float{width:50px;height:50px}
+  .wa-float svg{width:28px;height:28px}
+}
+@media(max-width:640px){
+  /* Bigger collection imagery on phones while keeping two scannable columns. */
+  .g-cats{gap:14px}
+  .collection-entry{aspect-ratio:1/1;border-radius:16px}
+  .collection-entry-label{max-width:calc(100% - 62px);padding:54px 13px 13px}
+  .collection-entry-name{font-size:16.5px}
+  .collection-entry-label small{font-size:12px}
+  .collection-entry-arrow{inset-inline-end:12px;bottom:12px;width:38px;height:38px}
+  .collection-entry-arrow svg{width:18px;height:18px}
+  .card .card-fav{width:40px;height:40px;bottom:9px;inset-inline-end:9px}
+  .stock-pill{top:9px;inset-inline-end:9px;min-height:27px;padding:5px 9px;font-size:11px;gap:6px}
+  .stock-pill-dot{width:7px;height:7px}
+  .card .badge{top:9px}
+}
+@media(max-width:380px){
+  .collection-entry-name{font-size:15px}
+  .stock-pill{font-size:10.5px;padding-inline:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .collection-entry,.collection-entry-arrow{transition:none}
+  .collection-entry:hover,.collection-entry:focus-visible{transform:none}
+  .collection-entry:hover .collection-entry-arrow{transform:none}
+}

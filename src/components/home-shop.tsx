@@ -68,26 +68,67 @@ function CollectionCard({ category, count }: { category: Category; count: number
       <span className="label collection-entry-label">
         <span className="collection-entry-name">{name}</span>
         <small>{count} {t("products")}</small>
-        <span className="collection-entry-cta">
-          {isAr ? "اتسوق التصنيف" : "Shop collection"}
-          <span aria-hidden="true">{isAr ? "←" : "→"}</span>
-        </span>
+      </span>
+      <span className="collection-entry-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          {isAr ? <path d="M19 12H5m6-6-6 6 6 6" /> : <path d="M5 12h14m-6-6 6 6-6 6" />}
+        </svg>
       </span>
     </Link>
   );
 }
 
 function HeroMedia() {
-  const videoEnabled = useSyncExternalStore(
+  const videoRef = useRef<HTMLVideoElement>(null);
+  // Only an explicit data-saving preference keeps the poster. Windows
+  // "Animation effects off" exposes prefers-reduced-motion; using that to
+  // remove the hero made the video silently disappear on desktop while it
+  // played on mobile, so it no longer gates this muted background loop.
+  const saveData = useSyncExternalStore(
     () => () => {},
-    () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-      return !reduced && !connection?.saveData;
-    },
+    () =>
+      Boolean(
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+          ?.saveData,
+      ),
     () => false,
   );
-  if (!videoEnabled) {
+  const isNarrow = useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(max-width: 900px)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(max-width: 900px)").matches,
+    () => false,
+  );
+  const src = isNarrow
+    ? "/assets/hero/auto-zone-hero-mobile.mp4"
+    : "/assets/hero/auto-zone-hero-desktop.mp4";
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || saveData) return;
+    // React can lose the muted property during hydration in some browsers;
+    // set it on the element and ask explicitly so autoplay is not blocked.
+    video.muted = true;
+    video.defaultMuted = true;
+    const play = () => {
+      video.muted = true;
+      void video.play().catch(() => {
+        // The poster remains visible if a browser still refuses autoplay.
+      });
+    };
+    play();
+    video.addEventListener("canplay", play);
+    document.addEventListener("visibilitychange", play);
+    return () => {
+      video.removeEventListener("canplay", play);
+      document.removeEventListener("visibilitychange", play);
+    };
+  }, [saveData, src]);
+
+  if (saveData) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img className="bg hero-poster" id="hero-bg" src="/assets/hero/auto-zone-hero-poster.webp" alt="" fetchPriority="high" />
@@ -95,50 +136,98 @@ function HeroMedia() {
   }
   return (
     <video
+      ref={videoRef}
+      key={src}
       className="bg hero-video"
       id="hero-bg"
+      src={src}
       autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="auto"
       poster="/assets/hero/auto-zone-hero-poster.webp"
       aria-hidden="true"
       tabIndex={-1}
-    >
-      <source src="/assets/hero/auto-zone-hero-mobile.mp4" type="video/mp4" media="(max-width: 900px)" />
-      <source src="/assets/hero/auto-zone-hero-desktop.mp4" type="video/mp4" />
-    </video>
+    />
   );
 }
 
-/** Mobile sticky toolbar: hide while scrolling down, reveal scrolling up. */
+/**
+ * Sticky search toolbar: it stays visible in its natural place while the
+ * customer is passing it. Only after it has actually stuck to the top does
+ * scrolling down hide it and scrolling up reveal it (mobile and desktop).
+ */
 function useSmartToolbar() {
   const [hidden, setHidden] = useState(false);
   const [focused, setFocused] = useState(false);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const naturalTop = useRef<number | null>(null);
   const lastY = useRef(0);
+
   useEffect(() => {
     lastY.current = window.scrollY;
     let ticking = false;
+
+    const measureNaturalTop = () => {
+      const toolbar = toolbarRef.current;
+      if (!toolbar) return;
+      const stickyTop = Number.parseFloat(window.getComputedStyle(toolbar).top) || 0;
+      const rect = toolbar.getBoundingClientRect();
+      // While unstuck, rect.top + scrollY is the natural document position.
+      // Once stuck, rect.top is pinned at stickyTop and that sum keeps
+      // growing, so only refresh the measurement before the sticking point.
+      if (naturalTop.current === null || window.scrollY + stickyTop < naturalTop.current) {
+        naturalTop.current = rect.top + window.scrollY;
+      }
+    };
+
+    const update = () => {
+      const toolbar = toolbarRef.current;
+      if (!toolbar) return;
+      measureNaturalTop();
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY.current;
+      const stickyTop = Number.parseFloat(window.getComputedStyle(toolbar).top) || 0;
+      const natural = naturalTop.current ?? Number.POSITIVE_INFINITY;
+      const hasStuck = y + stickyTop > natural + 2;
+
+      if (!hasStuck || focused) {
+        setHidden(false);
+      } else if (delta > 8) {
+        setHidden(true);
+      } else if (delta < -8) {
+        setHidden(false);
+      }
+      if (Math.abs(delta) > 4) lastY.current = y;
+    };
+
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
-        const y = Math.max(0, window.scrollY);
-        const delta = y - lastY.current;
-        if (window.innerWidth > 900 || y < 180 || focused) setHidden(false);
-        else if (delta > 8) setHidden(true);
-        else if (delta < -8) setHidden(false);
-        if (Math.abs(delta) > 4) lastY.current = y;
+        update();
         ticking = false;
       });
     };
+    const onResize = () => {
+      naturalTop.current = null;
+      update();
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }, [focused]);
+
   return {
     hidden: hidden && !focused,
     toolbarProps: {
+      ref: toolbarRef,
       onFocus: () => { setFocused(true); setHidden(false); },
       onBlur: () => setFocused(false),
     },
@@ -1053,6 +1142,7 @@ export function BrandPage({ slug }: { slug: string }) {
     year: fitment.brand === slug ? fitment.year || "" : "",
   }));
   const [visibleCount, setVisibleCount] = useState(24);
+  const smartToolbar = useSmartToolbar();
   const carList = brand ? products.filter((product) => productFitsCar(product, car)) : [];
   const list = sortProducts(
     carList.filter((product) =>
@@ -1107,7 +1197,7 @@ export function BrandPage({ slug }: { slug: string }) {
         </div>
       </div>
       <FitmentBar initialBrand={slug} mode="filter" compact onApply={applyCar} />
-      <div className="listing-toolbar">
+      <div className={`listing-toolbar smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
         <input
           className="search listing-search"
           placeholder={t("searchInCollection")}

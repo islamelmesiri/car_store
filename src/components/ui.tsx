@@ -33,6 +33,24 @@ export function CompactStockLabel({ product }: { product: Product }) {
   return null;
 }
 
+/** Stock status pill that sits opposite the discount badge on product imagery. */
+export function StockPill({ product }: { product: Product }) {
+  const { t } = useStore();
+  const state = product.stock <= 0 ? "out" : product.stock <= 5 ? "low" : "in";
+  const label =
+    state === "out"
+      ? t("outOfStock")
+      : state === "low"
+        ? t("lowStock", { n: product.stock })
+        : t("inStock");
+  return (
+    <span className={`stock-pill ${state}`}>
+      <span className="stock-pill-dot" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
 export function CompactFitChip({ product }: { product: Product }) {
   const { fitment, t } = useStore();
   if (!fitment.brand) return null;
@@ -89,6 +107,7 @@ export function QuickViewModal() {
         <button className="icon-btn qv-close" onClick={() => setQuickView(null)} aria-label={t("close")}>✕</button>
         <div className="qv-img">
           {off ? <span className="badge">-{off}%</span> : null}
+          <StockPill product={product} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={assetPath(product.images[0])} alt={name} />
         </div>
@@ -98,7 +117,7 @@ export function QuickViewModal() {
             {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
             {money(product.price)}
           </div>
-          <div className="card-meta"><CompactStockLabel product={product} /><CompactFitChip product={product} /></div>
+          <div className="card-meta"><CompactFitChip product={product} /></div>
           <p className="muted qv-desc">{L(asRecord(product), "desc")}</p>
           {product.options?.length ? (
             <>
@@ -157,7 +176,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="card">
       <div className="imgwrap">
-        <FavoriteButton product={product} />
+        <FavoriteButton product={product} className="card-fav" />
         <button
           type="button"
           className="qv-btn"
@@ -169,7 +188,7 @@ export function ProductCard({ product }: { product: Product }) {
         </button>
         <Link className="imgwrap-link" href={`/products/${product.slug}`} aria-label={name}>
         {off ? <span className="badge">-{off}%</span> : null}
-        {product.stock <= 0 ? <span className="badge out badge-end">{t("soldOut")}</span> : null}
+        <StockPill product={product} />
         {/* Plain img preserves admin-uploaded data URLs and the original crop exactly. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -194,7 +213,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
           {money(product.price)}
         </div>
-        <div className="card-meta"><CompactStockLabel product={product} /><CompactFitChip product={product} /></div>
+        <div className="card-meta"><CompactFitChip product={product} /></div>
         <button
           className="btn add"
           disabled={product.stock <= 0}
