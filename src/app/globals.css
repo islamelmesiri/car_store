@@ -1319,3 +1319,35 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
   .card .price{font-size:15.5px;gap:3px;flex-wrap:nowrap}
   .card .price-current,.card .price-old{white-space:nowrap}
 }
+
+/* Product hierarchy: quiet collection eyebrow, smaller type title,
+   important detail beside it, and a dedicated car line with icon. */
+.product-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
+.product-eyebrow{display:block;color:var(--muted);font-size:10.5px;font-weight:650;line-height:1.35;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[dir="ltr"] .product-eyebrow{letter-spacing:.13em;text-transform:uppercase}
+.card .product-heading{gap:2px}
+.card h3{font-size:15px;line-height:1.35;min-height:2.7em}
+.card h3 a,.qv-body h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;min-width:0}
+.product-title-main{unicode-bidi:isolate}
+.product-title-detail{display:inline-flex;align-items:baseline;gap:6px;color:#ff8a5c;font-size:.72em;font-weight:750;line-height:1.35;unicode-bidi:isolate}
+.product-title-detail>span{color:var(--muted);font-weight:500}
+.card .card-fit{font-size:12.5px;line-height:1.4;min-height:2.8em;align-items:flex-start}
+.card .card-fit svg{margin-top:1px}
+.card .product-car-empty{visibility:hidden}
+.qv-body .product-heading{gap:4px}
+.qv-body .product-eyebrow{font-size:11px}
+.qv-body h3{font-size:20px;line-height:1.35}
+.qv-body .card-fit{font-size:13px;line-height:1.45;min-height:0;align-items:flex-start}
+.qv-body .card-fit svg{margin-top:1px}
+@media(max-width:640px){
+  .card .body{padding:12px 12px 13px;gap:6px}
+  .product-eyebrow{font-size:9.5px}
+  .card h3{font-size:14.5px;min-height:2.7em}
+  .card .card-fit{font-size:12px;min-height:2.8em}
+  .qv-body h3{font-size:18px}
+  .qv-body .card-fit{font-size:12.5px}
+}
+@media(max-width:380px){
+  .card h3{font-size:14px}
+  .card .card-fit{font-size:11.5px}
+}

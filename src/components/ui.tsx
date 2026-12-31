@@ -88,6 +88,144 @@ export function FavoriteButton({ product, className = "" }: { product: Product; 
   );
 }
 
+type ProductDisplayParts = {
+  title: string;
+  detail: string;
+  car: string;
+};
+
+function cleanCarLabel(value: string) {
+  return value
+    .trim()
+    .replace(/\bMercedes-Benz\b/gi, "Mercedes")
+    .replace(/^(\S+)\s+\1(?=\s|$)/i, "$1")
+    .replace(/\s+/g, " ");
+}
+
+function stripCollectionWords(value: string, isAr: boolean) {
+  const phrases = isAr
+    ? [
+        "دواسات أرضية", "دواسات شنطة", "أغطية سيارات", "جرابات مفاتيح",
+        "دواسات تابلوه", "أغطية دركسيون", "جراب مفتاح", "غطاء ريموت",
+        "غطاء عربية", "دواسة شنطة", "دواسات", "دواسة", "شماسات", "شماسة",
+        "إكسسوارات",
+      ]
+    : [
+        "Sahler Turkish Floor Mats", "Custom TPE Floor Mats", "TPE Floor Mats",
+        "Metal Smart Key Cover", "Steering Wheel Covers", "Steering Wheel Cover",
+        "Dashboard Mats", "Dashboard Mat", "Dashboard Cover", "Floor Mats",
+        "Floor Mat", "Trunk Mats", "Trunk Mat", "Car Covers", "Car Cover",
+        "Key Covers", "Key Cover", "Key Shell", "Key Case", "Sunshades",
+        "Sunshade", "Accessories",
+      ];
+  let title = value.trim();
+  for (const phrase of phrases) {
+    title = isAr
+      ? title.split(phrase).join(" ")
+      : title.replace(new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+  }
+  return title.replace(/\s+/g, " ").replace(/^[-–—\s]+|[-–—\s]+$/g, "").trim();
+}
+
+/**
+ * Display-only hierarchy for cards and Quick View. The stored product name
+ * remains untouched for admin, search and SEO: the main collection becomes a
+ * quiet eyebrow, the product type becomes the smaller title, important
+ * fitment detail sits beside it, and the car gets its own icon line.
+ */
+function productDisplayParts(product: Product, name: string, isAr: boolean): ProductDisplayParts {
+  const segments = name.split(" — ").map((part) => part.trim()).filter(Boolean);
+  const first = segments[0] || name;
+  const rest = segments.slice(1);
+  let title = "";
+  let detail = "";
+  let car = "";
+
+  if (product.subcategory === "sahler-turkish-floor-mats" && /sahler|ساهلر/i.test(first)) {
+    title = isAr ? "ساهلر تركي" : "Sahler Turkish";
+    car = rest.join(" — ");
+  } else if (product.subcategory === "tpe-custom-floor-mats" && /tpe/i.test(first)) {
+    title = isAr ? "TPE متخصصة" : "Custom TPE";
+    car = rest.join(" — ");
+  } else if (product.subcategory === "tpe-7-seat-floor-mats" && /tpe/i.test(first)) {
+    title = "TPE";
+    detail = isAr ? "7 مقاعد" : "7 Seats";
+    car = rest.filter((part) => !/7\s*seats|سبعة مقاعد|7\s*مقاعد/i.test(part)).join(" — ");
+  } else if (product.category === "trunk-mats" && /custom trunk|دواسة شنطة/i.test(first)) {
+    title = isAr ? "على المقاس" : "Custom Fit";
+    car = rest.join(" — ");
+  } else if (product.category === "car-covers" && /all-weather|لكل الفصول/i.test(first)) {
+    title = isAr ? "لكل الفصول" : "All-Weather";
+    car = rest.join(" — ");
+  } else if (product.category === "key-covers" && /metal smart key|جراب مفتاح معدني/i.test(first)) {
+    title = isAr ? "معدني ذكي" : "Metal Smart Key";
+    if (rest.length >= 2) {
+      detail = rest[rest.length - 1];
+      const middle = rest.slice(0, -1).join(" — ");
+      if (!/^(smart key|مفتاح ذكي)$/i.test(middle)) {
+        car = middle.replace(/\s*smart key$/i, "").replace(/\s*مفتاح ذكي$/i, "");
+      }
+    } else if (rest.length === 1) {
+      if (/button|زر|oval|diamond|slim|rectangular|بيضاوي|معين|رفيع|مستطيل/i.test(rest[0])) detail = rest[0];
+      else car = rest[0].replace(/\s*smart key$/i, "").replace(/\s*مفتاح ذكي$/i, "");
+    }
+  } else {
+    title = stripCollectionWords(first, isAr) || first;
+    if (rest.length) {
+      if (["floor-mats", "trunk-mats", "car-covers"].includes(product.category)) car = rest.join(" — ");
+      else detail = rest.join(" — ");
+    }
+  }
+
+  return { title: title || first, detail: detail.trim(), car: cleanCarLabel(car) };
+}
+
+function CarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 16 6.5 9.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v3h-2.5v-1.5h-11V19H4z"/><circle cx="7.5" cy="13.5" r=".6" fill="currentColor"/><circle cx="16.5" cy="13.5" r=".6" fill="currentColor"/></svg>
+  );
+}
+
+export function ProductDisplayHeading({
+  product,
+  href,
+  reserveCarLine = false,
+}: {
+  product: Product;
+  href?: string;
+  reserveCarLine?: boolean;
+}) {
+  const { L, categoryName, isAr } = useStore();
+  const name = L(asRecord(product), "name");
+  const parts = productDisplayParts(product, name, isAr);
+  const title = (
+    <>
+      <span className="product-title-main" dir="auto">{parts.title}</span>
+      {parts.detail ? (
+        <span className="product-title-detail" dir="auto">
+          <span aria-hidden="true">·</span>
+          {parts.detail}
+        </span>
+      ) : null}
+    </>
+  );
+
+  return (
+    <div className="product-heading">
+      <span className="product-eyebrow">{categoryName(product.category)}</span>
+      <h3>{href ? <Link href={href} aria-label={name}>{title}</Link> : title}</h3>
+      {parts.car ? (
+        <p className="card-fit product-car">
+          <CarIcon />
+          <span dir="auto">{parts.car}</span>
+        </p>
+      ) : reserveCarLine ? (
+        <p className="card-fit product-car product-car-empty" aria-hidden="true"><span /></p>
+      ) : null}
+    </div>
+  );
+}
+
 export function QuickViewModal() {
   const { L, addToCart, money, quickView, setQuickView, t } = useStore();
   const [option, setOption] = useState("");
@@ -109,7 +247,7 @@ export function QuickViewModal() {
           <img src={assetPath(product.images[0])} alt={name} />
         </div>
         <div className="qv-body">
-          <h3>{name}</h3>
+          <ProductDisplayHeading product={product} />
           <div className="price">
             <span className="price-current">{money(product.price)}</span>
             {product.compareAt > product.price ? <s className="price-old">{money(product.compareAt)}</s> : null}
@@ -166,10 +304,6 @@ export function ProductCard({ product }: { product: Product }) {
   const imageSrc = failedSrc === originalSrc ? "/assets/logo/logo-transparent-256.webp" : originalSrc;
   const off = discount(product);
   const name = L(asRecord(product), "name");
-  // Catalog names are "Type — Car/Detail". Splitting them keeps the car
-  // model fully visible instead of being cut off by a two-line clamp.
-  const [cardTitle, ...cardRest] = name.split(" — ");
-  const cardFit = cardRest.join(" — ");
 
   return (
     <article className="card">
@@ -198,15 +332,7 @@ export function ProductCard({ product }: { product: Product }) {
         </Link>
       </div>
       <div className="body">
-        <h3>
-          <Link href={`/products/${product.slug}`}>{cardTitle}</Link>
-        </h3>
-        {cardFit ? (
-          <p className="card-fit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 16 6.5 9.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v3h-2.5v-1.5h-11V19H4z"/><circle cx="7.5" cy="13.5" r=".6" fill="currentColor"/><circle cx="16.5" cy="13.5" r=".6" fill="currentColor"/></svg>
-            <span>{cardFit}</span>
-          </p>
-        ) : null}
+        <ProductDisplayHeading product={product} href={`/products/${product.slug}`} reserveCarLine />
         <div className="price">
           <span className="price-current">{money(product.price)}</span>
           {product.compareAt > product.price ? <s className="price-old">{money(product.compareAt)}</s> : null}
