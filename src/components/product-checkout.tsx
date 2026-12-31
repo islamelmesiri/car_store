@@ -151,8 +151,8 @@ function ProductDetails({ slug }: { slug: string }) {
         <div>
           <h1 className="product-title">{name}</h1>
           <div className="price product-price">
-            {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
-            {money(product.price)}{" "}
+            <span className="price-current">{money(product.price)}</span>
+            {product.compareAt > product.price ? <s className="price-old">{money(product.compareAt)}</s> : null}
             {off ? (
               <span className="save-badge">
                 {isAr ? "وفّر" : "Save"} {money(product.compareAt - product.price)} ({off}%)

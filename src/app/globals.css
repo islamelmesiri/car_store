@@ -1299,3 +1299,23 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
   .collection-entry:hover,.collection-entry:focus-visible{transform:none}
   .collection-entry:hover .collection-entry-arrow{transform:none}
 }
+
+/* Price hierarchy: current price first in reading direction, then old price/discount. */
+.card .price,.qv-body .price,.product-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+.price-current{unicode-bidi:isolate}
+.price .price-old{margin-inline:0;color:var(--muted);font-weight:500;unicode-bidi:isolate}
+.price-discount{color:#ff7a45;font-family:Inter,sans-serif;font-size:12px;font-weight:800;line-height:1;unicode-bidi:isolate}
+.product-price .save-badge{margin-inline-start:2px}
+@media(max-width:640px){
+  .card .price,.qv-body .price{gap:3px 6px}
+  .price-discount{font-size:11px}
+  .product-price{gap:5px 8px}
+}
+@media(max-width:380px){
+  .card .price{gap:3px 4px}
+  .card .price s{font-size:11.5px}
+}
+@media(max-width:380px){
+  .card .price{font-size:15.5px;gap:3px;flex-wrap:nowrap}
+  .card .price-current,.card .price-old{white-space:nowrap}
+}

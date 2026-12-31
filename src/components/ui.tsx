@@ -111,8 +111,9 @@ export function QuickViewModal() {
         <div className="qv-body">
           <h3>{name}</h3>
           <div className="price">
-            {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
-            {money(product.price)}
+            <span className="price-current">{money(product.price)}</span>
+            {product.compareAt > product.price ? <s className="price-old">{money(product.compareAt)}</s> : null}
+            {discount(product) ? <span className="price-discount">-{discount(product)}%</span> : null}
           </div>
           <div className="card-meta"><StockLabel product={product} /><CompactFitChip product={product} /></div>
           <p className="muted qv-desc">{L(asRecord(product), "desc")}</p>
@@ -207,8 +208,8 @@ export function ProductCard({ product }: { product: Product }) {
           </p>
         ) : null}
         <div className="price">
-          {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}
-          {money(product.price)}
+          <span className="price-current">{money(product.price)}</span>
+          {product.compareAt > product.price ? <s className="price-old">{money(product.compareAt)}</s> : null}
         </div>
         <div className="card-meta"><CompactFitChip product={product} /></div>
         <button
