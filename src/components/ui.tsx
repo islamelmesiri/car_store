@@ -128,9 +128,10 @@ function stripCollectionWords(value: string, isAr: boolean) {
 }
 
 /**
- * Display-only hierarchy for cards and Quick View. The stored product name
- * remains untouched for admin, search and SEO: the main collection becomes a
- * quiet eyebrow, the product type becomes the smaller title, important
+ * Display-only hierarchy for cards, Quick View and the product page. The
+ * stored product name remains untouched for admin, search and SEO: the main
+ * collection becomes a quiet eyebrow, the product type stays a clear title,
+ * important
  * fitment detail sits beside it, and the car gets its own icon line.
  */
 function productDisplayParts(product: Product, name: string, isAr: boolean): ProductDisplayParts {
@@ -190,10 +191,14 @@ export function ProductDisplayHeading({
   product,
   href,
   reserveCarLine = false,
+  headingLevel = 3,
+  className = "",
 }: {
   product: Product;
   href?: string;
   reserveCarLine?: boolean;
+  headingLevel?: 1 | 3;
+  className?: string;
 }) {
   const { L, categoryName, isAr } = useStore();
   const name = L(asRecord(product), "name");
@@ -210,10 +215,14 @@ export function ProductDisplayHeading({
     </>
   );
 
+  const Heading = headingLevel === 1 ? "h1" : "h3";
+
   return (
-    <div className="product-heading">
+    <div className={`product-heading ${className}`.trim()}>
       <span className="product-eyebrow">{categoryName(product.category)}</span>
-      <h3>{href ? <Link href={href} aria-label={name}>{title}</Link> : title}</h3>
+      <Heading aria-label={headingLevel === 1 ? name : undefined}>
+        {href ? <Link href={href} aria-label={name}>{title}</Link> : title}
+      </Heading>
       {parts.car ? (
         <p className="card-fit product-car">
           <CarIcon />

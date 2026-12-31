@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flyToTarget } from "@/lib/fly-animation";
 import { assetPath, discount, fitBrands, isUniversal, relatedProducts } from "@/lib/store-data";
 import { absoluteUrl } from "@/lib/site-url";
@@ -11,7 +11,13 @@ import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
 import type { LocalOrder } from "@/types/store";
 import { NotFoundContent } from "./home-shop";
 import { useDocumentTitle, useStore } from "./store-provider";
-import { FavoriteButton, FitmentNote, ProductGrid, StockLabel } from "./ui";
+import {
+  FavoriteButton,
+  FitmentNote,
+  ProductDisplayHeading,
+  ProductGrid,
+  StockLabel,
+} from "./ui";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
@@ -44,14 +50,38 @@ function ProductDetails({ slug }: { slug: string }) {
   );
   const [optionError, setOptionError] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
-  const [showStickyAdd, setShowStickyAdd] = useState(false);
+  const [mainBuyPassed, setMainBuyPassed] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+  const mainBuyRef = useRef<HTMLDivElement | null>(null);
+  const showStickyAdd = mainBuyPassed && !footerVisible;
 
   useEffect(() => {
-    const onScroll = () => setShowStickyAdd(window.scrollY > 560);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const mainBuy = mainBuyRef.current;
+    const footer = document.getElementById("footer");
+    if (!mainBuy || !footer) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === mainBuy) {
+            // The floating bar belongs only after the real buy row has moved
+            // above the viewport. If it is visible, or still below the fold,
+            // the customer has not passed it yet.
+            setMainBuyPassed(
+              !entry.isIntersecting && entry.boundingClientRect.top < 0,
+            );
+          } else if (entry.target === footer) {
+            setFooterVisible(entry.isIntersecting);
+          }
+        }
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(mainBuy);
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [product?.id]);
 
   useDocumentTitle(
     product ? `${L(asRecord(product), "name")} — ${store.settings.storeName}` : t("notFound"),
@@ -149,7 +179,11 @@ function ProductDetails({ slug }: { slug: string }) {
           <p className="muted small">{t("zoom")}</p>
         </div>
         <div>
-          <h1 className="product-title">{name}</h1>
+          <ProductDisplayHeading
+            product={product}
+            headingLevel={1}
+            className="product-page-heading"
+          />
           <div className="price product-price">
             <span className="price-current">{money(product.price)}</span>
             {product.compareAt > product.price ? <s className="price-old">{money(product.compareAt)}</s> : null}
@@ -192,7 +226,7 @@ function ProductDetails({ slug }: { slug: string }) {
               +
             </button>
           </div>
-          <div className="buy-row">
+          <div className="buy-row" ref={mainBuyRef}>
             <button
               className="btn"
               disabled={product.stock <= 0}
@@ -303,7 +337,11 @@ function ProductDetails({ slug }: { slug: string }) {
       </div>
         </div>
       </div>
-      <div className={`sticky-add ${showStickyAdd ? "show" : ""}`} aria-hidden={!showStickyAdd}>
+      <div
+        className={`sticky-add ${showStickyAdd ? "show" : ""}`}
+        aria-hidden={!showStickyAdd}
+        inert={!showStickyAdd}
+      >
         <div className="sticky-price">
           <b>{money(product.price)}</b>
           {product.compareAt > product.price ? <s>{money(product.compareAt)}</s> : null}

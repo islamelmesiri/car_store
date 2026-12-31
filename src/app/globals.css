@@ -1351,3 +1351,52 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
   .card h3{font-size:14px}
   .card .card-fit{font-size:11.5px}
 }
+
+/* Restore a strong product-type title close to the pre-hierarchy size.
+   The collection stays a quiet eyebrow and fitment detail stays secondary. */
+.card h3{font-size:16.5px;line-height:1.35;min-height:2.7em}
+.product-title-detail{font-size:.78em}
+.qv-body h3{font-size:23px;line-height:1.32}
+.product-page-heading{gap:5px;margin:0 0 12px}
+.product-page-heading .product-eyebrow{font-size:11.5px}
+.product-page-heading h1{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;
+  min-width:0;margin:0;font-size:clamp(30px,3.4vw,40px);line-height:1.18;
+}
+.product-page-heading .card-fit{
+  min-height:0;align-items:flex-start;font-size:15px;line-height:1.45;
+}
+.product-page-heading .card-fit svg{width:19px;height:19px;margin-top:1px}
+@media(max-width:640px){
+  .card h3{font-size:15.5px;min-height:2.7em}
+  .qv-body h3{font-size:20px}
+  .product-page-heading{gap:4px;margin-bottom:10px}
+  .product-page-heading .product-eyebrow{font-size:10.5px}
+  .product-page-heading h1{font-size:29px;line-height:1.22}
+  .product-page-heading .card-fit{font-size:13.5px}
+  .product-page-heading .card-fit svg{width:17px;height:17px}
+
+  /* Visibility follows the real buy row/footer, so remove the hidden bar
+     from hit-testing and accessibility while preserving a smooth exit. */
+  .sticky-add{
+    visibility:hidden;
+    transition:opacity .22s,transform .22s,visibility 0s linear .22s;
+  }
+  .sticky-add.show{
+    visibility:visible;
+    transition:opacity .22s,transform .22s,visibility 0s;
+  }
+  body:has(.sticky-add.show) .wa-float{
+    bottom:calc(164px + env(safe-area-inset-bottom));
+  }
+  body:has(.sticky-add:not(.show)) .wa-float{
+    bottom:calc(88px + env(safe-area-inset-bottom));
+  }
+}
+@media(max-width:380px){
+  .card h3{font-size:15px}
+  .product-page-heading h1{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sticky-add{transition:none}
+}
