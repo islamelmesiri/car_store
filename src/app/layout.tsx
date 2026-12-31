@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { StoreChrome } from "@/components/chrome";
 import { StoreProvider } from "@/components/store-provider";
+import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -20,10 +21,12 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "AUTO ZONE — إكسسوارات سيارات فاخرة",
   description: "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",
   openGraph: {
     type: "website",
+    url: SITE_URL,
     siteName: "AUTO ZONE",
     title: "AUTO ZONE — إكسسوارات سيارات فاخرة",
     description: "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",

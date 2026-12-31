@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { flyToTarget } from "@/lib/fly-animation";
 import { assetPath, discount, fitBrands, isUniversal, relatedProducts } from "@/lib/store-data";
+import { absoluteUrl } from "@/lib/site-url";
 import { createSupabaseOrder, isSupabaseConfigured } from "@/lib/supabase";
 import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
 import type { LocalOrder } from "@/types/store";
@@ -98,11 +99,13 @@ function ProductDetails({ slug }: { slug: string }) {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
+    url: absoluteUrl(`/products/${product.slug}`),
     description: L(asRecord(product), "desc"),
-    image: product.images,
+    image: product.images.map((image) => absoluteUrl(assetPath(image))),
     sku: product.id,
     offers: {
       "@type": "Offer",
+      url: absoluteUrl(`/products/${product.slug}`),
       priceCurrency: store.settings.currency,
       price: product.price,
       availability:

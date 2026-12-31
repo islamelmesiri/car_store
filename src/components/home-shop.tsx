@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEv
 import { assetPath, discount, isUniversal, productFitsCar, productMatchesQuery, visible } from "@/lib/store-data";
 import { createNewsletterLead } from "@/lib/supabase";
 import { brandLogo } from "@/lib/brand-logos";
+import { SITE_URL } from "@/lib/site-url";
 import { useLocalStorageJSON } from "@/lib/use-local-storage";
 import { useDocumentTitle, useStore } from "./store-provider";
 import type { Category, Product } from "@/types/store";
@@ -278,13 +279,17 @@ export function HomePage() {
     setEmail("");
   };
 
+  const phoneDigits = store.settings.phone.replace(/\D/g, "");
+  const hasRealPhone = phoneDigits.length >= 10 && phoneDigits !== "201000000000";
+  const hasRealEmail = Boolean(store.settings.email) && !store.settings.email.endsWith(".example");
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Store",
     name: store.settings.storeName,
+    url: SITE_URL,
     description: L(asRecord(store.settings), "seoDesc"),
-    telephone: store.settings.phone,
-    email: store.settings.email,
+    ...(hasRealPhone ? { telephone: store.settings.phone } : {}),
+    ...(hasRealEmail ? { email: store.settings.email } : {}),
     address: {
       "@type": "PostalAddress",
       addressLocality: L(asRecord(store.settings), "address"),
