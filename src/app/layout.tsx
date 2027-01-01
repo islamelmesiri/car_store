@@ -22,20 +22,20 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "AUTO ZONE — إكسسوارات سيارات فاخرة",
-  description: "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",
+  title: "AUTO ZONE — Premium Car Accessories",
+  description: "Premium car accessories by brand and collection. Cash on delivery across Egypt.",
   openGraph: {
     type: "website",
     url: SITE_URL,
     siteName: "AUTO ZONE",
-    title: "AUTO ZONE — إكسسوارات سيارات فاخرة",
-    description: "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",
+    title: "AUTO ZONE — Premium Car Accessories",
+    description: "Premium car accessories by brand and collection. Cash on delivery across Egypt.",
     images: [{ url: "/assets/logo/cover-og.jpg", width: 1200, height: 630, alt: "AUTO ZONE" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AUTO ZONE — إكسسوارات سيارات فاخرة",
-    description: "إكسسوارات سيارات فاخرة حسب ماركة عربيتك والتصنيف. دفع عند الاستلام في كل مصر.",
+    title: "AUTO ZONE — Premium Car Accessories",
+    description: "Premium car accessories by brand and collection. Cash on delivery across Egypt.",
     images: ["/assets/logo/cover-og.jpg"],
   },
   icons: {
@@ -55,11 +55,18 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
-      lang="ar"
-      dir="rtl"
+      lang="en"
+      dir="ltr"
+      suppressHydrationWarning
       className={`${inter.variable} ${spaceGrotesk.variable} ${ibmPlexSansArabic.variable}`}
     >
       <body>
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{localStorage.removeItem("za_lang");var raw=sessionStorage.getItem("za_lang_session");var saved=raw?JSON.parse(raw):null;var valid=saved&&(saved.lang==="ar"||saved.lang==="en")&&saved.expiresAt>Date.now();var lang=valid?saved.lang:"en";if(!valid)sessionStorage.removeItem("za_lang_session");var root=document.documentElement;root.lang=lang;root.dir=lang==="ar"?"rtl":"ltr";root.dataset.sessionLang=lang;if(lang==="ar"){root.dataset.langPending="1";setTimeout(function(){delete root.dataset.langPending},2500)}}catch(e){}})();`,
+          }}
+        />
         <StoreProvider>
           <AnalyticsTracker />
           <StoreChrome>{children}</StoreChrome>

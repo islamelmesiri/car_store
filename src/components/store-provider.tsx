@@ -89,6 +89,41 @@ function readJSON<T>(key: string, fallback: T): T {
   }
 }
 
+const LANG_SESSION_KEY = "za_lang_session";
+const LANG_SESSION_MS = 30 * 60 * 1000;
+
+function readSessionLang(): Lang {
+  try {
+    window.localStorage.removeItem("za_lang");
+    const raw = window.sessionStorage.getItem(LANG_SESSION_KEY);
+    const saved = raw ? (JSON.parse(raw) as { lang?: unknown; expiresAt?: unknown }) : null;
+    if (
+      saved &&
+      (saved.lang === "ar" || saved.lang === "en") &&
+      typeof saved.expiresAt === "number" &&
+      saved.expiresAt > Date.now()
+    ) {
+      return saved.lang;
+    }
+    window.sessionStorage.removeItem(LANG_SESSION_KEY);
+  } catch {
+    // A new visit always starts in English when session storage is unavailable.
+  }
+  return "en";
+}
+
+function saveSessionLang(lang: Lang) {
+  try {
+    window.localStorage.removeItem("za_lang");
+    window.sessionStorage.setItem(
+      LANG_SESSION_KEY,
+      JSON.stringify({ lang, expiresAt: Date.now() + LANG_SESSION_MS }),
+    );
+  } catch {
+    // The in-memory choice still applies for this page view.
+  }
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
   // Remount once after hydration so localStorage-backed state can be read in
@@ -105,11 +140,7 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     hydrated ? loadStore() : cloneStore(DEFAULT_STORE),
   );
   const ready = hydrated;
-  const [lang, setLangState] = useState<Lang>(() => {
-    if (!hydrated) return "ar";
-    const saved = window.localStorage.getItem("za_lang");
-    return saved === "en" || saved === "ar" ? saved : "ar";
-  });
+  const [lang, setLangState] = useState<Lang>(() => (hydrated ? readSessionLang() : "en"));
   const [cart, setCart] = useState<CartItem[]>(() =>
     hydrated ? readJSON<CartItem[]>("za_cart", []) : [],
   );
@@ -241,7 +272,34 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     if (colors.accent) root.style.setProperty("--red", colors.accent);
     root.lang = lang;
     root.dir = isAr ? "rtl" : "ltr";
+    root.dataset.sessionLang = lang;
+    delete root.dataset.langPending;
   }, [isAr, lang, store.settings.colors]);
+
+  // Language is a browsing-session choice: it survives refresh and internal
+  // navigation, ends with the tab/session, and expires after 30 minutes
+  // without activity so a later visit starts in English again.
+  useEffect(() => {
+    if (!hydrated) return;
+    saveSessionLang(lang);
+    let lastRenewal = Date.now();
+    const renew = () => {
+      if (Date.now() - lastRenewal < 60_000) return;
+      lastRenewal = Date.now();
+      saveSessionLang(lang);
+    };
+    const checkExpiry = () => {
+      if (readSessionLang() !== lang) setLangState("en");
+    };
+    const timer = window.setInterval(checkExpiry, 60_000);
+    window.addEventListener("pointerdown", renew, { passive: true });
+    window.addEventListener("keydown", renew);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pointerdown", renew);
+      window.removeEventListener("keydown", renew);
+    };
+  }, [hydrated, lang]);
 
   useEffect(() => {
     document.body.classList.toggle("no-scroll", cartOpen || Boolean(lightbox) || Boolean(quickView));
@@ -249,8 +307,8 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
   }, [cartOpen, lightbox, quickView]);
 
   const setLang = useCallback((next: Lang) => {
+    saveSessionLang(next);
     setLangState(next);
-    window.localStorage.setItem("za_lang", next);
   }, []);
 
   const persistCart = useCallback((next: CartItem[]) => {

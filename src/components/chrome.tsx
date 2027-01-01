@@ -229,9 +229,13 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             <button
               className="lang-btn"
               onClick={() => setLang(isAr ? "en" : "ar")}
-              aria-label="Language"
+              aria-label={isAr ? "اللغة الحالية عربي، التبديل إلى English" : "Current language English, switch to عربي"}
+              aria-pressed={isAr}
+              title={isAr ? "عربي | EN" : "EN | عربي"}
             >
-              {isAr ? "EN" : "عربي"}
+              <span className={!isAr ? "lang-on" : ""}>EN</span>
+              <span aria-hidden="true">|</span>
+              <span className={isAr ? "lang-on" : ""}>عربي</span>
             </button>
             <button className="icon-btn nav-duplicate" onClick={() => setSearchOpen((value) => !value)} aria-label={t("search")}>
               {I.search}

@@ -1049,11 +1049,38 @@ export function ReviewsShowcase({
     return () => window.clearInterval(timer);
   }, [count, paused]);
 
-  // Keep the selected thumbnail visible inside its strip.
+  // Keep the selected thumbnail visible by scrolling only its strip.
+  // scrollIntoView would also scroll the page and yank shoppers down to
+  // this section on load and on every auto-advance.
   useEffect(() => {
     const strip = thumbsRef.current;
     const thumb = strip?.children[index] as HTMLElement | undefined;
-    thumb?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    if (!strip || !thumb) return;
+    const stripRect = strip.getBoundingClientRect();
+    const thumbRect = thumb.getBoundingClientRect();
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+    if (strip.scrollWidth > strip.clientWidth) {
+      strip.scrollTo({
+        left:
+          strip.scrollLeft +
+          thumbRect.left -
+          stripRect.left -
+          (strip.clientWidth - thumbRect.width) / 2,
+        behavior,
+      });
+    }
+    if (strip.scrollHeight > strip.clientHeight) {
+      strip.scrollTo({
+        top:
+          strip.scrollTop +
+          thumbRect.top -
+          stripRect.top -
+          (strip.clientHeight - thumbRect.height) / 2,
+        behavior,
+      });
+    }
   }, [index]);
 
   if (!current) return null;

@@ -159,9 +159,8 @@ label{display:block;font-size:14px;font-weight:500;margin-bottom:7px}
 /* Cart drawer */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:80;opacity:0;pointer-events:none;transition:.25s}
 .overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;inset-inline-end:0;height:100dvh;width:min(430px,94vw);background:var(--surface);z-index:90;transform:translateX(105%);transition:.3s;display:flex;flex-direction:column;border-inline-start:1px solid var(--line)}
-[dir=rtl] .drawer{transform:translateX(-105%)}
-.drawer.open{transform:none}
+.drawer{position:fixed;top:0;right:0;left:auto;height:100dvh;width:min(430px,94vw);background:var(--surface);z-index:90;transform:translateX(105%);visibility:hidden;transition:transform .3s,visibility 0s linear .3s;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.drawer.open{transform:none;visibility:visible;transition:transform .3s}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
 .drawer-body{flex:1;overflow:auto;padding:20px 22px}
 .drawer-foot{border-top:1px solid var(--line);padding:20px 22px}
@@ -1675,3 +1674,14 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
   .reviews-thumb{width:72px;height:60px;border-radius:10px}
 }
 @media(prefers-reduced-motion:reduce){.reviews-stage{animation:none}}
+
+/* Session language + mobile opening stability.
+   The closed cart drawer is anchored physically to the right in both
+   directions so an RTL/LTR switch can never animate it across the page.
+   Horizontal clipping is a guard; the scroll-jump root cause is fixed in
+   the reviews thumbnail strip. */
+html,body{max-width:100%;overflow-x:clip}
+html[data-lang-pending="1"] body{visibility:hidden}
+.lang-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lang-btn .lang-on{color:var(--red);font-weight:900}
+@media(max-width:640px){.lang-btn{gap:4px;padding-inline:9px}}
