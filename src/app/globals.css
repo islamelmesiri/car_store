@@ -1577,16 +1577,31 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
 @media(prefers-reduced-motion:reduce){.trust-progress{display:none}}
 
 /* Customer reviews, editorial split: copy, one large featured WhatsApp
-   screenshot, thumbnail strip beside it. The frame adapts to the current
-   near-square/wide screenshots (no forced phone frame); contain on a
-   WhatsApp-dark backing avoids cropping chat text or distorting it, and
-   the charcoal frame separates the dark screenshot from the page. */
+   screenshot, thumbnail strip beside it. The three blocks sit close
+   together (no dead space in the middle); a soft red glow and a faint
+   diagonal beam behind the stage replace the old hard red edge line,
+   and an ambient blurred copy of the screenshot fills the contain
+   letterbox areas inside the frame. */
 .reviews-showcase{
-  display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,560px) 96px;justify-content:space-between;
-  gap:28px;align-items:center;
+  display:grid;grid-template-columns:minmax(340px,430px) minmax(0,560px) 96px;
+  justify-content:center;gap:20px;align-items:center;
+  position:relative;isolation:isolate;
+}
+.reviews-showcase::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset-inline-end:4%;top:50%;width:min(640px,72%);aspect-ratio:1/1;
+  transform:translateY(-50%);
+  background:radial-gradient(circle,rgba(215,38,45,.16),rgba(215,38,45,.05) 45%,transparent 68%);
+  filter:blur(10px);
+}
+.reviews-showcase::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset-inline-end:0;top:0;width:44%;height:100%;
+  background:linear-gradient(105deg,transparent 30%,rgba(215,38,45,.07) 48%,rgba(255,255,255,.035) 54%,transparent 72%);
+  transform:skewX(-12deg);
 }
 .reviews-copy h2{font-size:clamp(28px,4vw,42px);text-transform:uppercase;margin:8px 0 12px}
-.reviews-copy p{color:var(--muted);line-height:1.7;margin:0;max-width:340px}
+.reviews-copy p{color:var(--muted);line-height:1.7;margin:0;max-width:380px}
 .reviews-controls{display:flex;align-items:center;gap:14px;margin-top:26px}
 .reviews-arrow{
   width:44px;height:44px;border-radius:50%;cursor:pointer;
@@ -1597,18 +1612,25 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
 .reviews-arrow:hover{border-color:var(--red);color:var(--red)}
 .reviews-counter{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 .reviews-stage{
-  margin:0;aspect-ratio:1/1;max-height:540px;width:100%;
+  margin:0;aspect-ratio:1/1;max-height:560px;width:100%;
   border-radius:18px;overflow:hidden;position:relative;
   background:linear-gradient(160deg,#171a1f,#0b141a 55%);
   border:1px solid var(--line2);
-  box-shadow:0 24px 60px rgba(0,0,0,.45);
+  box-shadow:0 28px 70px rgba(0,0,0,.5),0 18px 55px rgba(215,38,45,.14);
   animation:reviews-in .35s ease;
 }
-.reviews-stage::before{
-  content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;
-  background:var(--red);z-index:1;
+.reviews-stage-bg{
+  position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);
+  object-fit:cover;filter:blur(26px) brightness(.48) saturate(1.1);
 }
-.reviews-stage img{display:block;width:100%;height:100%;object-fit:contain}
+.reviews-stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(160deg,rgba(215,38,45,.10),transparent 42%,rgba(0,0,0,.28));
+}
+.reviews-stage-img{
+  position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 10px 28px rgba(0,0,0,.45));
+}
 .reviews-stage .review-fallback{
   display:grid;place-items:center;width:100%;height:100%;
   color:var(--muted);font-size:32px;
@@ -1616,20 +1638,25 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
 @keyframes reviews-in{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
 .reviews-thumbs{
   display:flex;flex-direction:column;gap:12px;
-  max-height:520px;overflow-y:auto;scroll-snap-type:y proximity;
+  max-height:540px;overflow-y:auto;scroll-snap-type:y proximity;
   scrollbar-width:none;padding:2px;
 }
 .reviews-thumbs::-webkit-scrollbar{display:none}
 .reviews-thumb{
-  flex:0 0 auto;width:92px;height:76px;padding:0;cursor:pointer;
+  position:relative;flex:0 0 auto;width:92px;height:76px;padding:0;cursor:pointer;
   border-radius:12px;overflow:hidden;scroll-snap-align:start;
   background:#0b141a;border:2px solid var(--line2);opacity:.55;
   display:grid;place-items:center;color:var(--muted);
   transition:opacity .15s,border-color .15s;
 }
-.reviews-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.reviews-thumb-bg{
+  position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);
+  object-fit:cover;filter:blur(10px) brightness(.6);
+}
+.reviews-thumb-img{position:relative;display:block;width:100%;height:100%;object-fit:contain}
 .reviews-thumb:hover{opacity:.85}
-.reviews-thumb.on{opacity:1;border-color:var(--red)}
+.reviews-thumb.on{opacity:1;border-color:var(--red);box-shadow:0 8px 24px rgba(215,38,45,.22)}
+@media(min-width:1025px){.reviews-stage{aspect-ratio:31/27}}
 @media(max-width:1024px){
   .reviews-showcase{grid-template-columns:minmax(200px,.75fr) minmax(0,1.5fr);gap:22px}
   .reviews-thumbs{

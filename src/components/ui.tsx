@@ -1102,12 +1102,19 @@ export function ReviewsShowcase({
 
       <figure className="reviews-stage" key={current.id}>
         {image && !failed[current.id] ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={image}
-            alt={isAr ? "سكرين شوت رأي عميل" : "Customer review screenshot"}
-            onError={() => setFailed((value) => ({ ...value, [current.id]: true }))}
-          />
+          <>
+            {/* Ambient copy of the same screenshot fills the contain
+                letterbox areas, so the frame never shows empty bars. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="reviews-stage-bg" src={image} alt="" aria-hidden="true" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="reviews-stage-img"
+              src={image}
+              alt={isAr ? "سكرين شوت رأي عميل" : "Customer review screenshot"}
+              onError={() => setFailed((value) => ({ ...value, [current.id]: true }))}
+            />
+          </>
         ) : (
           <span className="review-fallback" aria-hidden="true">💬</span>
         )}
@@ -1128,15 +1135,26 @@ export function ReviewsShowcase({
                 onClick={() => go(thumbIndex)}
               >
                 {thumb && !failed[review.id] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={thumb}
-                    alt=""
-                    loading="lazy"
-                    onError={() =>
-                      setFailed((value) => ({ ...value, [review.id]: true }))
-                    }
-                  />
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      className="reviews-thumb-bg"
+                      src={thumb}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      className="reviews-thumb-img"
+                      src={thumb}
+                      alt=""
+                      loading="lazy"
+                      onError={() =>
+                        setFailed((value) => ({ ...value, [review.id]: true }))
+                      }
+                    />
+                  </>
                 ) : (
                   <span aria-hidden="true">💬</span>
                 )}
