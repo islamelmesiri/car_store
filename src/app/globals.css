@@ -1400,3 +1400,178 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
 @media(prefers-reduced-motion:reduce){
   .sticky-add{transition:none}
 }
+
+/* Reviews: screenshots are the content, so give them most of the section.
+   Three readable cards on desktop, one large card on phones; captions are
+   optional and no empty meta strip is rendered under the image. */
+.reviews-slider .slider-track{gap:20px;padding:4px 2px 12px}
+.reviews-slider .review-card{
+  flex:0 0 calc((100% - 40px)/3);
+  display:flex;flex-direction:column;height:auto;
+}
+.reviews-slider .review-img{
+  aspect-ratio:4/5;background:#0b141a;flex:1 1 auto;
+}
+.reviews-slider .review-img img{width:100%;height:100%;object-fit:contain}
+.reviews-slider .review-meta{padding:12px 16px 14px;gap:1px;line-height:1.45}
+.reviews-slider .slider-dots{margin-top:0}
+@media(max-width:1100px){
+  .reviews-slider .review-card{flex-basis:calc((100% - 20px)/2)}
+}
+@media(max-width:640px){
+  .reviews-slider .slider-track{gap:14px;padding-bottom:10px}
+  .reviews-slider .review-card{flex-basis:92%}
+  .reviews-slider .review-meta{padding:11px 14px 13px}
+}
+@media(max-width:380px){
+  .reviews-slider .review-card{flex-basis:94%}
+}
+
+/* Product card body: one-line reserves instead of two-line dead space.
+   The buy button still pins to the bottom, so rows stay aligned. */
+.card .body{padding:12px 14px 13px;gap:5px}
+.card .product-heading{gap:1px}
+.card h3{min-height:1.35em}
+.card .card-fit{min-height:1.4em}
+.card .price{line-height:1.15}
+.card .card-meta{min-height:0}
+.card .card-meta:empty{display:none}
+.card .fit-chip{min-height:22px;padding:2px 8px}
+.card .add{margin-top:auto}
+@media(max-width:640px){
+  .card .body{padding:10px 11px 11px;gap:4px}
+  .card h3{min-height:1.35em}
+  .card .card-fit{min-height:1.4em}
+}
+
+/* Search suggestions overlay: floats over content, never pushes layout.
+   The sticky toolbar keeps it visible while typing because focus is tracked. */
+.product-search{position:relative;flex:1 1 220px;min-width:0}
+.product-search>input{width:100%;padding-inline-end:42px}
+.search-bar .product-search{flex:1 1 auto}
+.listing-toolbar .product-search{flex:1 1 220px}
+.shop-top .product-search{flex:1 1 220px}
+.search-clear{
+  position:absolute;top:50%;inset-inline-end:7px;transform:translateY(-50%);
+  width:32px;height:32px;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.09);color:#fff;font-size:13px;line-height:1;
+}
+.search-clear:hover{background:var(--red)}
+.search-overlay{
+  position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:95;
+  width:100%;min-width:min(430px,calc(100vw - 28px));max-width:calc(100vw - 28px);
+  max-height:min(70dvh,540px);overflow-y:auto;overscroll-behavior:contain;
+  background:var(--surface);border:1px solid var(--line2);border-radius:14px;
+  box-shadow:0 26px 64px rgba(0,0,0,.58);padding:6px;
+}
+.search-scope,.search-popular-title{
+  margin:0;padding:8px 10px 5px;color:var(--muted);
+  font-size:12px;font-weight:750;line-height:1.4;
+}
+.search-popular{display:flex;flex-wrap:wrap;gap:7px;padding:3px 8px 10px}
+.search-popular button{
+  border:1px solid var(--line2);background:var(--graphite);color:#fff;
+  border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+}
+.search-popular button:hover{border-color:var(--red);background:rgba(215,38,45,.14)}
+.search-overlay .search-result,.search-overlay .search-term{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:58px;
+  padding:8px 10px;border:0;border-radius:10px;background:transparent;color:#fff;
+  font:inherit;text-align:start;text-decoration:none;cursor:pointer;
+}
+.search-overlay .search-result:hover,.search-overlay .search-result.on,
+.search-overlay .search-term:hover,.search-overlay .search-term.on{background:var(--graphite)}
+.search-overlay .search-result img{
+  width:50px;height:50px;flex:0 0 auto;object-fit:contain;
+  border-radius:8px;background:#fff;
+}
+.search-overlay .suggest-name{flex:1;min-width:0;line-height:1.4}
+.search-overlay .suggest-name small{display:block;color:var(--muted);font-weight:500}
+.search-overlay .search-term>span:first-child{
+  display:grid;place-items:center;width:50px;height:50px;flex:0 0 auto;
+  border-radius:8px;background:var(--graphite);color:#ff8a5c;font-size:24px;
+}
+.search-no-results{padding:18px 14px;text-align:center;color:var(--muted)}
+.search-no-results p{margin:0 0 4px;color:#fff;font-weight:750}
+.search-no-results small{display:block;margin-bottom:12px;line-height:1.6}
+.search-no-results button{
+  border:1px solid var(--line2);background:var(--graphite);color:#fff;
+  border-radius:999px;padding:8px 16px;font:inherit;font-weight:750;cursor:pointer;
+}
+@media(max-width:900px){
+  .shop-top .product-search{grid-column:1/-1}
+}
+@media(max-width:640px){
+  .listing-toolbar .product-search{flex:1 1 100%}
+  .search-overlay{min-width:0;width:100%}
+  .search-overlay .search-result,.search-overlay .search-term{min-height:56px;padding:7px 8px;gap:10px}
+  .search-overlay .search-result img,.search-overlay .search-term>span:first-child{width:46px;height:46px}
+}
+
+/* Identity banners + compact trust grid (2027-01-01 batch) */
+.promo{min-height:340px;background:#08090b}
+.promo picture{position:absolute;inset:0}
+.promo img{opacity:.92}
+.promo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,8,.88),rgba(5,6,8,.55) 46%,rgba(5,6,8,.05) 78%);z-index:1}
+[dir="rtl"] .promo::after{background:linear-gradient(-90deg,rgba(5,6,8,.88),rgba(5,6,8,.55) 46%,rgba(5,6,8,.05) 78%)}
+[dir="rtl"] .promo-offers img{transform:scaleX(-1)}
+[dir="ltr"] .promo-help img{transform:scaleX(-1)}
+.promo-in{max-width:640px;padding:52px}
+.promo-in h2{max-width:560px;text-wrap:balance}
+@media(max-width:1100px){
+ .g-trust{grid-template-columns:repeat(3,1fr);gap:14px}
+ .trust{padding:18px 16px}
+ .trust .ic{width:44px;height:44px;margin-bottom:10px}
+ .trust h3{font-size:16px;line-height:1.35}
+ .trust p{font-size:13.5px;line-height:1.55}
+ .promo{min-height:300px}
+ .promo-in{padding:40px}
+}
+@media(max-width:640px){
+ .g-trust{grid-template-columns:repeat(2,1fr);gap:10px}
+ .trust{padding:14px 12px;border-radius:12px}
+ .trust .ic{width:38px;height:38px;border-radius:10px;margin-bottom:8px}
+ .trust .ic svg{width:20px;height:20px}
+ .trust h3{font-size:14.5px;line-height:1.35;margin-bottom:5px}
+ .trust p{font-size:12.5px;line-height:1.55}
+ .promo{min-height:320px}
+ .promo-in{padding:28px 20px;max-width:100%}
+ .promo-in h2{font-size:24px;max-width:300px}
+ .promo::after{background:linear-gradient(90deg,rgba(5,6,8,.9),rgba(5,6,8,.62) 58%,rgba(5,6,8,.18))}
+ [dir="rtl"] .promo::after{background:linear-gradient(-90deg,rgba(5,6,8,.9),rgba(5,6,8,.62) 58%,rgba(5,6,8,.18))}
+}
+
+/* Why AUTO ZONE numbered trust tabs */
+.trust-tabs{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:stretch}
+.trust-tablist{display:grid;gap:10px}
+.trust-tab{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;text-align:start;padding:18px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--muted);font:inherit;font-weight:700;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.trust-tab:hover,.trust-tab.on{color:var(--text);border-color:rgba(227,38,46,.65)}
+.trust-tab.on{background:linear-gradient(135deg,rgba(227,38,46,.16),var(--card) 62%)}
+.trust-num{color:var(--red);font-family:var(--font-display,inherit);font-size:20px}
+.trust-progress{position:absolute;inset-inline-start:0;bottom:0;height:3px;background:var(--red);animation:trustProgress 6s linear forwards}
+@keyframes trustProgress{from{width:0}to{width:100%}}
+.trust-panel{position:relative;min-height:380px;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:#08090b}
+.trust-panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88}
+.trust-panel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,8,.9),rgba(5,6,8,.52) 52%,rgba(5,6,8,.08) 82%)}
+[dir="rtl"] .trust-panel::after{background:linear-gradient(-90deg,rgba(5,6,8,.9),rgba(5,6,8,.52) 52%,rgba(5,6,8,.08) 82%)}
+.trust-panel-copy{position:relative;z-index:2;max-width:560px;padding:42px}
+.trust-panel-num{color:var(--red);font-weight:800;letter-spacing:.18em}
+.trust-panel-copy h3{font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:10px 0 16px;text-transform:uppercase}
+.trust-panel-copy p{color:#e8e8ea;line-height:1.7;margin:0 0 10px;max-width:500px}
+@media(max-width:900px){
+ .trust-tabs{grid-template-columns:1fr}
+ .trust-tablist{grid-template-columns:repeat(2,1fr)}
+ .trust-tab{padding:14px}
+ .trust-panel{min-height:340px}
+ .trust-panel-copy{padding:32px 26px}
+}
+@media(max-width:640px){
+ .trust-tablist{gap:8px}
+ .trust-tab{gap:9px;padding:12px 10px;font-size:13.5px;line-height:1.35;border-radius:12px}
+ .trust-num{font-size:16px}
+ .trust-panel{min-height:330px;border-radius:16px}
+ .trust-panel-copy{padding:26px 20px}
+ .trust-panel-copy h3{font-size:24px}
+ .trust-panel-copy p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.trust-progress{display:none}}

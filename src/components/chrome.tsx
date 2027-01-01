@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { assetPath, productFitsCar, productMatchesQuery } from "@/lib/store-data";
-import { QuickViewModal } from "./ui";
+import { assetPath } from "@/lib/store-data";
+import { ProductSearch, QuickViewModal } from "./ui";
 import { useStore } from "./store-provider";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
@@ -62,7 +62,6 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [brandQuery, setBrandQuery] = useState("");
   const [globalQuery, setGlobalQuery] = useState("");
-  const [suggestIndex, setSuggestIndex] = useState(-1);
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const settings = store.settings;
@@ -150,16 +149,6 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     settings.freeShippingOver ? (subtotal / settings.freeShippingOver) * 100 : 100,
   );
   const social = settings.social || {};
-  const suggestions = globalQuery.trim()
-    ? products
-        .filter((product) => productMatchesQuery(product, globalQuery, `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`))
-        .sort(
-          (a, b) =>
-            Number(productFitsCar(b, fitment)) - Number(productFitsCar(a, fitment)),
-        )
-        .slice(0, 6)
-    : [];
-
   return (
     <>
       <div id="announce" aria-label={L(asRecord(settings), "announcement")}>
@@ -198,14 +187,14 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               </button>
               <div className="dropdown wide">
                 <input
-                  placeholder={isAr ? "ابحث عن ماركة عربيتك…" : "Search your car brand…"}
+                  placeholder={isAr ? "جرّب: شيري، مرسيدس…" : "Try Chery, Mercedes…"}
                   value={brandQuery}
                   onChange={(event) => setBrandQuery(event.target.value)}
                   aria-label={t("search")}
                 />
                 <div className="brand-grid">
                   {brands
-                    .filter((brand) => brand.name.toLowerCase().includes(brandQuery.toLowerCase()))
+                    .filter((brand) => `${brand.name} ${brand.nameAr || ""}`.toLowerCase().includes(brandQuery.trim().toLowerCase()))
                     .map((brand) => (
                       <Link key={brand.slug} href={`/cars/${brand.slug}`}>
                         {L(asRecord(brand), "name")}
@@ -259,61 +248,26 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         <div className={`search-bar ${searchOpen ? "open" : ""}`}>
           <div className="wrap search-wrap">
             <form onSubmit={submitSearch} role="search">
-              <input
-                ref={searchInputRef}
-                value={globalQuery}
-                onChange={(event) => { setGlobalQuery(event.target.value); setSuggestIndex(-1); }}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowDown") { event.preventDefault(); setSuggestIndex((v) => Math.min(v + 1, suggestions.length - 1)); }
-                  else if (event.key === "ArrowUp") { event.preventDefault(); setSuggestIndex((v) => Math.max(v - 1, -1)); }
-                  else if (event.key === "Enter" && suggestIndex >= 0 && suggestions[suggestIndex]) {
-                    event.preventDefault();
-                    setSearchOpen(false);
-                    router.push(`/products/${suggestions[suggestIndex].slug}`);
-                  }
-                }}
+              <ProductSearch
+                key={searchOpen ? "search-open" : "search-closed"}
+                autoOpen={searchOpen}
+                inputRef={searchInputRef}
+                className="search"
                 placeholder={t("searchPh")}
-                aria-label={t("search")}
-                aria-expanded={Boolean(globalQuery.trim())}
-                aria-controls="search-suggestions"
-                role="combobox"
-                aria-autocomplete="list"
+                value={globalQuery}
+                onChange={setGlobalQuery}
+                scopeLabel={isAr ? "الاقتراحات من كل المنتجات" : "Suggestions from all products"}
+                onApplyQuery={(term) => {
+                  setGlobalQuery(term);
+                  setSearchOpen(false);
+                  router.push(`/shop?q=${encodeURIComponent(term)}`);
+                }}
+                onNavigate={() => setSearchOpen(false)}
               />
               <button className="btn" type="submit">
                 {t("search")}
               </button>
             </form>
-            {globalQuery.trim() ? (
-              <div className="search-suggest" id="search-suggestions" role="listbox">
-                {suggestions.length ? (
-                  <>
-                    {suggestions.map((product, index) => (
-                      <Link
-                        key={product.id}
-                        href={`/products/${product.slug}`}
-                        role="option"
-                        aria-selected={index === suggestIndex}
-                        className={index === suggestIndex ? "on" : ""}
-                        onClick={() => setSearchOpen(false)}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={assetPath(product.images[0])} alt="" loading="lazy" />
-                        <span className="suggest-name">
-                          {L(asRecord(product), "name")}
-                          <small>{`${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`}</small>
-                        </span>
-                        <b>{money(product.price)}</b>
-                      </Link>
-                    ))}
-                    <Link className="suggest-all" href={`/shop?q=${encodeURIComponent(globalQuery.trim())}`} onClick={() => setSearchOpen(false)}>
-                      {t("allResults")}
-                    </Link>
-                  </>
-                ) : (
-                  <p className="suggest-empty">{t("searchNoResults")}</p>
-                )}
-              </div>
-            ) : null}
           </div>
         </div>
         <div className={`mobile-menu ${mobileMenuOpen ? "open" : ""}`}>

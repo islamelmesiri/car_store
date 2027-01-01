@@ -10,11 +10,19 @@ import {
   useState,
   type FormEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { flyToTarget, popElement } from "@/lib/fly-animation";
-import { assetPath, discount, productFitsCar, routePath } from "@/lib/store-data";
+import {
+  assetPath,
+  discount,
+  normalizeSearch,
+  productFitsCar,
+  productMatchesQuery,
+  routePath,
+} from "@/lib/store-data";
 import { brandLogo } from "@/lib/brand-logos";
-import type { Banner, Brand, Faq, Fitment, Product, Review } from "@/types/store";
+import type { Banner, Brand, Faq, Fitment, Product, Review, TrustItem } from "@/types/store";
 import { useStore } from "./store-provider";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
@@ -373,6 +381,285 @@ export function ProductCard({ product }: { product: Product }) {
   );
 }
 
+
+type SearchSuggestion =
+  | { kind: "product"; product: Product }
+  | { kind: "term"; label: string; hint: string };
+
+/**
+ * One search box for the header, shop, collections, offers and brand pages.
+ * Suggestions only come from the visible products in the current scope, so a
+ * collection/brand/car filter never suggests something the list would hide.
+ */
+export function ProductSearch({
+  value,
+  onChange,
+  placeholder,
+  scopeProducts,
+  scopeLabel,
+  className = "",
+  inputRef,
+  onApplyQuery,
+  onNavigate,
+  autoOpen = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  scopeProducts?: Product[];
+  scopeLabel?: string;
+  className?: string;
+  inputRef?: RefObject<HTMLInputElement | null>;
+  /** Global search: applying a term navigates to results instead of filtering in place. */
+  onApplyQuery?: (query: string) => void;
+  onNavigate?: () => void;
+  autoOpen?: boolean;
+}) {
+  const { L, brands, categoryName, fitment, isAr, money, products, t } = useStore();
+  const router = useRouter();
+  const [open, setOpen] = useState(autoOpen);
+  const [active, setActive] = useState(-1);
+  const localRef = useRef<HTMLInputElement>(null);
+  const listId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const scope = useMemo(
+    () => (scopeProducts || products).filter((product) => !product.hidden),
+    [products, scopeProducts],
+  );
+  const query = value.trim();
+  const normalizedQuery = normalizeSearch(query);
+
+  const terms = useMemo(() => {
+    const counts = new Map<string, { label: string; hint: string; count: number }>();
+    const add = (label: string, hint: string, weight = 1) => {
+      const clean = label.trim();
+      if (!clean) return;
+      const key = normalizeSearch(clean);
+      const current = counts.get(key);
+      counts.set(key, { label: clean, hint, count: (current?.count || 0) + weight });
+    };
+    for (const product of scope) {
+      add(categoryName(product.category), isAr ? "تصنيف" : "Collection", 3);
+      if (product.subcategory) add(categoryName(product.subcategory), isAr ? "نوع منتج" : "Product type", 2);
+      const entries = product.fitment?.entries || [];
+      const brandSlugs = entries.length
+        ? entries.map((entry) => entry.brand)
+        : (product.fitment?.brands || []).filter((brand) => brand !== "all");
+      for (const slug of brandSlugs) {
+        const brand = brands.find((item) => item.slug === slug);
+        if (brand) add(L(asRecord(brand), "name"), isAr ? "ماركة" : "Brand");
+      }
+      const models = entries.length
+        ? entries.flatMap((entry) => entry.models || [])
+        : product.fitment?.models || [];
+      for (const model of models) add(model, isAr ? "موديل" : "Model");
+    }
+    return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  }, [L, brands, categoryName, isAr, scope]);
+
+  const suggestions = useMemo<SearchSuggestion[]>(() => {
+    if (!normalizedQuery) return [];
+    const score = (product: Product) => {
+      const names = [product.name, product.nameAr].map(normalizeSearch);
+      let valueScore = 0;
+      if (names.some((name) => name.startsWith(normalizedQuery))) valueScore += 40;
+      if (names.some((name) => name.includes(normalizedQuery))) valueScore += 25;
+      if (fitment.brand && productFitsCar(product, fitment)) valueScore += 12;
+      if (product.bestSeller) valueScore += 4;
+      return valueScore;
+    };
+    const matchedProducts = scope
+      .filter((product) =>
+        productMatchesQuery(
+          product,
+          query,
+          `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`,
+        ),
+      )
+      .sort((a, b) => score(b) - score(a) || (a.order || 0) - (b.order || 0))
+      .slice(0, 5)
+      .map((product) => ({ kind: "product", product }) as SearchSuggestion);
+    const matchedTerms = terms
+      .filter((term) => {
+        const normalized = normalizeSearch(term.label);
+        return normalized !== normalizedQuery && normalized.includes(normalizedQuery);
+      })
+      .slice(0, 3)
+      .map((term) => ({ kind: "term", label: term.label, hint: term.hint }) as SearchSuggestion);
+    return [...matchedProducts, ...matchedTerms];
+  }, [categoryName, fitment, normalizedQuery, query, scope, terms]);
+
+  const popular = useMemo(() => terms.slice(0, 6), [terms]);
+  const showPanel = open && (normalizedQuery ? true : popular.length > 0);
+
+  const applyTerm = (term: string) => {
+    setOpen(false);
+    setActive(-1);
+    if (onApplyQuery) onApplyQuery(term);
+    else onChange(term);
+  };
+
+  const choose = (suggestion: SearchSuggestion) => {
+    if (suggestion.kind === "term") {
+      applyTerm(suggestion.label);
+      return;
+    }
+    setOpen(false);
+    onNavigate?.();
+    router.push(`/products/${suggestion.product.slug}`);
+  };
+
+  return (
+    <div
+      className="product-search"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setOpen(false);
+          setActive(-1);
+        }
+      }}
+    >
+      <input
+        ref={inputRef || localRef}
+        className={className}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+          setOpen(true);
+          setActive(-1);
+        }}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && suggestions.length) {
+            event.preventDefault();
+            setOpen(true);
+            setActive((current) => (current + 1) % suggestions.length);
+          } else if (event.key === "ArrowUp" && suggestions.length) {
+            event.preventDefault();
+            setOpen(true);
+            setActive((current) => (current <= 0 ? suggestions.length - 1 : current - 1));
+          } else if (event.key === "Enter" && open && active >= 0 && suggestions[active]) {
+            event.preventDefault();
+            choose(suggestions[active]);
+          } else if (event.key === "Escape" && open) {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+            setActive(-1);
+          }
+        }}
+        aria-label={t("search")}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={showPanel}
+        aria-controls={listId}
+        aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+      />
+      {value ? (
+        <button
+          type="button"
+          className="search-clear"
+          aria-label={t("clearSearch")}
+          onMouseDown={(event) => event.preventDefault()}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => {
+            onChange("");
+            setActive(-1);
+            setOpen(true);
+            (inputRef || localRef).current?.focus();
+          }}
+        >
+          ✕
+        </button>
+      ) : null}
+      {showPanel ? (
+        <div className="search-overlay" id={listId} role="listbox" aria-label={t("searchSuggestions")}>
+          {scopeLabel ? <p className="search-scope">{scopeLabel}</p> : null}
+          {!normalizedQuery ? (
+            <>
+              <p className="search-popular-title">{t("popularSearches")}</p>
+              <div className="search-popular">
+                {popular.map((term) => (
+                  <button
+                    key={term.label}
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => applyTerm(term.label)}
+                  >
+                    {term.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : suggestions.length ? (
+            suggestions.map((suggestion, index) =>
+              suggestion.kind === "product" ? (
+                <Link
+                  key={suggestion.product.id}
+                  id={`${listId}-${index}`}
+                  href={`/products/${suggestion.product.slug}`}
+                  role="option"
+                  aria-selected={index === active}
+                  className={`search-result ${index === active ? "on" : ""}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => {
+                    setOpen(false);
+                    onNavigate?.();
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={assetPath(suggestion.product.images[0])} alt="" loading="lazy" />
+                  <span className="suggest-name">
+                    <small>{categoryName(suggestion.product.category)}</small>
+                    {L(asRecord(suggestion.product), "name")}
+                  </span>
+                  <b>{money(suggestion.product.price)}</b>
+                </Link>
+              ) : (
+                <button
+                  key={`term-${suggestion.label}`}
+                  id={`${listId}-${index}`}
+                  type="button"
+                  role="option"
+                  aria-selected={index === active}
+                  className={`search-term ${index === active ? "on" : ""}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => applyTerm(suggestion.label)}
+                >
+                  <span aria-hidden="true">⌕</span>
+                  <span className="suggest-name">
+                    {suggestion.label}
+                    <small>{suggestion.hint}</small>
+                  </span>
+                </button>
+              ),
+            )
+          ) : (
+            <div className="search-no-results">
+              <p>{t("searchNoResults")}</p>
+              <small>{t("searchTryAnother")}</small>
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  onChange("");
+                  setActive(-1);
+                  (inputRef || localRef).current?.focus();
+                }}
+              >
+                {t("clearSearch")}
+              </button>
+            </div>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function ProductGrid({ products }: { products: Product[] }) {
   return (
     <div className="grid g-products">
@@ -701,35 +988,49 @@ export function BrandCard({ brand }: { brand: Brand }) {
 export function ReviewCard({ review }: { review: Review }) {
   const { L, isAr, setLightbox } = useStore();
   const [failed, setFailed] = useState(false);
-  const name = L(asRecord(review), "name");
+  // Captions are optional. Dots/spaces saved as filler before this change
+  // must disappear too, not render as a caption under the screenshot.
+  const cleanCaption = (value: string) => {
+    const text = value.trim();
+    return /^[.\s·•…-]+$/.test(text) ? "" : text;
+  };
+  const name = cleanCaption(L(asRecord(review), "name"));
+  const product = cleanCaption(L(asRecord(review), "product"));
   const image = assetPath(review.image);
+  const label = name || product || (isAr ? "رأي عميل" : "Customer review");
   return (
     <article className="review-card">
       <button
         className="review-img"
-        onClick={() => image && setLightbox({ src: image, alt: name })}
-        aria-label={name}
+        onClick={() => image && setLightbox({ src: image, alt: label })}
+        aria-label={label}
       >
         {image && !failed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={image}
-            alt={`${isAr ? "سكرين شوت رأي" : "Review screenshot"} ${name}`}
+            alt={`${isAr ? "سكرين شوت رأي" : "Review screenshot"}${name ? ` ${name}` : ""}`}
             loading="lazy"
             onError={() => setFailed(true)}
           />
         ) : (
           <span className="review-fallback">
             💬
-            <br />
-            {name}
+            {name ? (
+              <>
+                <br />
+                {name}
+              </>
+            ) : null}
           </span>
         )}
       </button>
-      <div className="review-meta">
-        <b>{name}</b>
-        <span className="muted">{L(asRecord(review), "product")}</span>
-      </div>
+      {name || product ? (
+        <div className="review-meta">
+          {name ? <b>{name}</b> : null}
+          {product ? <span className="muted">{product}</span> : null}
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -740,11 +1041,21 @@ export function BannerSection({ banner }: { banner: Banner }) {
   const href = isWhatsApp
     ? waLink(isAr ? "مرحباً AUTO ZONE" : "Hello AUTO ZONE")
     : routePath(banner.link);
+  // The two original stock photos (yellow/white cars) are replaced by
+  // AUTO ZONE identity banners, even when the live database still carries
+  // the old Unsplash URLs. A genuinely custom admin image is respected.
+  const isLegacyStock = /images\.unsplash\.com/.test(banner.image || "");
+  const identity = isWhatsApp ? "help" : "offers";
+  const desktopImage = isLegacyStock ? `assets/banners/${identity}.webp` : banner.image;
+  const mobileImage = isLegacyStock ? `assets/banners/${identity}-mobile.webp` : "";
   return (
     <section className="wrap banner-wrap reveal">
-      <div className="promo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={assetPath(banner.image)} alt="" loading="lazy" />
+      <div className={`promo promo-${identity}`}>
+        <picture>
+          {mobileImage ? <source media="(max-width: 640px)" srcSet={assetPath(mobileImage)} /> : null}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assetPath(desktopImage)} alt="" loading="lazy" />
+        </picture>
         <div className="promo-in">
           <span className="eyebrow">{L(asRecord(banner), "eyebrow")}</span>
           <h2>{L(asRecord(banner), "title")}</h2>
@@ -760,6 +1071,99 @@ export function BannerSection({ banner }: { banner: Banner }) {
         </div>
       </div>
     </section>
+  );
+}
+
+const TRUST_PANELS = [
+  { key: "quality", titleKey: "trustQuality", image: "assets/trust/quality.webp", match: /quality|warranty|جودة|ضمان/i },
+  { key: "delivery", titleKey: "trustDelivery", image: "assets/trust/delivery.webp", match: /delivery|cash|توصيل|استلام/i },
+  { key: "returns", titleKey: "trustReturns", image: "assets/trust/returns.webp", match: /return|استرجاع|استبدال/i },
+  { key: "support", titleKey: "trustSupport", image: "assets/trust/support.webp", match: /support|دعم|خدمة/i },
+] as const;
+
+export function TrustTabs({ items }: { items: TrustItem[] }) {
+  const { L, t } = useStore();
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [cycle, setCycle] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const panels = TRUST_PANELS.map((panel) => ({
+    ...panel,
+    benefits: items.filter((item) => panel.match.test(`${item.titleEn} ${item.titleAr}`)),
+  })).filter((panel) => panel.benefits.length);
+  const current = panels[Math.min(active, Math.max(0, panels.length - 1))];
+
+  useEffect(() => {
+    if (paused || panels.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      setActive((value) => (value + 1) % panels.length);
+      setCycle((value) => value + 1);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [active, cycle, paused, panels.length]);
+
+  if (!current) return null;
+  const select = (index: number) => {
+    setActive((index + panels.length) % panels.length);
+    setCycle((value) => value + 1);
+  };
+  return (
+    <div
+      className="trust-tabs"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setPaused(false);
+      }}
+      onTouchStart={(event) => {
+        setPaused(true);
+        touchX.current = event.touches[0].clientX;
+      }}
+      onTouchEnd={(event) => {
+        const start = touchX.current;
+        touchX.current = null;
+        window.setTimeout(() => setPaused(false), 2500);
+        if (start === null) return;
+        const delta = event.changedTouches[0].clientX - start;
+        if (Math.abs(delta) > 48) select(active + (delta < 0 ? 1 : -1));
+      }}
+    >
+      <div className="trust-tablist" role="tablist" aria-label={t("whyAutoZone")}>
+        {panels.map((panel, index) => (
+          <button
+            key={panel.key}
+            type="button"
+            role="tab"
+            aria-selected={index === active}
+            className={`trust-tab ${index === active ? "on" : ""}`}
+            onClick={() => select(index)}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); select(active + 1); }
+              if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); select(active - 1); }
+            }}
+          >
+            <span className="trust-num">{String(index + 1).padStart(2, "0")}</span>
+            <span>{t(panel.titleKey)}</span>
+            {index === active && !paused ? <span key={cycle} className="trust-progress" /> : null}
+          </button>
+        ))}
+      </div>
+      <div className="trust-panel" role="tabpanel" key={current.key}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={assetPath(current.image)} alt="" loading="lazy" />
+        <div className="trust-panel-copy">
+          <span className="trust-panel-num">{String(active + 1).padStart(2, "0")}</span>
+          <h3>{t(current.titleKey)}</h3>
+          {current.benefits.map((item) => (
+            <p key={`${item.titleEn}-${item.descEn}`}>
+              <strong>{L(asRecord(item), "title")}:</strong> {L(asRecord(item), "desc")}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 

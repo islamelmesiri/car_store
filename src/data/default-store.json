@@ -61,20 +61,20 @@
   "banners": [
     {
       "id": "banner-1",
-      "image": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80",
+      "image": "assets/banners/offers.webp",
       "eyebrowEn": "Limited Offers",
       "eyebrowAr": "عروض لفترة محدودة",
       "titleEn": "Up to 35% off selected accessories",
       "titleAr": "خصم حتى 35% على إكسسوارات مختارة",
       "ctaEn": "Shop Offers",
       "ctaAr": "تسوق العروض",
-      "link": "#/offers",
+      "link": "/offers",
       "hidden": false,
       "order": 1
     },
     {
       "id": "banner-2",
-      "image": "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1600&q=80",
+      "image": "assets/banners/help.webp",
       "eyebrowEn": "Need Help Choosing?",
       "eyebrowAr": "محتاج مساعدة في الاختيار؟",
       "titleEn": "Talk to us on WhatsApp",

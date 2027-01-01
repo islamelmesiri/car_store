@@ -1,14 +1,5 @@
 "use client";
 
-const TRUST_ICONS = [
-  (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>),
-  (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7z"/></svg>),
-  (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 5 5.5V11c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10V5.5z"/><path d="m9 11.5 2 2 4-4.5"/></svg>),
-  (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1-1 6"/><path d="M3 4v6h6"/></svg>),
-  (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19a4 4 0 0 1-4 3h-2"/></svg>),
-  (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>),
-];
-
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,8 +19,10 @@ import {
   FaqItem,
   FitmentBar,
   ProductGrid,
+  ProductSearch,
   ReviewCard,
   Slider,
+  TrustTabs,
 } from "./ui";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
@@ -339,7 +332,6 @@ export function HomePage() {
         </div>
       </section>
 
-      <FitmentBar />
 
       <section className="section reveal">
         <div className="wrap">
@@ -413,15 +405,7 @@ export function HomePage() {
               <h2>{L(homeTexts, "trustTitle")}</h2>
             </div>
           </div>
-          <div className="grid g-trust">
-            {store.trust.map((item, index) => (
-              <div className="trust" key={`${item.titleEn}-${index}`}>
-                <div className="ic" aria-hidden="true">{TRUST_ICONS[index % TRUST_ICONS.length]}</div>
-                <h3>{L(asRecord(item), "title")}</h3>
-                <p className="muted">{L(asRecord(item), "desc")}</p>
-              </div>
-            ))}
-          </div>
+          <TrustTabs items={store.trust} />
         </div>
       </section>
 
@@ -551,6 +535,7 @@ function ListingDiscovery({
   parentSlug = "",
   activeSubcategorySlug = "",
   searchPlaceholderKey = "searchInCollection",
+  searchScopeLabel,
   defaultSort = "featured",
 }: {
   baseList: Product[];
@@ -558,9 +543,11 @@ function ListingDiscovery({
   parentSlug?: string;
   activeSubcategorySlug?: string;
   searchPlaceholderKey?: TranslationKey;
+  searchScopeLabel?: string;
   defaultSort?: SortValue;
 }) {
   const { L, brandName, categoryName, fitment, isAr, setFitment, t, waLink } = useStore();
+  const router = useRouter();
   const linkMode = Boolean(activeSubcategorySlug);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortValue>(defaultSort);
@@ -603,6 +590,14 @@ function ListingDiscovery({
     setSelectedSubcategory("");
     setFitment({});
     resetPage();
+  };
+  const goShopAll = () => {
+    setFitment({});
+    router.push("/shop");
+  };
+  const goShopOffers = () => {
+    setFitment({});
+    router.push("/offers");
   };
   const waHref = waLink(
     isAr
@@ -718,12 +713,17 @@ function ListingDiscovery({
       ) : null}
       <FitmentBar mode="filter" compact onApply={resetPage} />
       <div className={`listing-toolbar smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
-        <input
+        <ProductSearch
           className="search listing-search"
           placeholder={t(searchPlaceholderKey)}
           value={query}
-          onChange={(event) => { setQuery(event.target.value); resetPage(); }}
-          aria-label={t("search")}
+          onChange={(next) => { setQuery(next); resetPage(); }}
+          scopeProducts={baseList.filter(
+            (product) =>
+              productFitsCar(product, fitment) &&
+              (!activeSub || product.subcategory === activeSub),
+          )}
+          scopeLabel={searchScopeLabel}
         />
         <SortSelect value={sort} onChange={(v) => { setSort(v); resetPage(); }} />
         <p className="listing-count" aria-live="polite">
@@ -782,24 +782,25 @@ function ListingDiscovery({
             <div className="empty-actions">
               {fitment.brand ? (
                 <>
-                  <button className="btn" type="button" onClick={() => { setFitment({}); resetPage(); }}>
-                    {t("clearCar")}
+                  <button className="btn" type="button" onClick={goShopAll}>
+                    {t("shopAllProducts")}
                   </button>
-                  {fitment.model || fitment.year ? (
-                    <button className="btn ghost" type="button" onClick={() => { setFitment({ brand: fitment.brand }); resetPage(); }}>
-                      {t("tryAllModels")}
+                  <button className="btn ghost" type="button" onClick={goShopOffers}>
+                    {t("shopOffers")}
+                  </button>
+                </>
+              ) : (
+                <>
+                  {hasActiveFilters ? (
+                    <button className="btn ghost" type="button" onClick={clearAll}>
+                      {t("clearAllFilters")}
                     </button>
                   ) : null}
+                  <a className="btn ghost" href={waHref} target="_blank" rel="noreferrer">
+                    {t("confirmFitWa")}
+                  </a>
                 </>
-              ) : null}
-              {hasActiveFilters ? (
-                <button className="btn ghost" type="button" onClick={clearAll}>
-                  {t("clearAllFilters")}
-                </button>
-              ) : null}
-              <a className="btn ghost" href={waHref} target="_blank" rel="noreferrer">
-                {t("confirmFitWa")}
-              </a>
+              )}
             </div>
           </div>
         )}
@@ -832,7 +833,7 @@ export function ShopPage({
   initialYear?: string;
   initialCategory?: string;
 }) {
-  const { L, brandName, categories, subcategories, categoryName, fitment, money, products, setFitment, store, t } = useStore();
+  const { L, brandName, categories, subcategories, categoryName, fitment, isAr, money, products, setFitment, store, t } = useStore();
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
 
@@ -870,6 +871,19 @@ export function ShopPage({
     document.body.classList.toggle("no-scroll", filtersOpen);
     return () => document.body.classList.remove("no-scroll");
   }, [filtersOpen]);
+
+  const suggestionScope = useMemo(
+    () =>
+      products.filter(
+        (product) =>
+          productFitsCar(product, fitment) &&
+          (selectedCategories.size === 0 || selectedCategories.has(product.category)) &&
+          (selectedSubcategories.size === 0 || selectedSubcategories.has(product.subcategory || "")) &&
+          (!inStockOnly || product.stock > 0) &&
+          (!maxPriceValue || product.price <= maxPriceValue),
+      ),
+    [fitment, inStockOnly, maxPriceValue, products, selectedCategories, selectedSubcategories],
+  );
 
   const filtered = useMemo(() => {
     const list = products.filter(
@@ -914,6 +928,22 @@ export function ShopPage({
     setFitment({});
     setVisibleCount(24);
     router.replace("/shop");
+  };
+
+  const goShopAll = () => {
+    setQuery("");
+    setSelectedCategories(new Set());
+    setSelectedSubcategories(new Set());
+    setInStockOnly(false);
+    setMaxPriceValue(0);
+    setSort("featured");
+    setFitment({});
+    setVisibleCount(24);
+    router.push("/shop");
+  };
+  const goShopOffers = () => {
+    setFitment({});
+    router.push("/offers");
   };
 
   const toggleSetValue = (
@@ -1038,12 +1068,13 @@ export function ShopPage({
         </aside>
         <div>
           <div className={`shop-top smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
-            <input
+            <ProductSearch
               className="search"
               placeholder={t("searchPh")}
               value={query}
-              onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }}
-              aria-label={t("search")}
+              onChange={(next) => { setQuery(next); setVisibleCount(24); }}
+              scopeProducts={suggestionScope}
+              scopeLabel={isAr ? "الاقتراحات من كل المنتجات المناسبة لفلاترك" : "Suggestions match your current filters"}
             />
             <button className="btn ghost filters-btn" onClick={() => setFiltersOpen(true)}>
               {t("filters")}
@@ -1098,12 +1129,27 @@ export function ShopPage({
               ) : null}
             </>
           ) : (
-            <EmptyState
-              title={t("noResults")}
-              hint={t("noResultsHint")}
-              ctaText={t("clearFilters")}
-              onCta={clearFilters}
-            />
+            fitment.brand ? (
+              <div className="empty listing-empty">
+                <h3>{t("noFitResults")}</h3>
+                <p className="muted">{t("noFitHint")}</p>
+                <div className="empty-actions">
+                  <button className="btn" type="button" onClick={goShopAll}>
+                    {t("shopAllProducts")}
+                  </button>
+                  <button className="btn ghost" type="button" onClick={goShopOffers}>
+                    {t("shopOffers")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <EmptyState
+                title={t("noResults")}
+                hint={t("noResultsHint")}
+                ctaText={t("clearFilters")}
+                onCta={clearFilters}
+              />
+            )
           )}
         </div>
       </div>
@@ -1134,7 +1180,7 @@ export function ShopPage({
 }
 
 export function BrandPage({ slug }: { slug: string }) {
-  const { L, brandBySlug, categoryName, fitment, isAr, products, store, t, waLink } = useStore();
+  const { L, brandBySlug, categoryName, fitment, isAr, products, setFitment, store, t } = useStore();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortValue>("featured");
   const router = useRouter();
@@ -1203,12 +1249,13 @@ export function BrandPage({ slug }: { slug: string }) {
       </div>
       <FitmentBar initialBrand={slug} mode="filter" compact onApply={applyCar} />
       <div className={`listing-toolbar smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
-        <input
+        <ProductSearch
           className="search listing-search"
           placeholder={t("searchInCollection")}
           value={query}
-          onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }}
-          aria-label={t("search")}
+          onChange={(next) => { setQuery(next); setVisibleCount(24); }}
+          scopeProducts={carList}
+          scopeLabel={isAr ? `الاقتراحات من منتجات ${L(asRecord(brand), "name")} المناسبة لاختيارك` : `Suggestions from ${L(asRecord(brand), "name")} products for your selection`}
         />
         <SortSelect value={sort} onChange={(v) => { setSort(v); setVisibleCount(24); }} />
         <p className="listing-count" aria-live="polite">{t("resultsCount", { n: list.length })}</p>
@@ -1243,17 +1290,12 @@ export function BrandPage({ slug }: { slug: string }) {
             <h3>{t("noFitResults")}</h3>
             <p className="muted">{t("noFitHint")}</p>
             <div className="empty-actions">
-              <button className="btn" type="button" onClick={() => { setCar({ brand: slug, model: "", year: "" }); setQuery(""); setVisibleCount(24); }}>
-                {t("tryAllModels")}
+              <button className="btn" type="button" onClick={() => { setFitment({}); router.push("/shop"); }}>
+                {t("shopAllProducts")}
               </button>
-              <a
-                className="btn ghost"
-                href={waLink(isAr ? `أهلًا AUTO ZONE، عايز أكد توافق منتج مع عربيتي ${[L(asRecord(brand), "name"), car.model, car.year].filter(Boolean).join(" ")}.` : `Hi AUTO ZONE, I want to confirm fitment for my ${[L(asRecord(brand), "name"), car.model, car.year].filter(Boolean).join(" ")}.`)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t("confirmFitWa")}
-              </a>
+              <button className="btn ghost" type="button" onClick={() => { setFitment({}); router.push("/offers"); }}>
+                {t("shopOffers")}
+              </button>
             </div>
           </div>
         )}
@@ -1263,7 +1305,7 @@ export function BrandPage({ slug }: { slug: string }) {
 }
 
 export function CollectionPage({ slug }: { slug: string }) {
-  const { L, categoryBySlug, subcategories, products, store, t } = useStore();
+  const { L, categoryBySlug, isAr, subcategories, products, store, t } = useStore();
   const category = categoryBySlug(slug);
   const parentSlug = category?.parentSlug || "";
   const childCategories = parentSlug
@@ -1312,6 +1354,7 @@ export function CollectionPage({ slug }: { slug: string }) {
         childCategories={childCategories}
         parentSlug={parentSlug}
         activeSubcategorySlug={parentSlug ? slug : ""}
+        searchScopeLabel={isAr ? `الاقتراحات من ${L(asRecord(category), "name")} بس` : `Suggestions from ${L(asRecord(category), "name")} only`}
       />
     </div>
   );
@@ -1337,7 +1380,7 @@ export function OffersPage() {
           {t("offersDesc")} {t("offersCount", { n: list.length })}
         </p>
       </div>
-      <ListingDiscovery baseList={list} searchPlaceholderKey="searchOffers" defaultSort="discount" />
+      <ListingDiscovery baseList={list} searchPlaceholderKey="searchOffers" searchScopeLabel={isAr ? "الاقتراحات من العروض بس" : "Suggestions from offers only"} defaultSort="discount" />
     </div>
   );
 }

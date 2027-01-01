@@ -184,10 +184,10 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
     addLabel: "إضافة رأي عميل",
     columns: [["image", "السكرين شوت", "img"], ["nameAr", "العميل"], ["productAr", "المنتج/الخدمة"], ["hidden", "الحالة", "state"]],
     fields: [
-      { key: "nameAr", label: "اسم العميل (عربي)", required: true },
-      { key: "name", label: "اسم العميل (إنجليزي)", dir: "ltr" },
-      { key: "productAr", label: "المنتج أو الخدمة (عربي)" },
-      { key: "product", label: "المنتج أو الخدمة (إنجليزي)", dir: "ltr" },
+      { key: "nameAr", label: "اسم العميل (عربي، اختياري، سيبه فاضي للإخفاء)" },
+      { key: "name", label: "اسم العميل (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
+      { key: "productAr", label: "المنتج أو الخدمة (عربي، اختياري، سيبه فاضي للإخفاء)" },
+      { key: "product", label: "المنتج أو الخدمة (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
       { key: "image", label: "صورة سكرين شوت الرأي", type: "image" },
       { key: "hidden", label: "إخفاء من المتجر", type: "checkbox" },
     ],
@@ -311,6 +311,12 @@ function displayValue(field: FieldDef, value: unknown): FieldValue {
   if (field.type === "images") return Array.isArray(value) ? value.join("\n") : String(value ?? "");
   if (field.type === "number") return typeof value === "number" ? value : Number(value || 0);
   return value == null ? "" : String(value);
+}
+
+/** Review captions are optional; dots/spaces typed as filler mean "hide it". */
+function optionalReviewText(value: unknown): string {
+  const text = String(value ?? "").trim();
+  return /^[.\s·•…-]+$/.test(text) ? "" : text;
 }
 
 function convertedValue(field: FieldDef, value: FieldValue): unknown {
@@ -1089,7 +1095,8 @@ function EntityList({
       );
     }
     if (type === "money") return `${Number(item[key]).toLocaleString("ar-EG")} ج.م`;
-    return String(item[key] ?? "—");
+    const text = String(item[key] ?? "").trim();
+    return text && !/^[.\s·•…-]+$/.test(text) ? text : "—";
   };
 
   return (
@@ -1269,6 +1276,12 @@ function EntityForm({
       items.push(item);
     }
     Object.assign(item, converted);
+    if (entity === "reviews") {
+      item.nameAr = optionalReviewText(item.nameAr);
+      item.name = optionalReviewText(item.name);
+      item.productAr = optionalReviewText(item.productAr);
+      item.product = optionalReviewText(item.product);
+    }
     if ("slug" in item && !item.slug) {
       item.slug = slugify(String(item.name || item.nameAr || "")) || item.id;
     }
