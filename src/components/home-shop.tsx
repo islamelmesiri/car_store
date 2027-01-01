@@ -20,7 +20,7 @@ import {
   FitmentBar,
   ProductGrid,
   ProductSearch,
-  ReviewCard,
+  ReviewsMasonry,
   Slider,
   TrustTabs,
 } from "./ui";
@@ -386,11 +386,7 @@ export function HomePage() {
             </div>
           </div>
           {reviews.length ? (
-            <Slider id="reviews" className="reviews-slider">
-              {reviews.map((review) => (
-                <ReviewCard key={review.id} review={review} />
-              ))}
-            </Slider>
+            <ReviewsMasonry reviews={reviews} />
           ) : (
             <EmptyState title={t("noResults")} ctaHref="/shop" ctaText={t("shopAll")} />
           )}

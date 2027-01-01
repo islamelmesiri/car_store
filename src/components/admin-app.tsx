@@ -9,6 +9,7 @@ import {
   fileToDataURL,
   importStoreJSON,
   loadStore,
+  optionalReviewCaption,
   resetStore,
   saveDraft,
   saveStore,
@@ -59,6 +60,7 @@ interface FieldDef {
   label: string;
   type?: FieldType;
   required?: boolean;
+  placeholder?: string;
   dir?: "ltr" | "rtl";
   rows?: number;
   min?: number;
@@ -184,11 +186,29 @@ const ENTITIES: Record<EntityKey, EntityConfig> = {
     addLabel: "إضافة رأي عميل",
     columns: [["image", "السكرين شوت", "img"], ["nameAr", "العميل"], ["productAr", "المنتج/الخدمة"], ["hidden", "الحالة", "state"]],
     fields: [
-      { key: "nameAr", label: "اسم العميل (عربي، اختياري، سيبه فاضي للإخفاء)" },
-      { key: "name", label: "اسم العميل (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
-      { key: "productAr", label: "المنتج أو الخدمة (عربي، اختياري، سيبه فاضي للإخفاء)" },
-      { key: "product", label: "المنتج أو الخدمة (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
       { key: "image", label: "صورة سكرين شوت الرأي", type: "image" },
+      {
+        key: "nameAr",
+        label: "اسم العميل بالعربي (اختياري — سيبه فاضي تمامًا للإخفاء)",
+        placeholder: "اختياري، ممكن تسيبه فاضي",
+      },
+      {
+        key: "name",
+        label: "اسم العميل بالإنجليزي (اختياري — سيبه فاضي تمامًا للإخفاء)",
+        placeholder: "Optional — leave empty to hide",
+        dir: "ltr",
+      },
+      {
+        key: "productAr",
+        label: "المنتج أو الخدمة بالعربي (اختياري — سيبه فاضي تمامًا للإخفاء)",
+        placeholder: "اختياري، ممكن تسيبه فاضي",
+      },
+      {
+        key: "product",
+        label: "المنتج أو الخدمة بالإنجليزي (اختياري — سيبه فاضي تمامًا للإخفاء)",
+        placeholder: "Optional — leave empty to hide",
+        dir: "ltr",
+      },
       { key: "hidden", label: "إخفاء من المتجر", type: "checkbox" },
     ],
     blank: () => ({ id: "", name: "", nameAr: "", product: "", productAr: "", image: "", hidden: false }),
@@ -311,12 +331,6 @@ function displayValue(field: FieldDef, value: unknown): FieldValue {
   if (field.type === "images") return Array.isArray(value) ? value.join("\n") : String(value ?? "");
   if (field.type === "number") return typeof value === "number" ? value : Number(value || 0);
   return value == null ? "" : String(value);
-}
-
-/** Review captions are optional; dots/spaces typed as filler mean "hide it". */
-function optionalReviewText(value: unknown): string {
-  const text = String(value ?? "").trim();
-  return /^[.\s·•…-]+$/.test(text) ? "" : text;
 }
 
 function convertedValue(field: FieldDef, value: FieldValue): unknown {
@@ -488,7 +502,12 @@ function AdminField({
   return (
     <div>
       <label>{label}</label>
-      <input value={String(value)} dir={field.dir} onChange={(e) => onChange(e.target.value)} />
+      <input
+        value={String(value)}
+        dir={field.dir}
+        placeholder={field.placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
     </div>
   );
 }
@@ -596,8 +615,16 @@ function AdminPanel() {
   const publish = async () => {
     setPublishing(true);
     try {
-      if (isSupabaseConfigured) await publishStoreToSupabase(db);
-      saveStore(db);
+      const cleanDb = cloneStore(db);
+      for (const review of cleanDb.reviews || []) {
+        review.name = optionalReviewCaption(review.name);
+        review.nameAr = optionalReviewCaption(review.nameAr);
+        review.product = optionalReviewCaption(review.product);
+        review.productAr = optionalReviewCaption(review.productAr);
+      }
+      if (isSupabaseConfigured) await publishStoreToSupabase(cleanDb);
+      setDb(cleanDb);
+      saveStore(cleanDb);
       refreshStore();
       setDirty(false);
       showToast(
@@ -1027,8 +1054,13 @@ function EntityList({
   const config = ENTITIES[entity];
   const items = sortedItems(db, entity);
   const filtered = items.filter((item) =>
-    String(item.nameAr || item.name || item.qAr || item.titleAr || "")
-      .toLowerCase()
+    String(
+      optionalReviewCaption(item.nameAr) ||
+        optionalReviewCaption(item.name) ||
+        item.qAr ||
+        item.titleAr ||
+        "",
+    ).toLowerCase()
       .includes(query.toLowerCase()),
   );
 
@@ -1061,7 +1093,11 @@ function EntityList({
 
   const deleteItem = (id: string) => {
     const item = items.find((candidate) => candidate.id === id);
-    const name = String(item?.nameAr || item?.name || item?.qAr || item?.titleAr || "");
+    const name =
+      optionalReviewCaption(item?.nameAr) ||
+      optionalReviewCaption(item?.name) ||
+      String(item?.qAr || item?.titleAr || "") ||
+      (entity === "reviews" ? "رأي عميل" : "");
     if (window.confirm(`متأكد إنك عايز تحذف «${name}»؟ تقدر تخفيه بدل الحذف.`)) {
       replaceItems((db[entity] as unknown as AdminItem[]).filter((candidate) => candidate.id !== id));
       showToast("اتحذف (بعد النشر يختفي من المتجر)");
@@ -1095,8 +1131,9 @@ function EntityList({
       );
     }
     if (type === "money") return `${Number(item[key]).toLocaleString("ar-EG")} ج.م`;
-    const text = String(item[key] ?? "").trim();
-    return text && !/^[.\s·•…-]+$/.test(text) ? text : "—";
+    const text =
+      entity === "reviews" ? optionalReviewCaption(item[key]) : String(item[key] ?? "").trim();
+    return text || "—";
   };
 
   return (
@@ -1196,6 +1233,12 @@ function EntityForm({
     : undefined;
   const initialItem = useMemo<AdminItem>(() => {
     const item = existing ? structuredClone(existing) : config.blank(db);
+    if (entity === "reviews") {
+      item.name = optionalReviewCaption(item.name);
+      item.nameAr = optionalReviewCaption(item.nameAr);
+      item.product = optionalReviewCaption(item.product);
+      item.productAr = optionalReviewCaption(item.productAr);
+    }
     if (entity === "products") {
       const fitment = (item.fitment || {}) as Record<string, unknown>;
       item.yearFrom = fitment.yearFrom;
@@ -1234,9 +1277,12 @@ function EntityForm({
   const [specs, setSpecs] = useState<ProductSpec[]>(() =>
     Array.isArray(initialItem.specs) ? structuredClone(initialItem.specs as ProductSpec[]) : [],
   );
-  const title = existing
-    ? `تعديل: ${String(existing.nameAr || existing.name || existing.qAr || existing.titleAr || "")}`
-    : config.addLabel;
+  const existingTitle =
+    optionalReviewCaption(existing?.nameAr) ||
+    optionalReviewCaption(existing?.name) ||
+    String(existing?.qAr || existing?.titleAr || "") ||
+    (entity === "reviews" ? "رأي عميل" : "");
+  const title = existing ? `تعديل: ${existingTitle}` : config.addLabel;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -1277,10 +1323,10 @@ function EntityForm({
     }
     Object.assign(item, converted);
     if (entity === "reviews") {
-      item.nameAr = optionalReviewText(item.nameAr);
-      item.name = optionalReviewText(item.name);
-      item.productAr = optionalReviewText(item.productAr);
-      item.product = optionalReviewText(item.product);
+      item.nameAr = optionalReviewCaption(item.nameAr);
+      item.name = optionalReviewCaption(item.name);
+      item.productAr = optionalReviewCaption(item.productAr);
+      item.product = optionalReviewCaption(item.product);
     }
     if ("slug" in item && !item.slug) {
       item.slug = slugify(String(item.name || item.nameAr || "")) || item.id;

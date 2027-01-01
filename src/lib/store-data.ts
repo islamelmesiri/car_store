@@ -91,6 +91,15 @@ export function fileToDataURL(file: File, maxSize = 1200): Promise<string> {
   });
 }
 
+/**
+ * Review name/product captions are optional. Empty values and dot-only
+ * filler saved by older admin versions both mean "show no caption".
+ */
+export function optionalReviewCaption(value: unknown): string {
+  const text = String(value ?? "").trim();
+  return /^[.\s·•…-]+$/.test(text) ? "" : text;
+}
+
 export function visible<T extends { hidden?: boolean; order?: number }>(items: T[] | undefined): T[] {
   return (items || []).filter((item) => !item.hidden).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
 }
@@ -431,6 +440,15 @@ export function normalizeStore(store: StoreData): StoreData {
     // hidden (for example Sahler Skoda Octavia) stays in admin but must not
     // appear in the storefront until a visible fitment line is restored.
     if (sourceEntries.length && !fit.entries.length) product.hidden = true;
+  }
+
+  // Normalize old review filler at the data boundary so dots cannot return
+  // through local storage, import, preview, or a remote Supabase copy.
+  for (const review of store.reviews || []) {
+    review.name = optionalReviewCaption(review.name);
+    review.nameAr = optionalReviewCaption(review.nameAr);
+    review.product = optionalReviewCaption(review.product);
+    review.productAr = optionalReviewCaption(review.productAr);
   }
 
   if ((store.version || 0) < defaults.version) store.version = defaults.version;

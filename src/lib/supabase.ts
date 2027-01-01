@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
-import { cloneStore, deepMerge, normalizeStore } from "./store-data";
+import { cloneStore, deepMerge, normalizeStore, optionalReviewCaption } from "./store-data";
 import type { StoreData } from "@/types/store";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -56,7 +56,16 @@ export async function fetchStoreFromSupabase(options?: {
 
 export async function publishStoreToSupabase(store: StoreData): Promise<void> {
   const supabase = requireSupabase();
-  const { error } = await supabase.rpc("publish_storefront", { p_store: store });
+  // Publish a sanitized copy: optional review captions stay truly empty in
+  // Supabase instead of preserving dot filler from an older draft.
+  const payload = cloneStore(store);
+  for (const review of payload.reviews || []) {
+    review.name = optionalReviewCaption(review.name);
+    review.nameAr = optionalReviewCaption(review.nameAr);
+    review.product = optionalReviewCaption(review.product);
+    review.productAr = optionalReviewCaption(review.productAr);
+  }
+  const { error } = await supabase.rpc("publish_storefront", { p_store: payload });
   if (error) throw error;
 }
 
