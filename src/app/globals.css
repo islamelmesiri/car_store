@@ -1576,26 +1576,75 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
 }
 @media(prefers-reduced-motion:reduce){.trust-progress{display:none}}
 
-/* Customer reviews: WhatsApp screenshots only, equal-sized cards.
-   Desktop 4 per row, tablet 2, mobile 1. Square frames suit the current
-   near-square screenshots; contain on a WhatsApp-dark backing avoids
-   cropping chat text or distorting the image. */
-.reviews-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.reviews-grid .review-card{
-  aspect-ratio:1/1;height:auto;border-radius:14px;overflow:hidden;
-  background:#0b141a;border:1px solid var(--line2);
+/* Customer reviews, editorial split: copy, one large featured WhatsApp
+   screenshot, thumbnail strip beside it. The frame adapts to the current
+   near-square/wide screenshots (no forced phone frame); contain on a
+   WhatsApp-dark backing avoids cropping chat text or distorting it, and
+   the charcoal frame separates the dark screenshot from the page. */
+.reviews-showcase{
+  display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,560px) 96px;justify-content:space-between;
+  gap:28px;align-items:center;
 }
-.reviews-grid .review-img{
-  display:block;width:100%;height:100%;aspect-ratio:auto;
-  object-fit:contain;background:#0b141a;
+.reviews-copy h2{font-size:clamp(28px,4vw,42px);text-transform:uppercase;margin:8px 0 12px}
+.reviews-copy p{color:var(--muted);line-height:1.7;margin:0;max-width:340px}
+.reviews-controls{display:flex;align-items:center;gap:14px;margin-top:26px}
+.reviews-arrow{
+  width:44px;height:44px;border-radius:50%;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line2);color:var(--text);
+  font-size:22px;line-height:1;display:grid;place-items:center;
+  transition:border-color .15s,color .15s;
 }
-.reviews-grid .review-fallback{
+.reviews-arrow:hover{border-color:var(--red);color:var(--red)}
+.reviews-counter{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.reviews-stage{
+  margin:0;aspect-ratio:1/1;max-height:540px;width:100%;
+  border-radius:18px;overflow:hidden;position:relative;
+  background:linear-gradient(160deg,#171a1f,#0b141a 55%);
+  border:1px solid var(--line2);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+  animation:reviews-in .35s ease;
+}
+.reviews-stage::before{
+  content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;
+  background:var(--red);z-index:1;
+}
+.reviews-stage img{display:block;width:100%;height:100%;object-fit:contain}
+.reviews-stage .review-fallback{
   display:grid;place-items:center;width:100%;height:100%;
-  color:var(--muted);font-size:28px;
+  color:var(--muted);font-size:32px;
 }
+@keyframes reviews-in{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+.reviews-thumbs{
+  display:flex;flex-direction:column;gap:12px;
+  max-height:520px;overflow-y:auto;scroll-snap-type:y proximity;
+  scrollbar-width:none;padding:2px;
+}
+.reviews-thumbs::-webkit-scrollbar{display:none}
+.reviews-thumb{
+  flex:0 0 auto;width:92px;height:76px;padding:0;cursor:pointer;
+  border-radius:12px;overflow:hidden;scroll-snap-align:start;
+  background:#0b141a;border:2px solid var(--line2);opacity:.55;
+  display:grid;place-items:center;color:var(--muted);
+  transition:opacity .15s,border-color .15s;
+}
+.reviews-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.reviews-thumb:hover{opacity:.85}
+.reviews-thumb.on{opacity:1;border-color:var(--red)}
 @media(max-width:1024px){
-  .reviews-grid{grid-template-columns:repeat(2,1fr);gap:16px}
+  .reviews-showcase{grid-template-columns:minmax(200px,.75fr) minmax(0,1.5fr);gap:22px}
+  .reviews-thumbs{
+    grid-column:2;flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x proximity;
+  }
+  .reviews-thumb{width:84px;height:68px}
+  .reviews-stage{max-height:460px}
 }
 @media(max-width:640px){
-  .reviews-grid{grid-template-columns:1fr;gap:14px}
+  .reviews-showcase{grid-template-columns:1fr;gap:18px}
+  .reviews-copy h2{font-size:24px}
+  .reviews-controls{margin-top:16px}
+  .reviews-stage{max-height:380px;border-radius:16px}
+  .reviews-thumbs{grid-column:auto;gap:10px}
+  .reviews-thumb{width:72px;height:60px;border-radius:10px}
 }
+@media(prefers-reduced-motion:reduce){.reviews-stage{animation:none}}

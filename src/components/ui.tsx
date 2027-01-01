@@ -1007,16 +1007,144 @@ export function ReviewCard({ review }: { review: Review }) {
 }
 
 /**
- * Customer reviews: WhatsApp screenshots only, in a clean equal-sized grid.
- * Desktop four per row, tablet two, mobile one. No names, products, stars
- * or captions are rendered, whatever older data may still contain.
+ * Customer reviews, editorial split: heading copy on one side, one large
+ * featured WhatsApp screenshot in a refined frame, and a thumbnail strip
+ * beside it (vertical on desktop, horizontal on tablet/mobile).
+ * Screenshots only — no names, products, stars or captions are rendered,
+ * whatever older data may still contain. Every published review stays
+ * reachable through the thumbnails and arrows.
  */
-export function ReviewsGrid({ reviews }: { reviews: Review[] }) {
+export function ReviewsShowcase({
+  reviews,
+  eyebrow,
+  title,
+}: {
+  reviews: Review[];
+  eyebrow: string;
+  title: string;
+}) {
+  const { isAr, t } = useStore();
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [failed, setFailed] = useState<Record<string, boolean>>({});
+  const thumbsRef = useRef<HTMLDivElement>(null);
+  const count = reviews.length;
+  const index = count ? Math.min(active, count - 1) : 0;
+  const current = reviews[index];
+  const image = current ? assetPath(current.image) : "";
+
+  const go = (next: number) => {
+    if (!count) return;
+    setActive(((next % count) + count) % count);
+  };
+
+  // Gentle auto-advance; pauses on hover/focus/touch and never runs
+  // under prefers-reduced-motion.
+  useEffect(() => {
+    if (count <= 1 || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setActive((value) => (value + 1) % count);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [count, paused]);
+
+  // Keep the selected thumbnail visible inside its strip.
+  useEffect(() => {
+    const strip = thumbsRef.current;
+    const thumb = strip?.children[index] as HTMLElement | undefined;
+    thumb?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [index]);
+
+  if (!current) return null;
+
   return (
-    <div className="reviews-grid">
-      {reviews.map((review) => (
-        <ReviewCard key={review.id} review={review} />
-      ))}
+    <div
+      className="reviews-showcase"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="reviews-copy">
+        <span className="eyebrow">{eyebrow}</span>
+        <h2>{title}</h2>
+        <p>
+          {isAr
+            ? "رسائل حقيقية من عملائنا على واتساب، زي ما وصلتنا بالظبط."
+            : "Real WhatsApp messages from our customers, exactly as they reached us."}
+        </p>
+        {count > 1 ? (
+          <div className="reviews-controls">
+            <button
+              type="button"
+              className="reviews-arrow"
+              onClick={() => go(index - 1)}
+              aria-label={t("prev")}
+            >
+              {isAr ? "›" : "‹"}
+            </button>
+            <span className="reviews-counter" dir="ltr" aria-live="polite">
+              {index + 1} / {count}
+            </span>
+            <button
+              type="button"
+              className="reviews-arrow"
+              onClick={() => go(index + 1)}
+              aria-label={t("next")}
+            >
+              {isAr ? "‹" : "›"}
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      <figure className="reviews-stage" key={current.id}>
+        {image && !failed[current.id] ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={image}
+            alt={isAr ? "سكرين شوت رأي عميل" : "Customer review screenshot"}
+            onError={() => setFailed((value) => ({ ...value, [current.id]: true }))}
+          />
+        ) : (
+          <span className="review-fallback" aria-hidden="true">💬</span>
+        )}
+      </figure>
+
+      {count > 1 ? (
+        <div className="reviews-thumbs" ref={thumbsRef} role="tablist" aria-label={title}>
+          {reviews.map((review, thumbIndex) => {
+            const thumb = assetPath(review.image);
+            return (
+              <button
+                key={review.id}
+                type="button"
+                role="tab"
+                aria-selected={thumbIndex === index}
+                aria-label={`${isAr ? "رأي" : "Review"} ${thumbIndex + 1}`}
+                className={`reviews-thumb ${thumbIndex === index ? "on" : ""}`}
+                onClick={() => go(thumbIndex)}
+              >
+                {thumb && !failed[review.id] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={thumb}
+                    alt=""
+                    loading="lazy"
+                    onError={() =>
+                      setFailed((value) => ({ ...value, [review.id]: true }))
+                    }
+                  />
+                ) : (
+                  <span aria-hidden="true">💬</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }

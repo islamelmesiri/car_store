@@ -20,7 +20,7 @@ import {
   FitmentBar,
   ProductGrid,
   ProductSearch,
-  ReviewsGrid,
+  ReviewsShowcase,
   Slider,
   TrustTabs,
 } from "./ui";
@@ -379,14 +379,12 @@ export function HomePage() {
 
       <section className="section reveal">
         <div className="wrap">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">{L(homeTexts, "reviewsEyebrow")}</span>
-              <h2>{L(homeTexts, "reviewsTitle")}</h2>
-            </div>
-          </div>
           {reviews.length ? (
-            <ReviewsGrid reviews={reviews} />
+            <ReviewsShowcase
+              reviews={reviews}
+              eyebrow={L(homeTexts, "reviewsEyebrow")}
+              title={L(homeTexts, "reviewsTitle")}
+            />
           ) : (
             <EmptyState title={t("noResults")} ctaHref="/shop" ctaText={t("shopAll")} />
           )}
