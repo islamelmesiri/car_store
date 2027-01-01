@@ -20,7 +20,7 @@ import {
   FitmentBar,
   ProductGrid,
   ProductSearch,
-  ReviewsMasonry,
+  ReviewsGrid,
   Slider,
   TrustTabs,
 } from "./ui";
@@ -386,7 +386,7 @@ export function HomePage() {
             </div>
           </div>
           {reviews.length ? (
-            <ReviewsMasonry reviews={reviews} />
+            <ReviewsGrid reviews={reviews} />
           ) : (
             <EmptyState title={t("noResults")} ctaHref="/shop" ctaText={t("shopAll")} />
           )}

@@ -1576,41 +1576,26 @@ a.icon-btn{display:inline-grid;place-items:center;text-decoration:none}
 }
 @media(prefers-reduced-motion:reduce){.trust-progress{display:none}}
 
-/* Adaptive reviews masonry: the tallest screenshot leads the first column
-   (right in RTL, left in LTR) with a capped height; shorter screenshots
-   stack beside it instead of forcing one giant slider card height. */
-.reviews-masonry{display:flex;align-items:flex-start;gap:16px}
-.reviews-column{display:flex;flex:1 1 0;min-width:0;flex-direction:column;gap:16px}
-.reviews-masonry .review-card{height:auto;flex:none}
-.reviews-masonry .review-img{
-  display:block;width:100%;aspect-ratio:auto;background:#0b141a;
+/* Customer reviews: WhatsApp screenshots only, equal-sized cards.
+   Desktop 4 per row, tablet 2, mobile 1. Square frames suit the current
+   near-square screenshots; contain on a WhatsApp-dark backing avoids
+   cropping chat text or distorting the image. */
+.reviews-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.reviews-grid .review-card{
+  aspect-ratio:1/1;height:auto;border-radius:14px;overflow:hidden;
+  background:#0b141a;border:1px solid var(--line2);
 }
-.reviews-masonry .review-img img{
-  display:block;width:100%;height:auto;max-height:400px;object-fit:contain;
+.reviews-grid .review-img{
+  display:block;width:100%;height:100%;aspect-ratio:auto;
+  object-fit:contain;background:#0b141a;
 }
-.reviews-masonry .review-card-featured .review-img img{max-height:540px}
-.reviews-masonry .review-fallback{min-height:220px}
-.reviews-masonry .review-meta{padding:10px 13px 12px;gap:0;line-height:1.4}
-.reviews-masonry .review-meta b{font-size:14px}
-.reviews-masonry .review-meta span{font-size:12.5px}
-.reviews-more{display:flex;justify-content:center;margin-top:18px}
-@media(max-width:1100px){
-  .reviews-masonry .review-img img{max-height:360px}
-  .reviews-masonry .review-card-featured .review-img img{max-height:470px}
+.reviews-grid .review-fallback{
+  display:grid;place-items:center;width:100%;height:100%;
+  color:var(--muted);font-size:28px;
 }
-@media(max-width:680px){
-  .reviews-masonry{gap:12px}
-  .reviews-column{gap:12px}
-  .reviews-masonry .review-img img{max-height:300px}
-  .reviews-masonry .review-card-featured .review-img img{max-height:380px}
-  .reviews-masonry .review-fallback{min-height:170px}
-  .reviews-masonry .review-meta{padding:8px 10px 10px}
-  .reviews-masonry .review-meta b{font-size:13px}
-  .reviews-masonry .review-meta span{font-size:12px}
+@media(max-width:1024px){
+  .reviews-grid{grid-template-columns:repeat(2,1fr);gap:16px}
 }
-@media(max-width:380px){
-  .reviews-masonry{gap:10px}
-  .reviews-column{gap:10px}
-  .reviews-masonry .review-img img{max-height:280px}
-  .reviews-masonry .review-card-featured .review-img img{max-height:350px}
+@media(max-width:640px){
+  .reviews-grid{grid-template-columns:1fr;gap:14px}
 }

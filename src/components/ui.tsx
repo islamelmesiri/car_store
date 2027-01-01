@@ -17,7 +17,6 @@ import {
   assetPath,
   discount,
   normalizeSearch,
-  optionalReviewCaption,
   productFitsCar,
   productMatchesQuery,
   routePath,
@@ -986,233 +985,38 @@ export function BrandCard({ brand }: { brand: Brand }) {
   );
 }
 
-export function ReviewCard({
-  review,
-  featured = false,
-  onRatio,
-}: {
-  review: Review;
-  featured?: boolean;
-  onRatio?: (id: string, ratio: number) => void;
-}) {
-  const { L, isAr, setLightbox } = useStore();
+export function ReviewCard({ review }: { review: Review }) {
+  const { isAr } = useStore();
   const [failed, setFailed] = useState(false);
-  // Captions are optional in every language. Clean each localized value
-  // before the language fallback so old dot filler can never reappear.
-  const cleanLocalized = (field: "name" | "product") => {
-    const localizedValue = optionalReviewCaption(L(asRecord(review), field));
-    if (localizedValue) return localizedValue;
-    return optionalReviewCaption(review[field]) || optionalReviewCaption(review[`${field}Ar`]);
-  };
-  const name = cleanLocalized("name");
-  const product = cleanLocalized("product");
   const image = assetPath(review.image);
-  const label = name || product || (isAr ? "رأي عميل" : "Customer review");
   return (
-    <article className={`review-card${featured ? " review-card-featured" : ""}`}>
-      <button
-        type="button"
-        className="review-img"
-        onClick={() => image && setLightbox({ src: image, alt: label })}
-        aria-label={label}
-      >
-        {image && !failed ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={image}
-            alt={`${isAr ? "سكرين شوت رأي" : "Review screenshot"}${name ? ` ${name}` : ""}`}
-            loading="lazy"
-            onLoad={(event) => {
-              const img = event.currentTarget;
-              if (img.naturalWidth && img.naturalHeight) {
-                onRatio?.(review.id, img.naturalWidth / img.naturalHeight);
-              }
-            }}
-            onError={() => setFailed(true)}
-          />
-        ) : (
-          <span className="review-fallback">
-            💬
-            {name ? (
-              <>
-                <br />
-                {name}
-              </>
-            ) : null}
-          </span>
-        )}
-      </button>
-      {name || product ? (
-        <div className="review-meta">
-          {name ? <b>{name}</b> : null}
-          {product ? <span className="muted">{product}</span> : null}
-        </div>
-      ) : null}
+    <article className="review-card">
+      {image && !failed ? (
+        <img
+          className="review-img"
+          src={image}
+          alt={isAr ? "سكرين شوت رأي عميل" : "Customer review screenshot"}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="review-fallback" aria-hidden="true">💬</span>
+      )}
     </article>
   );
 }
 
 /**
- * Adaptive review masonry. The most vertical screenshot becomes the featured
- * first column (right in Arabic, left in English); shorter screenshots stack
- * in the neighbouring columns. Distribution is recalculated from each
- * image's real aspect ratio, while admin order remains the tie-breaker.
+ * Customer reviews: WhatsApp screenshots only, in a clean equal-sized grid.
+ * Desktop four per row, tablet two, mobile one. No names, products, stars
+ * or captions are rendered, whatever older data may still contain.
  */
-export function ReviewsMasonry({ reviews }: { reviews: Review[] }) {
-  const { isAr } = useStore();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = useState(0);
-  const [ratios, setRatios] = useState<Record<string, number>>({});
-  const [expanded, setExpanded] = useState(false);
-
-  useEffect(() => {
-    const node = containerRef.current;
-    if (!node) return;
-    const update = () => setContainerWidth(node.clientWidth);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  // Measure screenshots even before their lazy <img> enters the viewport, so
-  // the featured/column choice is based on real dimensions, not upload order.
-  useEffect(() => {
-    let cancelled = false;
-    for (const review of reviews) {
-      const src = assetPath(review.image);
-      if (!src || ratios[review.id]) continue;
-      const probe = new window.Image();
-      probe.onload = () => {
-        if (!cancelled && probe.naturalWidth && probe.naturalHeight) {
-          const ratio = probe.naturalWidth / probe.naturalHeight;
-          setRatios((current) =>
-            current[review.id] === ratio ? current : { ...current, [review.id]: ratio },
-          );
-        }
-      };
-      probe.src = src;
-    }
-    return () => {
-      cancelled = true;
-    };
-    // ratios is intentionally read as a cache; new reviews retrigger via reviews.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reviews]);
-
-  const viewportColumns = containerWidth >= 980 ? 4 : containerWidth >= 680 ? 3 : 2;
-  const columnsCount = Math.max(1, Math.min(viewportColumns, reviews.length || 1));
-  const initialCount = viewportColumns === 4 ? 6 : 5;
-  const ratioOf = (review: Review) => ratios[review.id] || 0.8;
-  const sortedByTallness = [...reviews].sort(
-    (a, b) => ratioOf(a) - ratioOf(b) || (a.order || 0) - (b.order || 0),
-  );
-  const tallest = sortedByTallness[0];
-  const medianRatio = sortedByTallness.length
-    ? ratioOf(sortedByTallness[Math.floor(sortedByTallness.length / 2)])
-    : 0.8;
-  const hasFeatured =
-    reviews.length >= 3 && tallest && ratioOf(tallest) < Math.min(0.78, medianRatio * 0.86);
-
-  const visibleReviews = useMemo(() => {
-    if (expanded || reviews.length <= initialCount) return reviews;
-    if (!hasFeatured || !tallest) return reviews.slice(0, initialCount);
-    return [tallest, ...reviews.filter((review) => review.id !== tallest.id)].slice(
-      0,
-      initialCount,
-    );
-  }, [expanded, hasFeatured, initialCount, reviews, tallest]);
-
-  const columns = useMemo(() => {
-    const result: Review[][] = Array.from({ length: columnsCount }, () => []);
-    const heights = Array.from({ length: columnsCount }, () => 0);
-    const columnWidth = Math.max(150, (containerWidth || 960) / columnsCount);
-    const maxImageHeight = columnsCount === 4 ? 400 : columnsCount === 3 ? 360 : 300;
-    const featuredMaxImageHeight = columnsCount === 4 ? 540 : columnsCount === 3 ? 470 : 380;
-    const estimate = (review: Review, featured = false) => {
-      const imageHeight = Math.min(
-        columnWidth / Math.max(0.25, ratioOf(review)),
-        featured ? featuredMaxImageHeight : maxImageHeight,
-      );
-      const hasCaption = Boolean(
-        optionalReviewCaption(review.name) ||
-          optionalReviewCaption(review.nameAr) ||
-          optionalReviewCaption(review.product) ||
-          optionalReviewCaption(review.productAr),
-      );
-      return imageHeight + (hasCaption ? 52 : 0) + 16;
-    };
-
-    const rest = [...visibleReviews];
-    if (hasFeatured && tallest && rest.some((review) => review.id === tallest.id)) {
-      result[0].push(tallest);
-      heights[0] += estimate(tallest, true);
-      rest.splice(rest.findIndex((review) => review.id === tallest.id), 1);
-    }
-    // Pack taller screenshots first (admin order breaks ties), then restore
-    // admin order inside each column. This avoids one column growing far
-    // beyond the featured column when a tall image arrives late in the list.
-    rest.sort(
-      (a, b) => estimate(b) - estimate(a) || (a.order || 0) - (b.order || 0),
-    );
-    for (const review of rest) {
-      let target = 0;
-      for (let index = 1; index < heights.length; index += 1) {
-        if (heights[index] < heights[target]) target = index;
-      }
-      result[target].push(review);
-      heights[target] += estimate(review);
-    }
-    for (const column of result) {
-      column.sort((a, b) => {
-        if (hasFeatured && tallest && a.id === tallest.id) return -1;
-        if (hasFeatured && tallest && b.id === tallest.id) return 1;
-        return (a.order || 0) - (b.order || 0);
-      });
-    }
-    return result;
-    // ratioOf reads the ratios state captured by this render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columnsCount, containerWidth, hasFeatured, ratios, tallest, visibleReviews]);
-
-  const recordRatio = (id: string, ratio: number) => {
-    setRatios((current) => (current[id] === ratio ? current : { ...current, [id]: ratio }));
-  };
-
+export function ReviewsGrid({ reviews }: { reviews: Review[] }) {
   return (
-    <div className="reviews-masonry-wrap">
-      <div
-        ref={containerRef}
-        className="reviews-masonry"
-        data-columns={columnsCount}
-        data-featured={hasFeatured ? "true" : "false"}
-      >
-        {columns.map((column, columnIndex) => (
-          <div className="reviews-column" key={columnIndex}>
-            {column.map((review) => (
-              <ReviewCard
-                key={review.id}
-                review={review}
-                featured={Boolean(hasFeatured && tallest && review.id === tallest.id)}
-                onRatio={recordRatio}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-      {reviews.length > initialCount ? (
-        <div className="reviews-more">
-          <button type="button" className="btn ghost" onClick={() => setExpanded((value) => !value)}>
-            {expanded
-              ? isAr
-                ? "عرض آراء أقل"
-                : "Show fewer reviews"
-              : isAr
-                ? `عرض كل الآراء (${reviews.length})`
-                : `Show all reviews (${reviews.length})`}
-          </button>
-        </div>
-      ) : null}
+    <div className="reviews-grid">
+      {reviews.map((review) => (
+        <ReviewCard key={review.id} review={review} />
+      ))}
     </div>
   );
 }
