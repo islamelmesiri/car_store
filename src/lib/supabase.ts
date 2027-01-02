@@ -21,7 +21,9 @@ export function getSupabaseClient(): SupabaseClient | null {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true,
+        // Email/password only: no OAuth or magic-link flow returns a session
+        // in the URL, so a crafted link must not be able to inject one.
+        detectSessionInUrl: false,
       },
     });
   }
@@ -41,17 +43,26 @@ export async function fetchStoreFromSupabase(options?: {
   if (!supabase) return null;
 
   if (options?.admin) {
+    // Admin mode must never fall back to the public copy: that copy excludes
+    // every hidden item, and publishing it would delete/unhide real data.
+    // No admin session (or an empty response) means "no admin copy" (null);
+    // the caller keeps the panel locked / publishing blocked.
     const session = await getAdminSession();
-    if (session?.isAdmin) {
-      const { data, error } = await supabase.rpc("admin_get_storefront");
-      if (error) throw error;
-      return data ? normalizeStore(deepMerge(cloneStore(), data)) : null;
-    }
+    if (!session?.isAdmin) return null;
+    const { data, error } = await supabase.rpc("admin_get_storefront");
+    if (error) throw error;
+    return data
+      ? normalizeStore(deepMerge(cloneStore(), data), { restoreMissingDefaults: false })
+      : null;
   }
 
   const { data, error } = await supabase.rpc("get_storefront");
   if (error) throw error;
-  return data ? normalizeStore(deepMerge(cloneStore(), data)) : null;
+  // Remote data is authoritative: a product/category the admin deleted in
+  // Supabase must not be resurrected from the bundled defaults.
+  return data
+    ? normalizeStore(deepMerge(cloneStore(), data), { restoreMissingDefaults: false })
+    : null;
 }
 
 export async function publishStoreToSupabase(store: StoreData): Promise<void> {

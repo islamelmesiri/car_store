@@ -2,14 +2,25 @@
 
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { assetPath, discount, isUniversal, productFitsCar, productMatchesQuery, visible } from "@/lib/store-data";
-import { createNewsletterLead } from "@/lib/supabase";
+import { assetPath, discount, isUniversal, productFitsCar, productMatchesQuery, productNameMatchesQuery, visible } from "@/lib/store-data";
+import { createNewsletterLead, isSupabaseConfigured } from "@/lib/supabase";
 import { brandLogo } from "@/lib/brand-logos";
 import { SITE_URL } from "@/lib/site-url";
-import { useLocalStorageJSON } from "@/lib/use-local-storage";
+import { readLocalJSON, safeSetLocalStorage } from "@/lib/use-local-storage";
 import { useDocumentTitle, useStore } from "./store-provider";
+import {
+  ActiveFilterChips,
+  FiltersButton,
+  ListingFiltersPanel,
+  ListingFiltersSheet,
+  useCarUrlSync,
+  useDebouncedParam,
+  useListingParams,
+  type FilterChip,
+  type SortValue,
+} from "./listing-filters";
 import type { Category, Product } from "@/types/store";
 import type { TranslationKey } from "@/lib/i18n";
 import {
@@ -156,7 +167,7 @@ function useSmartToolbar() {
 export function HomePage() {
   const { L, brands, categories, isAr, products, store, t, toast } = useStore();
   const [email, setEmail] = useState("");
-  const recentIds = useLocalStorageJSON<string[]>("za_recent", []);
+  const [subscribing, setSubscribing] = useState(false);
   const heroCarRef = useRef<HTMLElement | null>(null);
 
   // Desktop hero car stays below the first screen and reveals calmly
@@ -191,32 +202,37 @@ export function HomePage() {
   const best = products.filter((product) => product.bestSeller).slice(0, favoritesCount);
   const reviews = visible(store.reviews);
   const banners = visible(store.banners);
-  const recentProducts = recentIds
-    .map((id) => products.find((product) => product.id === id))
-    .filter(Boolean)
-    .slice(0, 4);
 
   useDocumentTitle(L(asRecord(store.settings), "seoTitle"));
 
   const subscribe = async (event: FormEvent) => {
     event.preventDefault();
-    const value = email.trim();
+    if (subscribing) return;
+    const value = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       toast(t("badEmail"));
       return;
     }
-    try {
-      const list = JSON.parse(window.localStorage.getItem("za_newsletter") || "[]") as unknown[];
-      list.push({ email: value, at: new Date().toISOString() });
-      window.localStorage.setItem("za_newsletter", JSON.stringify(list));
-    } catch {
-      // Newsletter storage is local-only, as in the original.
+    // Success is shown only after the lead actually lands (م10). With
+    // no backend configured there is no real subscription to confirm.
+    if (!isSupabaseConfigured) {
+      toast(t("newsletterError"));
+      return;
     }
+    setSubscribing(true);
     try {
       await createNewsletterLead(value);
-    } catch (error) {
-      console.error("Supabase newsletter insert failed", error);
+    } catch {
+      setSubscribing(false);
+      toast(t("newsletterError"));
+      return;
     }
+    setSubscribing(false);
+    const list = readLocalJSON("za_newsletter", [] as unknown[], (stored) =>
+      Array.isArray(stored) ? stored : [],
+    );
+    list.push({ email: value, at: new Date().toISOString() });
+    safeSetLocalStorage("za_newsletter", JSON.stringify(list.slice(-50)));
     toast(t("subscribed"));
     setEmail("");
   };
@@ -356,17 +372,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {recentProducts.length ? (
-        <section className="section reveal">
-          <div className="wrap">
-            <div className="section-head">
-              <h2>{t("recently")}</h2>
-            </div>
-            <ProductGrid products={recentProducts as typeof products} />
-          </div>
-        </section>
-      ) : null}
-
       <section className="section reveal">
         <div className="wrap">
           <div className="section-head">
@@ -400,8 +405,8 @@ export function HomePage() {
               placeholder={t("emailPh")}
               aria-label="Email"
             />
-            <button className="btn" type="submit">
-              {t("subscribe")}
+            <button className="btn" type="submit" disabled={subscribing}>
+              {subscribing ? t("loading") : t("subscribe")}
             </button>
           </form>
         </div>
@@ -444,8 +449,6 @@ export function CollectionsIndexPage() {
   );
 }
 
-type SortValue = "featured" | "price-asc" | "price-desc" | "name" | "discount";
-
 function sortProducts(list: Product[], sort: SortValue, nameOf: (p: Product) => string): Product[] {
   const sorted = [...list];
   if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
@@ -454,6 +457,25 @@ function sortProducts(list: Product[], sort: SortValue, nameOf: (p: Product) => 
   else if (sort === "discount") sorted.sort((a, b) => discount(b) - discount(a) || (a.order || 0) - (b.order || 0));
   else sorted.sort((a, b) => Number(b.bestSeller) - Number(a.bestSeller) || (a.order || 0) - (b.order || 0));
   return sorted;
+}
+
+/**
+ * With a search query, products matching in their name/category rank
+ * above products that only mention the words in the description;
+ * the chosen sort order is preserved inside each group.
+ */
+function rankByQuery(
+  list: Product[],
+  query: string,
+  categoryName: (slug: string) => string,
+): Product[] {
+  if (!query.trim()) return list;
+  const extra = (p: Product) =>
+    `${categoryName(p.category)} ${categoryName(p.subcategory || p.category)}`;
+  return [
+    ...list.filter((p) => productNameMatchesQuery(p, query, extra(p))),
+    ...list.filter((p) => !productNameMatchesQuery(p, query, extra(p))),
+  ];
 }
 
 function SortSelect({ value, onChange }: { value: SortValue; onChange: (v: SortValue) => void }) {
@@ -473,8 +495,12 @@ function SortSelect({ value, onChange }: { value: SortValue; onChange: (v: SortV
  * Shared discovery block for Collection + Offers pages: prominent car
  * filter, subcategory segmented tabs, in-collection search, sort, active
  * filter chips, real result count, load-more and a useful empty state.
- * In link mode (a subcategory page) tabs are links to sibling collections;
- * in filter mode (the parent collection) tabs filter in place.
+ * In link mode (a subcategory page) tabs are links to sibling collections
+ * carrying the current query string; in filter mode (the parent
+ * collection) tabs filter in place. Car/search/sort/subcategory (and the
+ * category param on Offers) are synced with the URL, so refresh, back
+ * and shared links restore the same list. The car itself is cleared
+ * from the fitment bar only — no duplicate clear control in the chips.
  */
 function ListingDiscovery({
   baseList,
@@ -484,6 +510,7 @@ function ListingDiscovery({
   searchPlaceholderKey = "searchInCollection",
   searchScopeLabel,
   defaultSort = "featured",
+  categoryParam = false,
 }: {
   baseList: Product[];
   childCategories?: Category[];
@@ -492,57 +519,86 @@ function ListingDiscovery({
   searchPlaceholderKey?: TranslationKey;
   searchScopeLabel?: string;
   defaultSort?: SortValue;
+  /** Offers only: honour ?cat=… marketing links as a category filter. */
+  categoryParam?: boolean;
 }) {
-  const { L, brandName, categoryName, fitment, isAr, setFitment, t, waLink } = useStore();
+  const { L, brandName, categoryName, isAr, setFitment, t, waLink, whatsappReady } = useStore();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { params, update } = useListingParams(defaultSort);
+  const { car, applyCar, guardCar } = useCarUrlSync(params, update);
   const linkMode = Boolean(activeSubcategorySlug);
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortValue>(defaultSort);
-  const [selectedSubcategory, setSelectedSubcategory] = useState("");
+  const search = useDebouncedParam(params.q, (q) => update({ q }));
+  const query = search.value;
+  const sort = params.sort;
   const [typesOpen, setTypesOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(24);
   const smartToolbar = useSmartToolbar();
   const resetPage = () => setVisibleCount(24);
 
+  const selectedSubcategory = linkMode
+    ? ""
+    : childCategories.some((child) => child.slug === params.subs[0])
+      ? params.subs[0]
+      : "";
+  const activeSub = linkMode ? activeSubcategorySlug : selectedSubcategory;
+  const activeCats = useMemo(() => (categoryParam ? params.cats : []), [categoryParam, params.cats]);
+
   const carAndSearch = useMemo(
     () =>
       baseList.filter(
         (product) =>
-          productFitsCar(product, fitment) &&
+          productFitsCar(product, car) &&
+          (activeCats.length === 0 || activeCats.includes(product.category)) &&
           productMatchesQuery(
             product,
             query,
             `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`,
           ),
       ),
-    [baseList, categoryName, fitment, query],
+[activeCats, baseList, car, categoryName, query],
   );
-  const activeSub = linkMode ? activeSubcategorySlug : selectedSubcategory;
   const list = useMemo(() => {
     const filtered = activeSub
       ? carAndSearch.filter((product) => product.subcategory === activeSub)
       : carAndSearch;
-    return sortProducts(filtered, sort, (p) => L(asRecord(p), "name"));
-  }, [L, activeSub, carAndSearch, sort]);
+    return rankByQuery(
+      sortProducts(filtered, sort, (p) => L(asRecord(p), "name")),
+      query,
+      categoryName,
+    );
+  }, [L, activeSub, carAndSearch, categoryName, query, sort]);
 
-  const carLabel = fitment.brand
-    ? [brandName(fitment.brand), fitment.model, fitment.year].filter(Boolean).join(" ")
+  const carLabel = car.brand
+    ? [brandName(car.brand), car.model, car.year].filter(Boolean).join(" ")
     : "";
   const hasActiveFilters = Boolean(
-    fitment.brand || query.trim() || (!linkMode && selectedSubcategory) || sort !== defaultSort,
+    car.brand || query.trim() || selectedSubcategory || activeCats.length || sort !== defaultSort,
   );
   const clearAll = () => {
-    setQuery("");
-    setSort(defaultSort);
-    setSelectedSubcategory("");
+    search.syncLocal("");
+    guardCar({});
     setFitment({});
+    update({
+      brand: "",
+      model: "",
+      year: "",
+      cats: [],
+      subs: [],
+      q: "",
+      sort: defaultSort,
+      stock: false,
+      max: 0,
+    });
     resetPage();
   };
   const goShopAll = () => {
+    guardCar({});
     setFitment({});
     router.push("/shop");
   };
   const goShopOffers = () => {
+    guardCar({});
     setFitment({});
     router.push("/offers");
   };
@@ -553,21 +609,28 @@ function ListingDiscovery({
   );
   const tabCount = (slug: string) =>
     slug ? carAndSearch.filter((p) => p.subcategory === slug).length : carAndSearch.length;
+  // Sibling subcategory links keep car/search/sort; only the slug changes.
+  const siblingHref = (slug: string) => {
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("sub");
+    const queryString = next.toString();
+    return `/collections/${slug}${queryString ? `?${queryString}` : ""}`;
+  };
   const typeOptions = [
     {
       slug: "",
       label: t("allFloorMats"),
       count: tabCount(""),
-      href: parentSlug ? `/collections/${parentSlug}` : "",
+      href: parentSlug ? siblingHref(parentSlug) : "",
     },
     ...childCategories.map((child) => ({
       slug: child.slug,
       label: L(asRecord(child), "name"),
       count: tabCount(child.slug),
-      href: `/collections/${child.slug}`,
+      href: siblingHref(child.slug),
     })),
   ];
-  const activeTypeSlug = linkMode ? activeSubcategorySlug : selectedSubcategory;
+  const activeTypeSlug = activeSub;
   const hasMoreTypes = typeOptions.length > 4;
   const visibleTypeOptions = hasMoreTypes
     ? typeOptions.slice(0, 3).some((option) => option.slug === activeTypeSlug)
@@ -607,7 +670,7 @@ function ListingDiscovery({
         aria-selected={active}
         className={`${className} ${active ? "on" : ""}`}
         onClick={() => {
-          setSelectedSubcategory(option.slug);
+          update({ subs: option.slug ? [option.slug] : [] });
           setTypesOpen(false);
           resetPage();
         }}
@@ -616,6 +679,41 @@ function ListingDiscovery({
       </button>
     );
   };
+
+  const chips: FilterChip[] = [
+    ...activeCats.map((slug) => ({
+      key: `cat-${slug}`,
+      label: categoryName(slug),
+      onRemove: () => {
+        update({ cats: activeCats.filter((item) => item !== slug) });
+        resetPage();
+      },
+    })),
+    ...(selectedSubcategory
+      ? [
+          {
+            key: `sub-${selectedSubcategory}`,
+            label: categoryName(selectedSubcategory),
+            onRemove: () => {
+              update({ subs: [] });
+              resetPage();
+            },
+          },
+        ]
+      : []),
+    ...(query.trim()
+      ? [
+          {
+            key: "q",
+            label: `“${query.trim()}”`,
+            onRemove: () => {
+              search.reset("");
+              resetPage();
+            },
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div className="listing-discovery">
@@ -658,56 +756,46 @@ function ListingDiscovery({
           </div>
         </>
       ) : null}
-      <FitmentBar mode="filter" compact onApply={resetPage} />
+      <FitmentBar
+        mode="filter"
+        compact
+        onApply={(next) => {
+          applyCar(next);
+          resetPage();
+        }}
+      />
       <div className={`listing-toolbar smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
         <ProductSearch
           className="search listing-search"
           placeholder={t(searchPlaceholderKey)}
           value={query}
-          onChange={(next) => { setQuery(next); resetPage(); }}
+          onChange={(next) => { search.setValue(next); resetPage(); }}
           scopeProducts={baseList.filter(
             (product) =>
-              productFitsCar(product, fitment) &&
+              productFitsCar(product, car) &&
+              (activeCats.length === 0 || activeCats.includes(product.category)) &&
               (!activeSub || product.subcategory === activeSub),
           )}
           scopeLabel={searchScopeLabel}
         />
-        <SortSelect value={sort} onChange={(v) => { setSort(v); resetPage(); }} />
+        <SortSelect
+          value={sort}
+          onChange={(v) => {
+            update({ sort: v });
+            resetPage();
+          }}
+        />
         <p className="listing-count" aria-live="polite">
           {t("resultsCount", { n: list.length })}
         </p>
       </div>
-      {hasActiveFilters ? (
-        <div className="active-filters" aria-label={t("activeFilters")}>
-          {fitment.brand ? (
-            <span className="filter-chip">
-              {t("yourCar", { car: carLabel })}
-              <button type="button" aria-label={`${t("removeFilter")}: ${carLabel}`} onClick={() => { setFitment({}); resetPage(); }}>✕</button>
-            </span>
-          ) : null}
-          {!linkMode && selectedSubcategory ? (
-            <span className="filter-chip">
-              {categoryName(selectedSubcategory)}
-              <button type="button" aria-label={`${t("removeFilter")}: ${categoryName(selectedSubcategory)}`} onClick={() => { setSelectedSubcategory(""); resetPage(); }}>✕</button>
-            </span>
-          ) : null}
-          {query.trim() ? (
-            <span className="filter-chip">
-              “{query.trim()}”
-              <button type="button" aria-label={`${t("removeFilter")}: ${query.trim()}`} onClick={() => { setQuery(""); resetPage(); }}>✕</button>
-            </span>
-          ) : null}
-          <button className="btn ghost small" type="button" onClick={clearAll}>
-            {t("clearAllFilters")}
-          </button>
-        </div>
-      ) : null}
+      <ActiveFilterChips chips={chips} onClearAll={clearAll} />
       <div className="page-body listing-body">
         {list.length ? (
           <>
             <div
               className="listing-results"
-              key={`${activeSub}|${fitment.brand || ""}|${fitment.model || ""}|${fitment.year || ""}|${query}|${sort}`}
+              key={`${activeSub}|${car.brand || ""}|${car.model || ""}|${car.year || ""}|${query}|${sort}`}
             >
               <ProductGrid products={list.slice(0, visibleCount)} />
             </div>
@@ -724,10 +812,10 @@ function ListingDiscovery({
           </>
         ) : (
           <div className="empty listing-empty">
-            <h3>{fitment.brand ? t("noFitCollection") : t("noResults")}</h3>
-            <p className="muted">{fitment.brand ? t("noFitCollectionHint") : t("noResultsHint")}</p>
+            <h3>{car.brand ? t("noFitCollection") : t("noResults")}</h3>
+            <p className="muted">{car.brand ? t("noFitCollectionHint") : t("noResultsHint")}</p>
             <div className="empty-actions">
-              {fitment.brand ? (
+              {car.brand ? (
                 <>
                   <button className="btn" type="button" onClick={goShopAll}>
                     {t("shopAllProducts")}
@@ -743,9 +831,11 @@ function ListingDiscovery({
                       {t("clearAllFilters")}
                     </button>
                   ) : null}
-                  <a className="btn ghost" href={waHref} target="_blank" rel="noreferrer">
-                    {t("confirmFitWa")}
-                  </a>
+                  {whatsappReady ? (
+                    <a className="btn ghost" href={waHref} target="_blank" rel="noreferrer">
+                      {t("confirmFitWa")}
+                    </a>
+                  ) : null}
                 </>
               )}
             </div>
@@ -766,230 +856,209 @@ const COLLECTION_DESC: Record<string, TranslationKey> = {
   "key-covers": "keyCoversDesc",
 };
 
-export function ShopPage({
-  initialQuery = "",
-  initialBrand = "",
-  initialModel = "",
-  initialYear = "",
-  initialCategory = "",
-}: {
-  initialQuery?: string;
-  /** Car from a "Shop all for your car" link: brand slug + optional model/year. */
-  initialBrand?: string;
-  initialModel?: string;
-  initialYear?: string;
-  initialCategory?: string;
-}) {
-  const { L, brandName, categories, subcategories, categoryName, fitment, isAr, money, products, setFitment, store, t } = useStore();
+/**
+ * Shop All. Every filter lives in the URL (brand/model/year/cat/sub/q/
+ * sort/stock/max), so a filtered link can be shared on WhatsApp and
+ * refresh/back restore the same list. The saved car only seeds the URL
+ * when the link itself carries no car.
+ */
+export function ShopPage() {
+  const { L, categories, subcategories, categoryName, isAr, money, products, setFitment, store, t } =
+    useStore();
   const router = useRouter();
-  const [query, setQuery] = useState(initialQuery);
-
-  // A car in the URL becomes the selected car, so this page lists every
-  // product that fits it (same fitment filter as the bar above).
-  useEffect(() => {
-    if (initialBrand) {
-      setFitment({ brand: initialBrand, model: initialModel || "", year: initialYear || "" });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialBrand, initialModel, initialYear]);
-  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(() => {
-    if (!initialCategory) return new Set();
-    if (categories.some((category) => category.slug === initialCategory)) return new Set([initialCategory]);
-    const parent = subcategories.find((category) => category.slug === initialCategory)?.parentSlug;
-    return new Set(parent ? [parent] : []);
-  });
-  const [selectedSubcategories, setSelectedSubcategories] = useState<Set<string>>(
-    () => new Set(initialCategory && subcategories.some((category) => category.slug === initialCategory) ? [initialCategory] : []),
-  );
+  const { params, update } = useListingParams("featured");
+  const { car, applyCar, guardCar } = useCarUrlSync(params, update);
+  const search = useDebouncedParam(params.q, (q) => update({ q }));
+  const query = search.value;
   const [visibleCount, setVisibleCount] = useState(24);
-  const [inStockOnly, setInStockOnly] = useState(false);
-  const [maxPriceValue, setMaxPriceValue] = useState(0);
-  const [sort, setSort] = useState<SortValue>("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const smartToolbar = useSmartToolbar();
-  const visibleSubcategories = subcategories.filter(
-    (category) => category.parentSlug && selectedCategories.has(category.parentSlug),
-  );
-  const maxPrice = Math.max(...products.map((product) => product.price), 1000);
+  const resetPage = () => setVisibleCount(24);
 
   useDocumentTitle(`${t("shopAll")} — ${store.settings.storeName}`);
 
-  useEffect(() => {
-    document.body.classList.toggle("no-scroll", filtersOpen);
-    return () => document.body.classList.remove("no-scroll");
-  }, [filtersOpen]);
+  // A ?sub=… link without its parent ?cat=… still means that collection.
+  const { validSubs, effectiveCats } = useMemo(() => {
+    const validCats = params.cats.filter((slug) =>
+      categories.some((category) => category.slug === slug),
+    );
+    const subs = params.subs.filter((slug) =>
+      subcategories.some((category) => category.slug === slug),
+    );
+    const cats = [
+      ...new Set([
+        ...validCats,
+        ...subs
+          .map((slug) => subcategories.find((category) => category.slug === slug)?.parentSlug)
+          .filter(Boolean) as string[],
+      ]),
+    ];
+    return { validSubs: subs, effectiveCats: cats };
+  }, [categories, params.cats, params.subs, subcategories]);
+  const maxCeil = Math.max(...products.map((product) => product.price), 1000);
+  const price = useDebouncedParam(params.max, (max) =>
+    update({ max: max >= maxCeil ? 0 : max }),
+  );
+  const effectiveMax = price.value > 0 && price.value < maxCeil ? price.value : 0;
+
+  const countBase = useMemo(
+    () => products.filter((product) => productFitsCar(product, car)),
+    [car, products],
+  );
 
   const suggestionScope = useMemo(
     () =>
-      products.filter(
+      countBase.filter(
         (product) =>
-          productFitsCar(product, fitment) &&
-          (selectedCategories.size === 0 || selectedCategories.has(product.category)) &&
-          (selectedSubcategories.size === 0 || selectedSubcategories.has(product.subcategory || "")) &&
-          (!inStockOnly || product.stock > 0) &&
-          (!maxPriceValue || product.price <= maxPriceValue),
+          (effectiveCats.length === 0 || effectiveCats.includes(product.category)) &&
+          (validSubs.length === 0 || validSubs.includes(product.subcategory || "")) &&
+          (!params.stock || product.stock > 0) &&
+          (!effectiveMax || product.price <= effectiveMax),
       ),
-    [fitment, inStockOnly, maxPriceValue, products, selectedCategories, selectedSubcategories],
+[countBase, effectiveCats, validSubs, params.stock, effectiveMax],
   );
 
   const filtered = useMemo(() => {
-    const list = products.filter(
-      (product) =>
-        productMatchesQuery(product, query, `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`) &&
-        productFitsCar(product, fitment) &&
-        (selectedCategories.size === 0 || selectedCategories.has(product.category)) &&
-        (selectedSubcategories.size === 0 || selectedSubcategories.has(product.subcategory || "")) &&
-        (!inStockOnly || product.stock > 0) &&
-        (!maxPriceValue || product.price <= maxPriceValue),
+    const list = suggestionScope.filter((product) =>
+      productMatchesQuery(
+        product,
+        query,
+        `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`,
+      ),
     );
-    if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
-    else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
-    else if (sort === "name")
-      list.sort((a, b) => L(asRecord(a), "name").localeCompare(L(asRecord(b), "name")));
-    else if (sort === "discount") list.sort((a, b) => discount(b) - discount(a));
-    else
-      list.sort(
-        (a, b) => Number(b.bestSeller) - Number(a.bestSeller) || (a.order || 0) - (b.order || 0),
-      );
-    return list;
-  }, [
-    L,
-    categoryName,
-    fitment,
-    inStockOnly,
-    maxPriceValue,
-    products,
-    query,
-    selectedCategories,
-    selectedSubcategories,
-    sort,
-  ]);
+    return rankByQuery(
+      sortProducts(list, params.sort, (p) => L(asRecord(p), "name")),
+      query,
+      categoryName,
+    );
+  }, [L, categoryName, params.sort, query, suggestionScope]);
 
   const clearFilters = () => {
-    setQuery("");
-    setSelectedCategories(new Set());
-    setSelectedSubcategories(new Set());
-    setInStockOnly(false);
-    setMaxPriceValue(0);
-    setSort("featured");
+    search.syncLocal("");
+    price.syncLocal(0);
+    guardCar({});
     setFitment({});
-    setVisibleCount(24);
-    router.replace("/shop");
+    update({
+      brand: "",
+      model: "",
+      year: "",
+      cats: [],
+      subs: [],
+      q: "",
+      sort: "featured",
+      stock: false,
+      max: 0,
+    });
+    resetPage();
   };
 
   const goShopAll = () => {
-    setQuery("");
-    setSelectedCategories(new Set());
-    setSelectedSubcategories(new Set());
-    setInStockOnly(false);
-    setMaxPriceValue(0);
-    setSort("featured");
+    search.syncLocal("");
+    price.syncLocal(0);
+    guardCar({});
     setFitment({});
-    setVisibleCount(24);
+    resetPage();
     router.push("/shop");
   };
   const goShopOffers = () => {
+    guardCar({});
     setFitment({});
     router.push("/offers");
   };
 
-  const toggleSetValue = (
-    setter: React.Dispatch<React.SetStateAction<Set<string>>>,
-    value: string,
-    checked: boolean,
-  ) => {
-    setVisibleCount(24);
-    setter((current) => {
-      const next = new Set(current);
-      if (checked) next.add(value);
-      else next.delete(value);
-      return next;
+  const toggleCat = (slug: string, checked: boolean) => {
+    resetPage();
+    if (checked) {
+      update({ cats: [...new Set([...effectiveCats, slug])] });
+    } else {
+      update({
+        cats: effectiveCats.filter((item) => item !== slug),
+        subs: validSubs.filter(
+          (sub) => subcategories.find((item) => item.slug === sub)?.parentSlug !== slug,
+        ),
+      });
+    }
+  };
+  const toggleSub = (slug: string, checked: boolean) => {
+    resetPage();
+    update({
+      cats: effectiveCats,
+      subs: checked ? [...new Set([...validSubs, slug])] : validSubs.filter((item) => item !== slug),
     });
   };
 
-  const categoryCount = (slug: string) =>
-    products.filter((product) => product.category === slug && productFitsCar(product, fitment)).length;
-  const subcategoryCount = (slug: string) =>
-    products.filter((product) => product.subcategory === slug && productFitsCar(product, fitment)).length;
-
-  // Car choice lives in the fitment bar above; the sidebar only narrows by
-  // collection, type, availability and price (no duplicated brand list).
-  const filters = (
-    <>
-      <div className="f-group">
-        <h4>{t("collection")}</h4>
-        {categories.map((category) => (
-          <label className="check" key={category.slug}>
-            <input
-              type="checkbox"
-              value={category.slug}
-              checked={selectedCategories.has(category.slug)}
-              onChange={(event) => {
-                toggleSetValue(setSelectedCategories, category.slug, event.target.checked);
-                if (!event.target.checked) {
-                  setSelectedSubcategories((current) =>
-                    new Set(
-                      [...current].filter(
-                        (slug) =>
-                          subcategories.find((item) => item.slug === slug)?.parentSlug !== category.slug,
-                      ),
-                    ),
-                  );
-                }
-              }}
-            />
-            <span>{L(asRecord(category), "name")}</span>
-            <small className="check-count">{categoryCount(category.slug)}</small>
-          </label>
-        ))}
-      </div>
-      {visibleSubcategories.length ? (
-      <div className="f-group">
-        <h4>{t("subcategory")}</h4>
-        {visibleSubcategories.map((category) => (
-          <label className="check" key={category.slug}>
-            <input
-              type="checkbox"
-              value={category.slug}
-              checked={selectedSubcategories.has(category.slug)}
-              onChange={(event) =>
-                toggleSetValue(setSelectedSubcategories, category.slug, event.target.checked)
-              }
-            />
-            <span>{L(asRecord(category), "name")}</span>
-            <small className="check-count">{subcategoryCount(category.slug)}</small>
-          </label>
-        ))}
-      </div>
-      ) : null}
-      <div className="f-group">
-        <h4>{t("availability")}</h4>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={inStockOnly}
-            onChange={(event) => { setInStockOnly(event.target.checked); setVisibleCount(24); }}
-          />
-          <span>{t("inStockOnly")}</span>
-        </label>
-        <label className="max-label">
-          {t("maxPrice")}: <b>{money(maxPriceValue || maxPrice)}</b>
-        </label>
-        <input
-          type="range"
-          min={300}
-          max={maxPrice}
-          step={50}
-          value={maxPriceValue || maxPrice}
-          onChange={(event) => { setMaxPriceValue(Number(event.target.value)); setVisibleCount(24); }}
-          aria-label={t("maxPrice")}
-        />
-      </div>
-      <button className="btn ghost block" onClick={clearFilters}>
-        {t("clearFilters")}
-      </button>
-    </>
+  const panel = (
+    <ListingFiltersPanel
+      countBase={countBase}
+      state={{
+        cats: effectiveCats,
+        subs: validSubs,
+        stock: params.stock,
+        max: Math.min(price.value, maxCeil),
+      }}
+      maxCeil={maxCeil}
+      onToggleCat={toggleCat}
+      onToggleSub={toggleSub}
+      onStock={(checked) => {
+        update({ stock: checked });
+        resetPage();
+      }}
+      onMax={(value) => {
+        price.setValue(value);
+        resetPage();
+      }}
+      onClear={clearFilters}
+    />
   );
+
+  const chips: FilterChip[] = [
+    ...effectiveCats.map((slug) => ({
+      key: `cat-${slug}`,
+      label: categoryName(slug),
+      onRemove: () => toggleCat(slug, false),
+    })),
+    ...validSubs.map((slug) => ({
+      key: `sub-${slug}`,
+      label: categoryName(slug),
+      onRemove: () => toggleSub(slug, false),
+    })),
+    ...(params.stock
+      ? [
+          {
+            key: "stock",
+            label: t("inStockOnly"),
+            onRemove: () => {
+              update({ stock: false });
+              resetPage();
+            },
+          },
+        ]
+      : []),
+    ...(params.max
+      ? [
+          {
+            key: "max",
+            label: `${t("maxPrice")}: ${money(params.max)}`,
+            onRemove: () => {
+              price.reset(0);
+              resetPage();
+            },
+          },
+        ]
+      : []),
+    ...(query.trim()
+      ? [
+          {
+            key: "q",
+            label: `“${query.trim()}”`,
+            onRemove: () => {
+              search.reset("");
+              resetPage();
+            },
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div className="wrap">
@@ -997,21 +1066,18 @@ export function ShopPage({
         <span className="eyebrow">{t("shop")}</span>
         <h1>{t("shopAll")}</h1>
       </div>
-      <FitmentBar mode="filter" compact onApply={() => setVisibleCount(24)} />
-      {fitment.brand ? (
-        <p className="car-chip">
-          {t("yourCar", {
-            car: [brandName(fitment.brand), fitment.model, fitment.year].filter(Boolean).join(" "),
-          })}{" "}
-          <button className="btn ghost small" type="button" onClick={() => { setFitment({}); setVisibleCount(24); }}>
-            {t("clearCar")}
-          </button>
-        </p>
-      ) : null}
+      <FitmentBar
+        mode="filter"
+        compact
+        onApply={(next) => {
+          applyCar(next);
+          resetPage();
+        }}
+      />
       <div className="shop-layout">
         <aside className="filters">
           <h3 className="display">{t("filters")}</h3>
-          {filters}
+          {panel}
         </aside>
         <div>
           <div className={`shop-top smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
@@ -1019,51 +1085,28 @@ export function ShopPage({
               className="search"
               placeholder={t("searchPh")}
               value={query}
-              onChange={(next) => { setQuery(next); setVisibleCount(24); }}
+              onChange={(next) => { search.setValue(next); resetPage(); }}
               scopeProducts={suggestionScope}
               scopeLabel={isAr ? "الاقتراحات من كل المنتجات المناسبة لفلاترك" : "Suggestions match your current filters"}
             />
-            <button className="btn ghost filters-btn" onClick={() => setFiltersOpen(true)}>
-              {t("filters")}
-              {selectedCategories.size + selectedSubcategories.size + (inStockOnly ? 1 : 0) + (maxPriceValue ? 1 : 0) ? (
-                <span className="filters-count">
-                  {selectedCategories.size + selectedSubcategories.size + (inStockOnly ? 1 : 0) + (maxPriceValue ? 1 : 0)}
-                </span>
-              ) : null}
-            </button>
-            <SortSelect value={sort} onChange={(v) => { setSort(v); setVisibleCount(24); }} />
+            <FiltersButton
+              activeCount={
+                effectiveCats.length + validSubs.length + (params.stock ? 1 : 0) + (params.max ? 1 : 0)
+              }
+              onClick={() => setFiltersOpen(true)}
+            />
+            <SortSelect
+              value={params.sort}
+              onChange={(v) => {
+                update({ sort: v });
+                resetPage();
+              }}
+            />
           </div>
           <p className="muted" aria-live="polite">
             {filtered.length} {filtered.length === 1 ? t("product") : t("products")}
           </p>
-          {selectedCategories.size || selectedSubcategories.size || inStockOnly || maxPriceValue ? (
-            <div className="active-filters" aria-label={t("activeFilters")}>
-              {[...selectedCategories].map((slug) => (
-                <span className="filter-chip" key={slug}>
-                  {categoryName(slug)}
-                  <button type="button" aria-label={`${t("removeFilter")}: ${categoryName(slug)}`} onClick={() => toggleSetValue(setSelectedCategories, slug, false)}>✕</button>
-                </span>
-              ))}
-              {[...selectedSubcategories].map((slug) => (
-                <span className="filter-chip" key={slug}>
-                  {categoryName(slug)}
-                  <button type="button" aria-label={`${t("removeFilter")}: ${categoryName(slug)}`} onClick={() => toggleSetValue(setSelectedSubcategories, slug, false)}>✕</button>
-                </span>
-              ))}
-              {inStockOnly ? (
-                <span className="filter-chip">
-                  {t("inStockOnly")}
-                  <button type="button" aria-label={`${t("removeFilter")}: ${t("inStockOnly")}`} onClick={() => { setInStockOnly(false); setVisibleCount(24); }}>✕</button>
-                </span>
-              ) : null}
-              {maxPriceValue ? (
-                <span className="filter-chip">
-                  {t("maxPrice")}: {money(maxPriceValue)}
-                  <button type="button" aria-label={`${t("removeFilter")}: ${t("maxPrice")}`} onClick={() => { setMaxPriceValue(0); setVisibleCount(24); }}>✕</button>
-                </span>
-              ) : null}
-            </div>
-          ) : null}
+          <ActiveFilterChips chips={chips} onClearAll={clearFilters} />
           {filtered.length ? (
             <>
               <ProductGrid products={filtered.slice(0, visibleCount)} />
@@ -1075,82 +1118,113 @@ export function ShopPage({
                 </div>
               ) : null}
             </>
-          ) : (
-            fitment.brand ? (
-              <div className="empty listing-empty">
-                <h3>{t("noFitResults")}</h3>
-                <p className="muted">{t("noFitHint")}</p>
-                <div className="empty-actions">
-                  <button className="btn" type="button" onClick={goShopAll}>
-                    {t("shopAllProducts")}
-                  </button>
-                  <button className="btn ghost" type="button" onClick={goShopOffers}>
-                    {t("shopOffers")}
-                  </button>
-                </div>
+          ) : car.brand ? (
+            <div className="empty listing-empty">
+              <h3>{t("noFitResults")}</h3>
+              <p className="muted">{t("noFitHint")}</p>
+              <div className="empty-actions">
+                <button className="btn" type="button" onClick={goShopAll}>
+                  {t("shopAllProducts")}
+                </button>
+                <button className="btn ghost" type="button" onClick={goShopOffers}>
+                  {t("shopOffers")}
+                </button>
               </div>
-            ) : (
-              <EmptyState
-                title={t("noResults")}
-                hint={t("noResultsHint")}
-                ctaText={t("clearFilters")}
-                onCta={clearFilters}
-              />
-            )
+            </div>
+          ) : (
+            <EmptyState
+              title={t("noResults")}
+              hint={t("noResultsHint")}
+              ctaText={t("clearFilters")}
+              onCta={clearFilters}
+            />
           )}
         </div>
       </div>
-      <div
-        className={`sheet-overlay ${filtersOpen ? "open" : ""}`}
-        onClick={() => setFiltersOpen(false)}
-      />
-      <div
-        className={`bottom-sheet ${filtersOpen ? "open" : ""}`}
-        role="dialog"
-        aria-label={t("filters")}
-      >
-        <div className="sheet-head">
-          <h3 className="display">{t("filters")}</h3>
-          <button className="icon-btn" onClick={() => setFiltersOpen(false)} aria-label={t("close")}>
-            ✕
-          </button>
-        </div>
-        <div className="sheet-body">{filters}</div>
-        <div className="sheet-foot">
-          <button className="btn block" onClick={() => setFiltersOpen(false)}>
-            {t("applyFilters")}
-          </button>
-        </div>
-      </div>
+      <ListingFiltersSheet open={filtersOpen} onClose={() => setFiltersOpen(false)}>
+        {panel}
+      </ListingFiltersSheet>
     </div>
   );
 }
 
+/**
+ * Brand page with the full Shop filter set (audit م2), counts taken
+ * from this brand's products only, and the same URL sync as Shop.
+ * A brand with no products yet is hidden from every list (store
+ * provider), but a direct visit lands here on a useful empty state
+ * with a WhatsApp ask instead of a dead end (recommendation 2).
+ */
 export function BrandPage({ slug }: { slug: string }) {
-  const { L, brandBySlug, categoryName, fitment, isAr, products, setFitment, store, t } = useStore();
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortValue>("featured");
+  const { L, brandBySlug, categories, subcategories, categoryName, isAr, money, products, setFitment, store, t, waLink } =
+    useStore();
   const router = useRouter();
+  const { params, update } = useListingParams("featured");
+  const { car, applyCar, guardCar } = useCarUrlSync(params, update, slug);
+  const search = useDebouncedParam(params.q, (q) => update({ q }));
+  const query = search.value;
   const [logoFailed, setLogoFailed] = useState(false);
-  const brand = brandBySlug(slug);
-  // The page brand is the selection: never show a previously saved other car.
-  const [car, setCar] = useState(() => ({
-    brand: slug,
-    model: fitment.brand === slug ? fitment.model || "" : "",
-    year: fitment.brand === slug ? fitment.year || "" : "",
-  }));
   const [visibleCount, setVisibleCount] = useState(24);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const smartToolbar = useSmartToolbar();
-  const carList = brand ? products.filter((product) => productFitsCar(product, car)) : [];
-  const list = sortProducts(
-    carList.filter((product) =>
-      productMatchesQuery(product, query, `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`),
-    ),
-    sort,
-    (p) => L(asRecord(p), "name"),
+  const resetPage = () => setVisibleCount(24);
+  const brand = brandBySlug(slug);
+
+  const brandProducts = useMemo(
+    () => products.filter((product) => productFitsCar(product, { brand: slug })),
+    [products, slug],
   );
-  const specific = list.filter((product) => !isUniversal(product));
-  const universal = list.filter((product) => isUniversal(product));
+  const brandSpecificCount = brandProducts.filter((product) => !isUniversal(product)).length;
+  const carList = useMemo(
+    () => products.filter((product) => productFitsCar(product, car)),
+    [car, products],
+  );
+
+  const { validSubs, effectiveCats } = useMemo(() => {
+    const validCats = params.cats.filter((item) =>
+      categories.some((category) => category.slug === item),
+    );
+    const subs = params.subs.filter((item) =>
+      subcategories.some((category) => category.slug === item),
+    );
+    const cats = [
+      ...new Set([
+        ...validCats,
+        ...subs
+          .map((item) => subcategories.find((category) => category.slug === item)?.parentSlug)
+          .filter(Boolean) as string[],
+      ]),
+    ];
+    return { validSubs: subs, effectiveCats: cats };
+  }, [categories, params.cats, params.subs, subcategories]);
+  const maxCeil = Math.max(...brandProducts.map((product) => product.price), 1000);
+  const price = useDebouncedParam(params.max, (max) =>
+    update({ max: max >= maxCeil ? 0 : max }),
+  );
+  const effectiveMax = price.value > 0 && price.value < maxCeil ? price.value : 0;
+
+  const filtered = useMemo(() => {
+    const list = carList.filter(
+      (product) =>
+        (effectiveCats.length === 0 || effectiveCats.includes(product.category)) &&
+        (validSubs.length === 0 || validSubs.includes(product.subcategory || "")) &&
+        (!params.stock || product.stock > 0) &&
+        (!effectiveMax || product.price <= effectiveMax) &&
+        productMatchesQuery(
+          product,
+          query,
+          `${categoryName(product.category)} ${categoryName(product.subcategory || product.category)}`,
+        ),
+    );
+    return rankByQuery(
+      sortProducts(list, params.sort, (p) => L(asRecord(p), "name")),
+      query,
+      categoryName,
+    );
+  }, [L, carList, categoryName, effectiveCats, validSubs, params.stock, params.sort, effectiveMax, query]);
+  const specific = filtered.filter((product) => !isUniversal(product));
+  const universal = filtered.filter((product) => isUniversal(product));
+
   useDocumentTitle(
     brand
       ? `${L(asRecord(brand), "name")} ${isAr ? "إكسسوارات" : "Accessories"} — ${store.settings.storeName}`
@@ -1158,20 +1232,144 @@ export function BrandPage({ slug }: { slug: string }) {
   );
   if (!brand || brand.hidden) return <NotFoundContent />;
 
-  const applyCar = (next: { brand?: string; model?: string; year?: string }) => {
-    setVisibleCount(24);
+  const brandNameText = L(asRecord(brand), "name");
+  const isZeroBrand = brandSpecificCount === 0 && brandProducts.length === 0;
+
+  const applyBarCar = (next: { brand?: string; model?: string; year?: string }) => {
+    resetPage();
     if (next.brand && next.brand !== slug) {
-      router.push(`/cars/${next.brand}`);
+      const queryString = new URLSearchParams();
+      if (next.model) queryString.set("model", next.model);
+      if (next.year) queryString.set("year", next.year);
+      const suffix = queryString.toString();
+      router.push(`/cars/${next.brand}${suffix ? `?${suffix}` : ""}`);
       return;
     }
-    setCar({ brand: slug, model: next.model || "", year: next.year || "" });
+    applyCar(next);
   };
+
+  const clearFilters = () => {
+    search.syncLocal("");
+    price.syncLocal(0);
+    guardCar({});
+    setFitment({});
+    update({
+      model: "",
+      year: "",
+      cats: [],
+      subs: [],
+      q: "",
+      sort: "featured",
+      stock: false,
+      max: 0,
+    });
+    resetPage();
+  };
+
+  const toggleCat = (item: string, checked: boolean) => {
+    resetPage();
+    if (checked) {
+      update({ cats: [...new Set([...effectiveCats, item])] });
+    } else {
+      update({
+        cats: effectiveCats.filter((cat) => cat !== item),
+        subs: validSubs.filter(
+          (sub) => subcategories.find((cat) => cat.slug === sub)?.parentSlug !== item,
+        ),
+      });
+    }
+  };
+  const toggleSub = (item: string, checked: boolean) => {
+    resetPage();
+    update({
+      cats: effectiveCats,
+      subs: checked ? [...new Set([...validSubs, item])] : validSubs.filter((sub) => sub !== item),
+    });
+  };
+
+  const panel = (
+    <ListingFiltersPanel
+      countBase={carList}
+      state={{
+        cats: effectiveCats,
+        subs: validSubs,
+        stock: params.stock,
+        max: Math.min(price.value, maxCeil),
+      }}
+      maxCeil={maxCeil}
+      onToggleCat={toggleCat}
+      onToggleSub={toggleSub}
+      onStock={(checked) => {
+        update({ stock: checked });
+        resetPage();
+      }}
+      onMax={(value) => {
+        price.setValue(value);
+        resetPage();
+      }}
+      onClear={clearFilters}
+    />
+  );
+
+  const chips: FilterChip[] = [
+    ...effectiveCats.map((item) => ({
+      key: `cat-${item}`,
+      label: categoryName(item),
+      onRemove: () => toggleCat(item, false),
+    })),
+    ...validSubs.map((item) => ({
+      key: `sub-${item}`,
+      label: categoryName(item),
+      onRemove: () => toggleSub(item, false),
+    })),
+    ...(params.stock
+      ? [
+          {
+            key: "stock",
+            label: t("inStockOnly"),
+            onRemove: () => {
+              update({ stock: false });
+              resetPage();
+            },
+          },
+        ]
+      : []),
+    ...(params.max
+      ? [
+          {
+            key: "max",
+            label: `${t("maxPrice")}: ${money(params.max)}`,
+            onRemove: () => {
+              price.reset(0);
+              resetPage();
+            },
+          },
+        ]
+      : []),
+    ...(query.trim()
+      ? [
+          {
+            key: "q",
+            label: `“${query.trim()}”`,
+            onRemove: () => {
+              search.reset("");
+              resetPage();
+            },
+          },
+        ]
+      : []),
+  ];
+
+  const waAskHref = waLink(
+    isAr
+      ? `أهلًا AUTO ZONE، عايز أسأل عن قطع وإكسسوارات لعربية ${brandNameText}.`
+      : `Hi AUTO ZONE, I want to ask about parts and accessories for my ${brandNameText}.`,
+  );
 
   return (
     <div className="wrap">
       <nav className="crumbs">
-        <Link href="/">{t("home")}</Link> / <Link href="/shop">{t("cars")}</Link> /{" "}
-        {L(asRecord(brand), "name")}
+        <Link href="/">{t("home")}</Link> / <Link href="/shop">{t("cars")}</Link> / {brandNameText}
       </nav>
       <div className="page-head brand-head">
         {brandLogo(brand) && !logoFailed ? (
@@ -1179,7 +1377,7 @@ export function BrandPage({ slug }: { slug: string }) {
           <img
             className="brand-head-logo"
             src={assetPath(brandLogo(brand))}
-            alt={`${L(asRecord(brand), "name")} logo`}
+            alt={`${brandNameText} logo`}
             style={brandLogo(brand).includes("jsdelivr") ? { filter: "invert(1)" } : undefined}
             onError={() => setLogoFailed(true)}
           />
@@ -1187,66 +1385,158 @@ export function BrandPage({ slug }: { slug: string }) {
         <div>
           <span className="eyebrow">{isAr ? "إكسسوارات سيارات" : "Car Accessories"}</span>
           <h1>
-            {L(asRecord(brand), "name")} {isAr ? "إكسسوارات" : "Accessories"}
+            {brandNameText} {isAr ? "إكسسوارات" : "Accessories"}
           </h1>
           <p className="muted page-desc">
-            {L(asRecord(brand), "desc")} {list.length} {t("products")}.
+            {L(asRecord(brand), "desc")} {filtered.length} {t("products")}.
           </p>
         </div>
       </div>
-      <FitmentBar initialBrand={slug} mode="filter" compact onApply={applyCar} />
-      <div className={`listing-toolbar smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
-        <ProductSearch
-          className="search listing-search"
-          placeholder={t("searchInCollection")}
-          value={query}
-          onChange={(next) => { setQuery(next); setVisibleCount(24); }}
-          scopeProducts={carList}
-          scopeLabel={isAr ? `الاقتراحات من منتجات ${L(asRecord(brand), "name")} المناسبة لاختيارك` : `Suggestions from ${L(asRecord(brand), "name")} products for your selection`}
-        />
-        <SortSelect value={sort} onChange={(v) => { setSort(v); setVisibleCount(24); }} />
-        <p className="listing-count" aria-live="polite">{t("resultsCount", { n: list.length })}</p>
-      </div>
-      <div className="page-body">
-        {list.length ? (
-          <>
-            {specific.length ? (
-              <>
-                <h2 className="fit-section-title">
-                  {t("fitForBrand", { brand: L(asRecord(brand), "name") })}
-                </h2>
-                <ProductGrid products={specific.slice(0, visibleCount)} />
-              </>
-            ) : null}
-            {visibleCount < list.length ? (
-              <div className="load-more-row">
-                <button className="btn ghost" type="button" onClick={() => setVisibleCount((count) => count + 24)}>
-                  {t("loadMore")} ({list.length - visibleCount})
-                </button>
-              </div>
-            ) : null}
-            {universal.length && visibleCount > specific.length ? (
-              <>
-                <h2 className="fit-section-title">{t("universalFit")}</h2>
-                <ProductGrid products={universal.slice(0, Math.max(0, visibleCount - specific.length))} />
-              </>
-            ) : null}
-          </>
-        ) : (
-          <div className="empty listing-empty">
-            <h3>{t("noFitResults")}</h3>
-            <p className="muted">{t("noFitHint")}</p>
-            <div className="empty-actions">
-              <button className="btn" type="button" onClick={() => { setFitment({}); router.push("/shop"); }}>
-                {t("shopAllProducts")}
-              </button>
-              <button className="btn ghost" type="button" onClick={() => { setFitment({}); router.push("/offers"); }}>
-                {t("shopOffers")}
-              </button>
+      <FitmentBar initialBrand={slug} mode="filter" compact onApply={applyBarCar} />
+      {isZeroBrand ? (
+        <div className="empty listing-empty brand-zero-empty">
+          <h3>{t("brandEmpty", { brand: brandNameText })}</h3>
+          <p className="muted">{t("brandEmptyHint")}</p>
+          <div className="empty-actions">
+            <a className="btn" href={waAskHref} target="_blank" rel="noreferrer">
+              {t("askBrandWa")}
+            </a>
+            <button
+              className="btn ghost"
+              type="button"
+              onClick={() => {
+                guardCar({});
+                setFitment({});
+                router.push("/shop");
+              }}
+            >
+              {t("shopAllProducts")}
+            </button>
+            <button
+              className="btn ghost"
+              type="button"
+              onClick={() => {
+                guardCar({});
+                setFitment({});
+                router.push("/offers");
+              }}
+            >
+              {t("shopOffers")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="shop-layout">
+          <aside className="filters">
+            <h3 className="display">{t("filters")}</h3>
+            {panel}
+          </aside>
+          <div>
+            <div className={`listing-toolbar smart-toolbar ${smartToolbar.hidden ? "toolbar-hidden" : ""}`} {...smartToolbar.toolbarProps}>
+              <ProductSearch
+                className="search listing-search"
+                placeholder={t("searchInCollection")}
+                value={query}
+                onChange={(next) => { search.setValue(next); resetPage(); }}
+                scopeProducts={carList}
+                scopeLabel={isAr ? `الاقتراحات من منتجات ${brandNameText} المناسبة لاختيارك` : `Suggestions from ${brandNameText} products for your selection`}
+              />
+              <FiltersButton
+                activeCount={
+                  effectiveCats.length + validSubs.length + (params.stock ? 1 : 0) + (params.max ? 1 : 0)
+                }
+                onClick={() => setFiltersOpen(true)}
+              />
+              <SortSelect
+                value={params.sort}
+                onChange={(v) => {
+                  update({ sort: v });
+                  resetPage();
+                }}
+              />
+              <p className="listing-count" aria-live="polite">
+                {t("resultsCount", { n: filtered.length })}
+              </p>
+            </div>
+            <ActiveFilterChips chips={chips} onClearAll={clearFilters} />
+            <div className="page-body">
+              {filtered.length ? (
+                <>
+                  {specific.length ? (
+                    <>
+                      <h2 className="fit-section-title">
+                        {t("fitForBrand", { brand: brandNameText })}
+                      </h2>
+                      <ProductGrid products={specific.slice(0, visibleCount)} />
+                    </>
+                  ) : null}
+                  {visibleCount < filtered.length ? (
+                    <div className="load-more-row">
+                      <button className="btn ghost" type="button" onClick={() => setVisibleCount((count) => count + 24)}>
+                        {t("loadMore")} ({filtered.length - visibleCount})
+                      </button>
+                    </div>
+                  ) : null}
+                  {universal.length && visibleCount > specific.length ? (
+                    <>
+                      <h2 className="fit-section-title">{t("universalFit")}</h2>
+                      <ProductGrid products={universal.slice(0, Math.max(0, visibleCount - specific.length))} />
+                    </>
+                  ) : null}
+                </>
+              ) : carList.length === 0 ? (
+                <div className="empty listing-empty">
+                  <h3>{t("noFitResults")}</h3>
+                  <p className="muted">{t("noFitHint")}</p>
+                  <div className="empty-actions">
+                    <button
+                      className="btn"
+                      type="button"
+                      onClick={() => {
+                        setFitment({ brand: slug });
+                        applyCar({ brand: slug, model: "", year: "" });
+                        resetPage();
+                      }}
+                    >
+                      {t("tryAllModels")}
+                    </button>
+                    <a className="btn ghost" href={waAskHref} target="_blank" rel="noreferrer">
+                      {t("askBrandWa")}
+                    </a>
+                    <button
+                      className="btn ghost"
+                      type="button"
+                      onClick={() => {
+                        guardCar({});
+                        setFitment({});
+                        router.push("/shop");
+                      }}
+                    >
+                      {t("shopAllProducts")}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="empty listing-empty">
+                  <h3>{t("noResults")}</h3>
+                  <p className="muted">{t("noResultsHint")}</p>
+                  <div className="empty-actions">
+                    <button className="btn" type="button" onClick={clearFilters}>
+                      {t("clearAllFilters")}
+                    </button>
+                    <a className="btn ghost" href={waAskHref} target="_blank" rel="noreferrer">
+                      {t("askBrandWa")}
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+      <ListingFiltersSheet open={filtersOpen} onClose={() => setFiltersOpen(false)}>
+        {panel}
+      </ListingFiltersSheet>
     </div>
   );
 }
@@ -1327,7 +1617,7 @@ export function OffersPage() {
           {t("offersDesc")} {t("offersCount", { n: list.length })}
         </p>
       </div>
-      <ListingDiscovery baseList={list} searchPlaceholderKey="searchOffers" searchScopeLabel={isAr ? "الاقتراحات من العروض بس" : "Suggestions from offers only"} defaultSort="discount" />
+      <ListingDiscovery baseList={list} searchPlaceholderKey="searchOffers" searchScopeLabel={isAr ? "الاقتراحات من العروض بس" : "Suggestions from offers only"} defaultSort="discount" categoryParam />
     </div>
   );
 }

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { isRealSocialUrl } from "@/lib/contact-info";
 import { assetPath } from "@/lib/store-data";
 import { brandLogo } from "@/lib/brand-logos";
-import { ProductSearch, QuickViewModal } from "./ui";
+import { ProductImage, ProductSearch, QuickViewModal } from "./ui";
 import { useStore } from "./store-provider";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
@@ -57,6 +58,9 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     t,
     toastMessage,
     waLink,
+    whatsappReady,
+    emailReady,
+    phoneReady,
   } = useStore();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -144,6 +148,30 @@ export function StoreChrome({ children }: { children: ReactNode }) {
     router.push(query ? `/shop?q=${encodeURIComponent(query)}` : "/shop");
   };
 
+  // Support holds only the four help destinations; Privacy/Terms stay
+  // footer-only, and About/Contact remain direct links (Eslam's call).
+  const supportLinks = [
+    {
+      href: "/faq",
+      label: t("faq"),
+      hint: isAr ? "إجابات سريعة عن الطلب والتوصيل" : "Quick answers on ordering & delivery",
+    },
+    {
+      href: "/policies/shipping",
+      label: t("shippingInfo"),
+      hint: isAr ? "مواعيد وتكلفة الشحن لكل المحافظات" : "Times & fees across all governorates",
+    },
+    {
+      href: "/policies/returns",
+      label: t("returnsExchange"),
+      hint: isAr ? "استرجاع واستبدال خلال 14 يوم" : "Return or exchange within 14 days",
+    },
+    {
+      href: "/policies/warranty",
+      label: t("warranty"),
+      hint: isAr ? "ضمان ضد عيوب الصناعة" : "Cover against manufacturing defects",
+    },
+  ];
   const subtotal = cartSubtotal;
   const freeShippingPercent = Math.min(
     100,
@@ -226,6 +254,27 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               </div>
             </div>
             <Link href="/offers">{t("offers")}</Link>
+            <div className={`nav-item ${openMenu === "support" ? "open" : ""}`}>
+              <button
+                onClick={() => setOpenMenu(openMenu === "support" ? null : "support")}
+                aria-haspopup="true"
+                aria-expanded={openMenu === "support"}
+              >
+                {t("support")} ▾
+              </button>
+              <div className="dropdown support-dropdown">
+                <div className="col-links support-links">
+                  {supportLinks.map((item) => (
+                    <Link key={item.href} href={item.href}>
+                      <span className="support-link-text">
+                        <strong>{item.label}</strong>
+                        <small>{item.hint}</small>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
             <Link href="/about">{t("about")}</Link>
             <Link href="/contact">{t("contact")}</Link>
           </nav>
@@ -235,11 +284,13 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               onClick={() => setLang(isAr ? "en" : "ar")}
               aria-label={isAr ? "اللغة الحالية عربي، التبديل إلى English" : "Current language English, switch to عربي"}
               aria-pressed={isAr}
-              title={isAr ? "عربي | EN" : "EN | عربي"}
+              title={isAr ? "Switch to English" : "التبديل إلى عربي"}
             >
-              <span className={!isAr ? "lang-on" : ""}>EN</span>
-              <span aria-hidden="true">|</span>
-              <span className={isAr ? "lang-on" : ""}>عربي</span>
+              <span>{isAr ? "عربي" : "EN"}</span>
+              <svg className="lang-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 7h13m-3.5-3.5L17 7l-3.5 3.5" />
+                <path d="M20 17H7m3.5-3.5L7 17l3.5 3.5" />
+              </svg>
             </button>
             <button className="icon-btn nav-duplicate" onClick={() => setSearchOpen((value) => !value)} aria-label={t("search")}>
               {I.search}
@@ -329,10 +380,20 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             </div>
           </details>
           <Link href="/offers">{t("offers")}</Link>
+          <details>
+            <summary>{t("support")} ▾</summary>
+            <div className="sub menu-compact">
+              <div className="menu-collection-grid menu-support-grid">
+                {supportLinks.map((item) => (
+                  <Link key={item.href} href={item.href}>
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </details>
           <Link href="/about">{t("about")}</Link>
           <Link href="/contact">{t("contact")}</Link>
-          <Link href="/faq">{t("faq")}</Link>
-          <Link href="/favorites">{t("favorites")}{favoritesCount ? ` (${favoritesCount})` : ""}</Link>
         </div>
       </header>
 
@@ -353,17 +414,17 @@ export function StoreChrome({ children }: { children: ReactNode }) {
                   : "by car brand or collection, delivered to your door."}
               </p>
               <div className="socials">
-                {social.facebook ? (
+                {isRealSocialUrl(social.facebook) ? (
                   <a href={social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
                     {I.fb}
                   </a>
                 ) : null}
-                {social.instagram ? (
+                {isRealSocialUrl(social.instagram) ? (
                   <a href={social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                     {I.ig}
                   </a>
                 ) : null}
-                {social.tiktok ? (
+                {isRealSocialUrl(social.tiktok) ? (
                   <a href={social.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok">
                     {I.tt}
                   </a>
@@ -389,17 +450,19 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             </div>
             <div className="foot-contact-col">
               <h4>{t("contact")}</h4>
-              <a
-                href={waLink(isAr ? "مرحباً AUTO ZONE، عندي استفسار" : "Hello AUTO ZONE, I have a question")}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                WhatsApp
-              </a>
-              {settings.email ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : null}
+              {whatsappReady ? (
+                <a
+                  href={waLink(isAr ? "مرحباً AUTO ZONE، عندي استفسار" : "Hello AUTO ZONE, I have a question")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp
+                </a>
+              ) : null}
+              {emailReady ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : null}
               {(() => {
                 const lines = [
-                  settings.phone,
+                  phoneReady ? settings.phone : "",
                   L(asRecord(settings), "address"),
                   L(asRecord(settings), "hours")
                     ? `${t("workingHours")}: ${L(asRecord(settings), "hours")}`
@@ -441,6 +504,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             </span>
           </div>
         </div>
+        {whatsappReady ? (
         <a
           className="wa-float"
           href={waLink(
@@ -454,6 +518,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         >
           {I.wa}
         </a>
+        ) : null}
         <nav className="mobile-bottom" aria-label="Mobile">
           <Link
             href="/"
@@ -557,8 +622,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
                 const name = L(asRecord(product), "name");
                 return (
                   <div className="cart-item" key={item.key}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={assetPath(product.images[0])} alt={name} loading="lazy" />
+                    <ProductImage src={product.images[0]} alt={name} loading="lazy" />
                     <div>
                       <h4>{name}</h4>
                       {item.option ? <div className="muted small">{item.option}</div> : null}
@@ -611,9 +675,11 @@ export function StoreChrome({ children }: { children: ReactNode }) {
             <Link className="btn block" href="/checkout" onClick={() => setCartOpen(false)}>
               {t("checkout")}
             </Link>
-            <button className="btn ghost block" onClick={orderWhatsApp}>
-              {t("orderWa")}
-            </button>
+            {whatsappReady ? (
+              <button className="btn ghost block" onClick={orderWhatsApp}>
+                {t("orderWa")}
+              </button>
+            ) : null}
           </div>
         ) : null}
       </aside>

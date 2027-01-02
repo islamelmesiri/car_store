@@ -11,11 +11,14 @@ import {
   type ReactNode,
 } from "react";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import { buildWhatsAppLink, isRealEmail, isRealPhone, isRealWhatsApp } from "@/lib/contact-info";
 import { localized, translate, type TranslationKey } from "@/lib/i18n";
 import {
   DEFAULT_STORE,
   cloneStore,
+  isUniversal,
   loadStore,
+  productFitsCar,
   saveStore,
   visible,
 } from "@/lib/store-data";
@@ -24,7 +27,14 @@ import {
   isSupabaseConfigured,
   subscribeToStoreChanges,
 } from "@/lib/supabase";
-import { useHydrated } from "@/lib/use-local-storage";
+import {
+  readLocalJSON,
+  safeSetLocalStorage,
+  useHydrated,
+  validateCart,
+  validateFavorites,
+  validateFitment,
+} from "@/lib/use-local-storage";
 import type { Brand, CartItem, Category, Fitment, Lang, Product, StoreData } from "@/types/store";
 
 interface LightboxState {
@@ -75,19 +85,14 @@ interface StoreContextValue {
   lightbox: LightboxState | null;
   setLightbox: (lightbox: LightboxState | null) => void;
   waLink: (message: string) => string;
+  /** True only when a real (non-trial) WhatsApp number is configured (ح5). */
+  whatsappReady: boolean;
+  emailReady: boolean;
+  phoneReady: boolean;
   refreshStore: () => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
-
-function readJSON<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 const LANG_SESSION_KEY = "za_lang_session";
 const LANG_SESSION_MS = 30 * 60 * 1000;
@@ -141,16 +146,21 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
   );
   const ready = hydrated;
   const [lang, setLangState] = useState<Lang>(() => (hydrated ? readSessionLang() : "en"));
-  const [cart, setCart] = useState<CartItem[]>(() =>
-    hydrated ? readJSON<CartItem[]>("za_cart", []) : [],
+  const [rawCart, setRawCart] = useState<CartItem[]>(() =>
+    hydrated ? readLocalJSON("za_cart", [], validateCart) : [],
   );
   const [savedFitment, setFitmentState] = useState<Fitment>(() =>
-    hydrated ? readJSON<Fitment>("za_fitment", {}) : {},
+    hydrated ? readLocalJSON("za_fitment", {}, validateFitment) : {},
   );
   const [cartOpen, setCartOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() =>
-    hydrated ? readJSON<string[]>("za_favorites", []) : [],
+    hydrated ? readLocalJSON("za_favorites", [], validateFavorites) : [],
   );
+  // True once the authoritative catalog is known: Supabase answered, or
+  // Supabase is not configured so the bundled defaults are the catalog.
+  // Destructive cart pruning waits for this so a slow fetch cannot
+  // delete lines for products that only exist in the remote catalog.
+  const [catalogReady, setCatalogReady] = useState(!isSupabaseConfigured);
   const [quickView, setQuickView] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState("");
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
@@ -173,7 +183,24 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     [isAr, store.settings.currency],
   );
 
-  const brands = useMemo(() => visible(store.brands), [store.brands]);
+  const products = useMemo(() => visible(store.products), [store.products]);
+  // Dynamic pre-launch rule (audit م1): a visible brand with no visible
+  // product of its own is temporarily hidden from every brand list
+  // (overlay, menu, Shop by Car, fitment picker, checkout, search) and
+  // reappears by itself as soon as a product fits it. No data is deleted
+  // and the admin still sees every brand; a direct /cars/<slug> visit
+  // still resolves through brandBySlug and shows a useful empty state.
+  // Universal products do not count: one universal item must not revive
+  // eleven otherwise-empty brand pages.
+  const brands = useMemo(
+    () =>
+      visible(store.brands).filter((brand) =>
+        products.some(
+          (product) => !isUniversal(product) && productFitsCar(product, { brand: brand.slug }),
+        ),
+      ),
+    [products, store.brands],
+  );
   const categories = useMemo(
     () => visible(store.categories).filter((category) => !category.parentSlug),
     [store.categories],
@@ -182,7 +209,6 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     () => visible(store.categories).filter((category) => Boolean(category.parentSlug)),
     [store.categories],
   );
-  const products = useMemo(() => visible(store.products), [store.products]);
 
   // A car saved before a brand/model was temporarily hidden must not keep
   // filtering the shop or checkout after the update.
@@ -199,7 +225,7 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
   useEffect(() => {
     if (!hydrated) return;
     if (JSON.stringify(fitment) !== JSON.stringify(savedFitment)) {
-      window.localStorage.setItem("za_fitment", JSON.stringify(fitment));
+      safeSetLocalStorage("za_fitment", JSON.stringify(fitment));
     }
   }, [fitment, hydrated, savedFitment]);
 
@@ -246,14 +272,16 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
       .then((remote) => {
         if (!cancelled && remote) {
           setStore(remote);
-          saveStore(remote);
+          if (!window.location.pathname.startsWith("/admin")) saveStore(remote);
+          setCatalogReady(true);
         }
       })
       .catch(() => undefined);
 
     const unsubscribe = subscribeToStoreChanges((remote) => {
       setStore(remote);
-      saveStore(remote);
+      if (!window.location.pathname.startsWith("/admin")) saveStore(remote);
+      setCatalogReady(true);
     });
     return () => {
       cancelled = true;
@@ -312,9 +340,43 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
   }, []);
 
   const persistCart = useCallback((next: CartItem[]) => {
-    setCart(next);
-    window.localStorage.setItem("za_cart", JSON.stringify(next));
+    setRawCart(next);
+    safeSetLocalStorage("za_cart", JSON.stringify(next));
   }, []);
+
+  // Cart purification (audit م9): lines whose product was deleted,
+  // hidden, or sold out — or whose chosen option no longer exists —
+  // never reach the drawer, totals, or an order. Quantities clamp to
+  // current stock. Display/totals always use this purified view; the
+  // stored cart is only rewritten once the authoritative catalog is
+  // known, so a slow Supabase fetch cannot delete remote-only lines.
+  const cart = useMemo<CartItem[]>(() => {
+    const purified: CartItem[] = [];
+    for (const item of rawCart) {
+      const product = products.find((candidate) => candidate.id === item.id);
+      if (!product || product.stock <= 0) continue;
+      const options = product.options || [];
+      if (options.length > 1 && !options.includes(item.option)) continue;
+      const option = options.length === 1 ? options[0] : item.option;
+      purified.push({
+        key: `${item.id}|${option}`,
+        id: item.id,
+        option,
+        qty: Math.max(1, Math.min(item.qty, product.stock)),
+      });
+    }
+    return purified;
+  }, [products, rawCart]);
+
+  const lastPrunedCart = useRef("");
+  useEffect(() => {
+    if (!hydrated || !catalogReady) return;
+    const serialized = JSON.stringify(cart);
+    if (serialized !== JSON.stringify(rawCart) && serialized !== lastPrunedCart.current) {
+      lastPrunedCart.current = serialized;
+      safeSetLocalStorage("za_cart", serialized);
+    }
+  }, [cart, catalogReady, hydrated, rawCart]);
 
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.qty, 0), [cart]);
   const cartSubtotal = useMemo(
@@ -383,9 +445,14 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     [L, cart, money, products],
   );
 
+  // Trial contact data never builds a link (audit ح5): waLink returns
+  // "" until a real number arrives, and whatsappReady lets the UI hide
+  // contact/order buttons instead of pointing at a zeros number.
+  const whatsappReady = isRealWhatsApp(store.settings.whatsapp);
+  const emailReady = isRealEmail(store.settings.email);
+  const phoneReady = isRealPhone(store.settings.phone);
   const waLink = useCallback(
-    (message: string) =>
-      `https://wa.me/${store.settings.whatsapp}?text=${encodeURIComponent(message)}`,
+    (message: string) => buildWhatsAppLink(store.settings.whatsapp, message),
     [store.settings.whatsapp],
   );
 
@@ -395,13 +462,19 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
       return;
     }
     const message = `${isAr ? "طلب جديد من" : "New order from"} ${store.settings.storeName}:\n${cartLines().join("\n")}\n${t("shipping")}: ${shippingFee === 0 ? t("free") : money(shippingFee)}\n${t("totalCod")}: ${money(cartSubtotal + shippingFee)}`;
+    const link = waLink(message);
+    if (!link) {
+      toast(t("contactWaSoon"));
+      return;
+    }
     trackWhatsAppClick(window.location.pathname);
-    window.open(waLink(message), "_blank", "noopener,noreferrer");
+    const opened = window.open(link, "_blank", "noopener,noreferrer");
+    if (!opened) toast(t("waBlocked"));
   }, [cart.length, cartLines, cartSubtotal, isAr, money, shippingFee, store.settings.storeName, t, toast, waLink]);
 
   const setFitment = useCallback((next: Fitment) => {
     setFitmentState(next);
-    window.localStorage.setItem("za_fitment", JSON.stringify(next));
+    safeSetLocalStorage("za_fitment", JSON.stringify(next));
   }, []);
 
   const isFavorite = useCallback((id: string) => favorites.includes(id), [favorites]);
@@ -411,7 +484,7 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
         ? favorites.filter((item) => item !== id)
         : [...favorites, id];
       setFavorites(next);
-      window.localStorage.setItem("za_favorites", JSON.stringify(next));
+      safeSetLocalStorage("za_favorites", JSON.stringify(next));
     },
     [favorites],
   );
@@ -425,7 +498,8 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
       .then((remote) => {
         if (remote) {
           setStore(remote);
-          saveStore(remote);
+          if (!window.location.pathname.startsWith("/admin")) saveStore(remote);
+          setCatalogReady(true);
         } else {
           setStore(loadStore());
         }
@@ -470,6 +544,9 @@ function StoreProviderInner({ children, hydrated }: { children: ReactNode; hydra
     lightbox,
     setLightbox,
     waLink,
+    whatsappReady,
+    emailReady,
+    phoneReady,
     refreshStore,
     favorites,
     favoritesCount: favorites.filter((id) => products.some((p) => p.id === id)).length,

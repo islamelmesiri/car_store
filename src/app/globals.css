@@ -1929,3 +1929,33 @@ html[data-lang-pending="1"] body{visibility:hidden}
  .dropdown .col-links img{width:42px;height:42px;object-fit:cover;border-radius:6px;flex:0 0 auto}
  .dropdown .col-links span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* Pre-launch axis B: Support overlay, one-word language button,
+   COD/free-shipping card line, Trust/Why desktop one-line titles.
+   Orphan words on mobile/tablet are handled by noWidow() joining the
+   last two words — multi-word breaks stay exactly as they were. */
+.lang-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px}
+.lang-btn .lang-swap{width:15px;height:15px;flex:0 0 auto;opacity:.85}
+.card-cod{margin:0;color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.45}
+.brand-zero-empty{margin:28px 0 80px}
+.menu-support-grid{grid-template-columns:1fr 1fr}
+@media(min-width:901px){
+ .dropdown.support-dropdown{width:min(520px,92vw);inset-inline-start:-190px;padding:14px}
+ .dropdown .support-links a{min-height:64px;align-items:center}
+ .support-link-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+ .support-link-text strong{font-size:14.5px;font-weight:700;color:var(--text);white-space:nowrap}
+ .support-link-text small{font-size:12px;color:var(--muted);line-height:1.45;white-space:normal}
+ .dropdown .support-links a:hover .support-link-text strong{color:#fff}
+}
+@media(min-width:1024px){
+ /* Desktop: panel title and tab labels stay on one line; the copy
+    column is wide enough that benefit text never strands one word. */
+ .trust-panel-copy{max-width:680px}
+ .trust-panel-copy p{max-width:620px}
+ .trust-panel-copy h3{white-space:nowrap;font-size:clamp(24px,2.5vw,34px)}
+ .trust-tab>span:nth-child(2){white-space:nowrap}
+}
+@media(max-width:640px){
+ .card-cod{font-size:10.5px}
+ .listing-toolbar .filters-btn{flex:1 1 auto;min-height:46px;justify-content:center}
+}

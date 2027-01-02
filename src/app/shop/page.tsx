@@ -1,22 +1,14 @@
-"use client";
-
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { ShopPage } from "@/components/home-shop";
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/server-store";
 
-function ShopWithParams() {
-  const params = useSearchParams();
-  return (
-    <ShopPage
-      key={`${params.get("q") || ""}|${params.get("brand") || ""}|${params.get("model") || ""}|${params.get("year") || ""}|${params.get("cat") || ""}`}
-      initialQuery={params.get("q") || ""}
-      initialBrand={params.get("brand") || ""}
-      initialModel={params.get("model") || ""}
-      initialYear={params.get("year") || ""}
-      initialCategory={params.get("cat") || ""}
-    />
-  );
-}
+export const metadata: Metadata = pageMetadata({
+  title: "Shop All — AUTO ZONE",
+  description:
+    "Car accessories matched to your brand, model and year. Cash on delivery across Egypt.",
+  path: "/shop",
+});
+import { ShopPage } from "@/components/home-shop";
 
 export default function Page() {
   return (
@@ -27,7 +19,7 @@ export default function Page() {
         </div>
       }
     >
-      <ShopWithParams />
+      <ShopPage />
     </Suspense>
   );
 }

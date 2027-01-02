@@ -267,8 +267,8 @@ const SETTINGS_FIELDS: FieldDef[] = [
   { key: "homeCollectionsMobile", label: "عدد كروت Shop by collection على الموبايل (1-24)", type: "number", required: true, min: 1, max: 24, get: (obj) => obj.homeCollectionsMobile ?? 6 },
   { key: "homeFavoritesDesktop", label: "عدد كروت Driver favorites على الكمبيوتر (1-24)", type: "number", required: true, min: 1, max: 24, get: (obj) => obj.homeFavoritesDesktop ?? 8 },
   { key: "homeFavoritesMobile", label: "عدد كروت Driver favorites على الموبايل (1-24)", type: "number", required: true, min: 1, max: 24, get: (obj) => obj.homeFavoritesMobile ?? 8 },
-  { key: "freeShippingOver", label: "الشحن المجاني فوق (جنيه)", type: "number" },
-  { key: "shippingFee", label: "رسوم الشحن (جنيه)", type: "number" },
+  { key: "freeShippingOver", label: "الشحن المجاني فوق (جنيه)", type: "number", min: 0 },
+  { key: "shippingFee", label: "رسوم الشحن (جنيه)", type: "number", min: 0 },
   { key: "shippingDaysAr", label: "مدة الشحن (عربي، اختياري، سيبه فاضي للإخفاء)" },
   { key: "shippingDaysEn", label: "مدة الشحن (إنجليزي، اختياري، سيبه فاضي للإخفاء)", dir: "ltr" },
   { key: "codEnabled", label: "الدفع عند الاستلام مفعّل", type: "checkbox" },
@@ -523,6 +523,69 @@ function useAdminToast() {
   return { toast, showToast };
 }
 
+/**
+ * Publish-time safety net (also covers imported/reset data that never went
+ * through a form): no negative money/stock/shipping, no duplicate slugs,
+ * subcategories only under a main category, and products only in a main
+ * category with a subcategory that belongs to it. Returns the first problem
+ * in Arabic, or null when the store is safe to publish.
+ */
+function validateStoreForPublish(db: StoreData): string | null {
+  const nonNegative = (value: unknown) => Number.isFinite(Number(value)) && Number(value) >= 0;
+  if (!nonNegative(db.settings.shippingFee) || !nonNegative(db.settings.freeShippingOver)) {
+    return "رسوم الشحن وحد الشحن المجاني لازم يكونوا صفر أو أكثر";
+  }
+  for (const entity of ["brands", "categories", "products"] as const) {
+    const seen = new Set<string>();
+    for (const item of db[entity]) {
+      const slug = String(item.slug || "").trim().toLowerCase();
+      if (!slug) return "في عنصر من غير رابط صفحة (slug) — راجع الماركات والتصنيفات والمنتجات";
+      if (seen.has(slug)) return `رابط الصفحة (slug) مكرر: ${slug}`;
+      seen.add(slug);
+    }
+  }
+  const categoriesBySlug = new Map(db.categories.map((category) => [category.slug, category]));
+  for (const category of db.categories) {
+    const parentSlug = category.parentSlug || "";
+    if (!parentSlug) continue;
+    if (parentSlug === category.slug) return `التصنيف «${category.nameAr}» لا يمكن يكون داخل نفسه`;
+    const parent = categoriesBySlug.get(parentSlug);
+    if (!parent || parent.parentSlug) {
+      return `التصنيف الفرعي «${category.nameAr}» لازم يكون داخل Collection رئيسية موجودة`;
+    }
+    if (db.categories.some((child) => child.parentSlug === category.slug)) {
+      return `التصنيف «${category.nameAr}» تحته تصنيفات فرعية، فلا يمكن يكون فرعيًا هو نفسه`;
+    }
+  }
+  for (const product of db.products) {
+    if (!nonNegative(product.price) || !nonNegative(product.compareAt ?? 0)) {
+      return `سعر المنتج «${product.nameAr}» لا يمكن يكون سالبًا`;
+    }
+    if (!Number.isInteger(Number(product.stock)) || Number(product.stock) < 0) {
+      return `مخزون المنتج «${product.nameAr}» لازم يكون عددًا صحيحًا صفر أو أكثر`;
+    }
+    const category = categoriesBySlug.get(product.category);
+    if (!category || category.parentSlug) {
+      return `المنتج «${product.nameAr}» لازم يكون داخل Collection رئيسية موجودة`;
+    }
+    if (product.subcategory) {
+      const subcategory = categoriesBySlug.get(product.subcategory);
+      if (!subcategory || subcategory.parentSlug !== product.category) {
+        return `التصنيف الفرعي للمنتج «${product.nameAr}» لا يتبع تصنيفه الرئيسي`;
+      }
+    }
+    const brandSlugs = new Set(db.brands.map((brand) => brand.slug));
+    const fitmentBrands = [
+      ...(product.fitment?.entries || []).map((entry) => entry.brand),
+      ...(product.fitment?.hiddenEntries || []).map((entry) => entry.brand),
+    ];
+    if (fitmentBrands.some((slug) => slug && !brandSlugs.has(slug))) {
+      return `توافق المنتج «${product.nameAr}» مربوط بماركة مش موجودة (اتغير رابطها؟)`;
+    }
+  }
+  return null;
+}
+
 export function AdminApp() {
   const hydrated = useHydrated();
   useDocumentTitle("لوحة تحكم AUTO ZONE");
@@ -550,6 +613,14 @@ function AdminPanel() {
   const [password, setPassword] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
   const [authChecking, setAuthChecking] = useState(isSupabaseConfigured);
+  // Publishing is only allowed on a store copy fetched as admin (hidden items
+  // included). adminDataReady flips true only after that fetch succeeds;
+  // adminBaseline remembers exactly what was fetched so a publish can detect
+  // that Supabase changed underneath this panel (another publish, an order
+  // decrementing stock, ...).
+  const [adminDataReady, setAdminDataReady] = useState(!isSupabaseConfigured);
+  const [adminLoadError, setAdminLoadError] = useState("");
+  const adminBaseline = useRef<string | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [tab, setTab] = useState<TabKey>("products");
@@ -558,24 +629,61 @@ function AdminPanel() {
 
   const markDirty = () => setDirty(true);
 
+  // Fetch the admin copy (hidden included) and only then open the panel.
+  // The public copy is never loaded or saved from the admin page: publishing
+  // it would delete hidden reviews/banners/FAQs and unhide hidden items.
+  const loadAdminStore = async (): Promise<boolean> => {
+    try {
+      const fresh = await fetchStoreFromSupabase({ admin: true });
+      if (!fresh) {
+        setAdminDataReady(false);
+        setAdminLoadError(
+          "تعذر جلب نسخة الأدمن من Supabase. النشر مقفول لحد ما الجلب ينجح عشان البيانات المخفية ما تضيعش.",
+        );
+        return false;
+      }
+      setDb(fresh);
+      adminBaseline.current = JSON.stringify(fresh);
+      setAdminDataReady(true);
+      setAdminLoadError("");
+      setDirty(false);
+      setEditing(null);
+      return true;
+    } catch (error) {
+      setAdminDataReady(false);
+      setAdminLoadError(
+        `تعذر جلب نسخة الأدمن من Supabase: ${error instanceof Error ? error.message : String(error)}. النشر مقفول لحد ما الجلب ينجح.`,
+      );
+      return false;
+    }
+  };
+
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     let cancelled = false;
-    Promise.allSettled([getAdminSession(), fetchStoreFromSupabase({ admin: true })]).then(([sessionResult, storeResult]) => {
-      if (cancelled) return;
-      if (sessionResult.status === "fulfilled" && sessionResult.value?.isAdmin) {
-        setUnlocked(true);
-        setAdminEmail(sessionResult.value.user.email || "");
+    (async () => {
+      try {
+        const session = await getAdminSession();
+        if (cancelled) return;
+        if (session?.isAdmin) {
+          setAdminEmail(session.user.email || "");
+          const loaded = await loadAdminStore();
+          if (!cancelled && loaded) setUnlocked(true);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setAdminLoadError(
+            `تعذر التحقق من جلسة الأدمن: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      } finally {
+        if (!cancelled) setAuthChecking(false);
       }
-      if (storeResult.status === "fulfilled" && storeResult.value) {
-        setDb(storeResult.value);
-        saveStore(storeResult.value);
-      }
-      setAuthChecking(false);
-    });
+    })();
     return () => {
       cancelled = true;
     };
+    // Runs once on mount; loadAdminStore only touches state setters/refs.
   }, []);
 
   const unlock = async (event: FormEvent) => {
@@ -584,6 +692,14 @@ function AdminPanel() {
       try {
         const session = await signInAdmin(email.trim(), password);
         setAdminEmail(session.user.email || email.trim());
+        // Refetch the admin copy after a fresh sign-in, before opening the
+        // panel: whatever local/public copy was on this device is not a safe
+        // base for publishing.
+        const loaded = await loadAdminStore();
+        if (!loaded) {
+          showToast("تم تسجيل الدخول، لكن جلب بيانات الأدمن فشل — اللوحة مش هتفتح قبل نجاح الجلب", true);
+          return;
+        }
         setUnlocked(true);
         showToast("تم تسجيل الدخول ✓");
       } catch (error) {
@@ -612,9 +728,53 @@ function AdminPanel() {
     setUnlocked(true);
   };
 
+  const retryLoadAdmin = async () => {
+    if (
+      dirty &&
+      !window.confirm(
+        "إعادة جلب نسخة الأدمن هتستبدل تعديلاتك غير المنشورة في اللوحة. صدّر نسخة JSON الأول لو محتاجها. متأكد؟",
+      )
+    ) {
+      return;
+    }
+    const loaded = await loadAdminStore();
+    if (loaded) {
+      setUnlocked(true);
+      showToast("اتجلبت نسخة الأدمن ✓");
+    }
+  };
+
   const publish = async () => {
+    if (isSupabaseConfigured && !adminDataReady) {
+      showToast("النشر مقفول: لازم جلب نسخة الأدمن ينجح الأول", true);
+      return;
+    }
+    const problem = validateStoreForPublish(db);
+    if (problem) {
+      showToast(`مش هننشر: ${problem}`, true);
+      return;
+    }
     setPublishing(true);
     try {
+      if (isSupabaseConfigured) {
+        // Re-fetch and compare before overwriting: if Supabase changed since
+        // this panel loaded (another publish, an order taking stock, ...),
+        // stop instead of silently rolling those changes back.
+        const fresh = await fetchStoreFromSupabase({ admin: true });
+        if (!fresh) {
+          setAdminDataReady(false);
+          setAdminLoadError("تعذر إعادة جلب نسخة الأدمن قبل النشر. النشر اتوقف والبيانات زي ما هي.");
+          showToast("اتوقف النشر: تعذر إعادة جلب نسخة الأدمن", true);
+          return;
+        }
+        if (adminBaseline.current !== null && JSON.stringify(fresh) !== adminBaseline.current) {
+          setAdminLoadError(
+            "بيانات Supabase اتغيرت من ساعة ما اللوحة اتفتحت (نشر تاني أو طلب نقص مخزون مثلًا). النشر اتوقف عشان ما يرجعش بالتغييرات دي. صدّر تعديلاتك JSON، وبعدين أعد جلب نسخة الأدمن وطبّق تعديلاتك عليها.",
+          );
+          showToast("اتوقف النشر: بيانات Supabase اتغيرت من ساعة فتح اللوحة", true);
+          return;
+        }
+      }
       const cleanDb = cloneStore(db);
       for (const review of cleanDb.reviews || []) {
         review.name = optionalReviewCaption(review.name);
@@ -622,9 +782,26 @@ function AdminPanel() {
         review.product = optionalReviewCaption(review.product);
         review.productAr = optionalReviewCaption(review.productAr);
       }
-      if (isSupabaseConfigured) await publishStoreToSupabase(cleanDb);
-      setDb(cleanDb);
-      saveStore(cleanDb);
+      if (isSupabaseConfigured) {
+        await publishStoreToSupabase(cleanDb);
+        // Re-baseline on what Supabase actually holds now, so the next
+        // publish compares against reality instead of this panel's copy.
+        const published = await fetchStoreFromSupabase({ admin: true }).catch(() => null);
+        if (published) {
+          setDb(published);
+          adminBaseline.current = JSON.stringify(published);
+          setAdminDataReady(true);
+          setAdminLoadError("");
+        } else {
+          setAdminDataReady(false);
+          setAdminLoadError(
+            "النشر تم، لكن إعادة جلب نسخة الأدمن بعده فشلت. النشر الجاي مقفول لحد ما الجلب ينجح.",
+          );
+        }
+      } else {
+        setDb(cleanDb);
+        saveStore(cleanDb);
+      }
       refreshStore();
       setDirty(false);
       showToast(
@@ -644,6 +821,9 @@ function AdminPanel() {
     setUnlocked(false);
     setAdminEmail("");
     setPassword("");
+    setAdminDataReady(false);
+    setAdminLoadError("");
+    adminBaseline.current = null;
   };
 
   const preview = () => {
@@ -769,6 +949,18 @@ function AdminPanel() {
                     : "تعيين الرقم والدخول"}
               </button>
             </form>
+            {adminLoadError ? (
+              <div className="warn" role="alert">
+                {adminLoadError}
+                {adminEmail ? (
+                  <div style={{ marginTop: 10 }}>
+                    <button className="btn ghost small" type="button" onClick={retryLoadAdmin}>
+                      إعادة جلب نسخة الأدمن
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             <div className="warn">
               {isSupabaseConfigured
                 ? "الدخول محمي بـ Supabase Auth، والنشر والطلبات والصور محمية بقواعد RLS ودور admin في profiles."
@@ -985,8 +1177,22 @@ function AdminPanel() {
             </p>
           </div>
         </div>
+        {adminLoadError ? (
+          <div className="warn" role="alert" style={{ marginTop: 10 }}>
+            {adminLoadError}
+            <div style={{ marginTop: 10 }}>
+              <button className="btn ghost small" type="button" onClick={retryLoadAdmin}>
+                إعادة جلب نسخة الأدمن
+              </button>
+            </div>
+          </div>
+        ) : null}
         <div className="admin-row" style={{ marginTop: 6 }}>
-          <button className="btn" onClick={publish} disabled={publishing}>
+          <button
+            className="btn"
+            onClick={publish}
+            disabled={publishing || (isSupabaseConfigured && !adminDataReady)}
+          >
             {publishing ? "جارٍ النشر…" : "💾 حفظ ونشر في المتجر"}
           </button>
           <button className="btn ghost" onClick={preview}>
@@ -1093,6 +1299,36 @@ function EntityList({
 
   const deleteItem = (id: string) => {
     const item = items.find((candidate) => candidate.id === id);
+    // Reference check: deleting a brand/category that products still point
+    // at would orphan them (and the publish would fail or drop fitments).
+    // Hide it instead, or move the products first.
+    if (entity === "brands" && item) {
+      const slug = String(item.slug || "");
+      const used = db.products.filter(
+        (product) =>
+          (product.fitment?.brands || []).includes(slug) ||
+          (product.fitment?.entries || []).some((entry) => entry.brand === slug) ||
+          (product.fitment?.hiddenEntries || []).some((entry) => entry.brand === slug),
+      ).length;
+      if (used) {
+        showToast(`الماركة دي مربوطة بـ ${used} منتج، فمش هتتحذف. اخفيها بدل الحذف أو شيل ربط المنتجات الأول.`, true);
+        return;
+      }
+    }
+    if (entity === "categories" && item) {
+      const slug = String(item.slug || "");
+      const usedByProducts = db.products.filter(
+        (product) => product.category === slug || product.subcategory === slug,
+      ).length;
+      const children = db.categories.filter((category) => category.parentSlug === slug).length;
+      if (usedByProducts || children) {
+        showToast(
+          `التصنيف ده مربوط بـ ${usedByProducts} منتج و${children} تصنيف فرعي، فمش هيتحذف. اخفيه بدل الحذف أو انقل المنتجات والفرعيات الأول.`,
+          true,
+        );
+        return;
+      }
+    }
     const name =
       optionalReviewCaption(item?.nameAr) ||
       optionalReviewCaption(item?.name) ||
@@ -1298,6 +1534,45 @@ function EntityForm({
       }
     }
 
+    if (entity === "products") {
+      for (const key of ["price", "compareAt"] as const) {
+        if (!Number.isFinite(Number(converted[key])) || Number(converted[key]) < 0) {
+          showToast("السعر لا يمكن يكون سالبًا", true);
+          return;
+        }
+      }
+      if (!Number.isInteger(Number(converted.stock)) || Number(converted.stock) < 0) {
+        showToast("المخزون لازم يكون عددًا صحيحًا صفر أو أكثر", true);
+        return;
+      }
+      const category = db.categories.find((candidate) => candidate.slug === converted.category);
+      if (!category || category.parentSlug) {
+        showToast("اختر Collection رئيسية موجودة للمنتج", true);
+        return;
+      }
+      if (converted.subcategory) {
+        const subcategory = db.categories.find(
+          (candidate) => candidate.slug === converted.subcategory,
+        );
+        if (!subcategory || subcategory.parentSlug !== converted.category) {
+          showToast("التصنيف الفرعي المختار لا يتبع التصنيف الرئيسي للمنتج", true);
+          return;
+        }
+      }
+    }
+
+    if (entity === "categories" && converted.parentSlug) {
+      const parent = db.categories.find((candidate) => candidate.slug === converted.parentSlug);
+      if (!parent || parent.parentSlug || (existing && parent.slug === existing.slug)) {
+        showToast("التصنيف الفرعي لازم يكون داخل Collection رئيسية موجودة ومختلفة عنه", true);
+        return;
+      }
+      if (id && db.categories.some((child) => child.parentSlug === existing?.slug)) {
+        showToast("التصنيف ده تحته تصنيفات فرعية، فلا يمكن يكون فرعيًا هو نفسه", true);
+        return;
+      }
+    }
+
     if (entity === "products" && !fitUniversal) {
       const validEntries = fitEntries.filter((entry) => entry.brand);
       if (!validEntries.length && !hiddenFitEntries.length) {
@@ -1328,8 +1603,22 @@ function EntityForm({
       item.productAr = optionalReviewCaption(item.productAr);
       item.product = optionalReviewCaption(item.product);
     }
-    if ("slug" in item && !item.slug) {
-      item.slug = slugify(String(item.name || item.nameAr || "")) || item.id;
+    if ("slug" in item) {
+      // Keep an existing slug byte-for-byte (links may point at it); only
+      // generate one when the field was left empty.
+      item.slug =
+        String(item.slug || "").trim() ||
+        slugify(String(item.name || item.nameAr || "")) ||
+        item.id;
+      const duplicate = items.some(
+        (candidate) =>
+          candidate.id !== item.id &&
+          String(candidate.slug || "").trim().toLowerCase() === String(item.slug).toLowerCase(),
+      );
+      if (duplicate) {
+        showToast(`رابط الصفحة (slug) «${String(item.slug)}» مستخدم قبل كده — غيّره`, true);
+        return;
+      }
     }
     if (entity === "products") {
       const entries = fitUniversal ? [] : fitEntries.filter((entry) => entry.brand);
@@ -1625,7 +1914,12 @@ function KeyForm({
       if (field.type === "number" && (field.min !== undefined || field.max !== undefined)) {
         const num = Number(converted[field.key]);
         if (!Number.isInteger(num) || num < (field.min ?? -Infinity) || num > (field.max ?? Infinity)) {
-          showToast(`رقم غير صحيح في «${field.label}»: اكتب عددًا صحيحًا من ${field.min} إلى ${field.max}`, true);
+          showToast(
+            field.max !== undefined
+              ? `رقم غير صحيح في «${field.label}»: اكتب عددًا صحيحًا من ${field.min} إلى ${field.max}`
+              : `رقم غير صحيح في «${field.label}»: اكتب عددًا صحيحًا لا يقل عن ${field.min}`,
+            true,
+          );
           return;
         }
       }

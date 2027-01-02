@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import { normalizeEgyptianMobile } from "@/lib/phone";
 import { visible } from "@/lib/store-data";
 import { NotFoundContent } from "./home-shop";
 import { useDocumentTitle, useStore } from "./store-provider";
-import { FaqItem } from "./ui";
+import { FaqItem, noWidow } from "./ui";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
@@ -40,7 +41,7 @@ const steps = isAr
       },
       {
         title: "اطلب وادفع عند الاستلام",
-        text: "أكّد طلبك وادفع كاش أو بالكارت لما يوصلك.",
+        text: "أكّد طلبك وادفع كاش لما يوصلك.",
       },
     ]
   : [
@@ -54,7 +55,7 @@ const steps = isAr
       },
       {
         title: "Order, pay on delivery",
-        text: "Confirm your order and pay cash or card when it arrives.",
+        text: "Confirm your order and pay cash when it arrives.",
       },
     ];
 
@@ -165,7 +166,7 @@ export function AboutPage() {
                 }}
               >
                 <span className="trust-num">{String(index + 1).padStart(2, "0")}</span>
-                <span>{L(asRecord(panel.item), "title")}</span>
+                <span>{noWidow(L(asRecord(panel.item), "title"))}</span>
               </button>
             ))}
           </div>
@@ -180,8 +181,8 @@ export function AboutPage() {
               <img src={current.image} alt="" loading="lazy" />
               <div className="trust-panel-copy">
                 <span className="trust-panel-num">{String(activeWhy + 1).padStart(2, "0")}</span>
-                <h3>{L(asRecord(current.item), "title")}</h3>
-                <p>{L(asRecord(current.item), "desc")}</p>
+                <h3>{noWidow(L(asRecord(current.item), "title"))}</h3>
+                <p>{noWidow(L(asRecord(current.item), "desc"))}</p>
               </div>
             </div>
           ) : null}
@@ -194,7 +195,7 @@ export function AboutPage() {
 }
 
 export function ContactPage() {
-  const { L, isAr, store, t, toast, waLink } = useStore();
+  const { L, emailReady, isAr, phoneReady, store, t, toast, waLink, whatsappReady } = useStore();
   const settings = store.settings;
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
@@ -205,14 +206,28 @@ export function ContactPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const okName = name.trim().length >= 2;
+    // Phone-or-email with Egyptian normalization (م8): +20/0020, spaces,
+    // dashes and Arabic digits are accepted and stored as 01xxxxxxxxx.
+    const normalizedPhone = normalizeEgyptianMobile(contact);
     const okContact =
-      /^01[0125]\d{8}$/.test(contact.trim()) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
+      Boolean(normalizedPhone) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
     const okMessage = message.trim().length >= 5;
     setErrors({ name: !okName, contact: !okContact, message: !okMessage });
     if (!(okName && okContact && okMessage)) return;
-    const text = `${isAr ? "رسالة من موقع" : "Message from"} ${settings.storeName}:\n${t("fullName")}: ${name.trim()}\n${t("phoneOrEmail")}: ${contact.trim()}\n${t("yourMsg")}: ${message.trim()}`;
+    if (!whatsappReady) {
+      toast(t("contactWaSoon"));
+      return;
+    }
+    const contactValue = normalizedPhone || contact.trim();
+    const text = `${isAr ? "رسالة من موقع" : "Message from"} ${settings.storeName}:\n${t("fullName")}: ${name.trim()}\n${t("phoneOrEmail")}: ${contactValue}\n${t("yourMsg")}: ${message.trim()}`;
     trackWhatsAppClick(window.location.pathname);
-    window.open(waLink(text), "_blank", "noopener,noreferrer");
+    const opened = window.open(waLink(text), "_blank", "noopener,noreferrer");
+    // Only clear the form after WhatsApp actually opened (م10); a
+    // blocked popup keeps the customer's message intact for a retry.
+    if (!opened) {
+      toast(t("contactSendFailed"));
+      return;
+    }
     toast(t("waOpened"));
     setName("");
     setContact("");
@@ -258,9 +273,13 @@ export function ContactPage() {
               {t("errMsg")}
             </div>
           </div>
-          <button className="btn block" type="submit">
-            {t("sendMsg")}
-          </button>
+          {whatsappReady ? (
+            <button className="btn block" type="submit">
+              {t("sendMsg")}
+            </button>
+          ) : (
+            <p className="muted">{t("contactWaSoon")}</p>
+          )}
         </form>
         <aside className="panel">
           <h3 className="display panel-title">{t("fastest")}</h3>
@@ -269,20 +288,24 @@ export function ContactPage() {
               ? "كلمنا واتساب وهنرد في أوقات العمل."
               : "Message us on WhatsApp during working hours."}
           </p>
-          <p className="cta-mt">
-            <a
-              className="btn"
-              href={waLink(isAr ? "مرحباً AUTO ZONE" : "Hello AUTO ZONE")}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t("chatWa")}
-            </a>
-          </p>
+          {whatsappReady ? (
+            <p className="cta-mt">
+              <a
+                className="btn"
+                href={waLink(isAr ? "مرحباً AUTO ZONE" : "Hello AUTO ZONE")}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("chatWa")}
+              </a>
+            </p>
+          ) : (
+            <p className="muted">{t("contactWaSoon")}</p>
+          )}
           {(() => {
             const lines = [
-              settings.phone,
-              settings.email,
+              phoneReady ? settings.phone : "",
+              emailReady ? settings.email : "",
               L(asRecord(settings), "address"),
               L(asRecord(settings), "hours")
                 ? `${t("workingHours")}: ${L(asRecord(settings), "hours")}`
@@ -330,7 +353,7 @@ export function FaqPage() {
 }
 
 export function PolicyPage({ policyKey }: { policyKey: string }) {
-  const { L, store, t } = useStore();
+  const { L, emailReady, phoneReady, store, t } = useStore();
   const policy = store.policies[policyKey];
   useDocumentTitle(
     policy ? `${L(asRecord(policy), "title")} — ${store.settings.storeName}` : t("notFound"),
@@ -358,8 +381,8 @@ export function PolicyPage({ policyKey }: { policyKey: string }) {
         <p>{L(asRecord(policy), "body")}</p>
         {(() => {
           const parts = [
-            store.settings.phone,
-            store.settings.email,
+            phoneReady ? store.settings.phone : "",
+            emailReady ? store.settings.email : "",
             L(asRecord(store.settings), "hours")
               ? `${t("workingHours")}: ${L(asRecord(store.settings), "hours")}`
               : "",

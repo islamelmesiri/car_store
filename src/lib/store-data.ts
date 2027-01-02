@@ -41,17 +41,31 @@ export function loadStore(): StoreData {
   return cloneStore();
 }
 
+// Writes are quota-guarded (audit م16): a full localStorage must never
+// throw into add-to-cart, checkout, or a successful admin publish.
 export function saveStore(store: StoreData) {
-  window.localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  try {
+    window.localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  } catch {
+    // The in-memory store still applies for this session.
+  }
 }
 
 export function saveDraft(store: StoreData) {
-  window.localStorage.setItem(STORE_DRAFT_KEY, JSON.stringify(store));
+  try {
+    window.localStorage.setItem(STORE_DRAFT_KEY, JSON.stringify(store));
+  } catch {
+    // Draft persistence is best-effort.
+  }
 }
 
 export function resetStore() {
-  window.localStorage.removeItem(STORE_KEY);
-  window.localStorage.removeItem(STORE_DRAFT_KEY);
+  try {
+    window.localStorage.removeItem(STORE_KEY);
+    window.localStorage.removeItem(STORE_DRAFT_KEY);
+  } catch {
+    // Storage unavailable — nothing to reset.
+  }
 }
 
 export function exportStoreJSON(store: StoreData): string {
@@ -292,8 +306,15 @@ function mergeFitEntries(entries: FitEntry[]): FitEntry[] {
  * actually edited (own images, own fitment entries) is preserved. New bundled
  * products missing from the published store are added.
  */
-export function normalizeStore(store: StoreData): StoreData {
+export function normalizeStore(
+  store: StoreData,
+  options?: { restoreMissingDefaults?: boolean },
+): StoreData {
   const defaults = DEFAULT_STORE;
+  // Local/imported copies may predate bundled catalog additions, so missing
+  // defaults are restored for them. Data fetched from Supabase is
+  // authoritative: restoring there would resurrect items the admin deleted.
+  const restoreMissingDefaults = options?.restoreMissingDefaults !== false;
 
   // Hero subtitle was shortened in admin; stale local/remote copies of the
   // old bundled wording must not flash before fresh data arrives. Only the
@@ -354,9 +375,11 @@ export function normalizeStore(store: StoreData): StoreData {
       !fit || (!fit.entries?.length && !fit.universal && !(fit.models || []).length);
     if (legacyFit && fallback.fitment) product.fitment = structuredClone(fallback.fitment);
   }
-  const knownSlugs = new Set((store.products || []).map((product) => product.slug));
-  for (const fallback of defaults.products) {
-    if (!knownSlugs.has(fallback.slug)) store.products.push(structuredClone(fallback));
+  if (restoreMissingDefaults) {
+    const knownSlugs = new Set((store.products || []).map((product) => product.slug));
+    for (const fallback of defaults.products) {
+      if (!knownSlugs.has(fallback.slug)) store.products.push(structuredClone(fallback));
+    }
   }
   const defaultCategories = new Map(defaults.categories.map((category) => [category.slug, category]));
   for (const category of store.categories || []) {
@@ -373,9 +396,11 @@ export function normalizeStore(store: StoreData): StoreData {
       category.parentSlug = fallback.parentSlug || "";
     }
   }
-  const knownCategorySlugs = new Set((store.categories || []).map((category) => category.slug));
-  for (const fallback of defaults.categories) {
-    if (!knownCategorySlugs.has(fallback.slug)) store.categories.push(structuredClone(fallback));
+  if (restoreMissingDefaults) {
+    const knownCategorySlugs = new Set((store.categories || []).map((category) => category.slug));
+    for (const fallback of defaults.categories) {
+      if (!knownCategorySlugs.has(fallback.slug)) store.categories.push(structuredClone(fallback));
+    }
   }
   if (needsRealCatalogMigration) {
     store.settings.homeCollectionsDesktop = 4;
@@ -507,13 +532,112 @@ export function normalizeSearch(value: string): string {
     .trim();
 }
 
-export function productMatchesQuery(product: Product, query: string, extra = ""): boolean {
+/**
+ * Egyptian-colloquial search synonyms: shoppers type the word they say
+ * (كفر مفتاح، غطا عربية، دواسة) while the catalog may use another one
+ * (جراب مفتاح، غطاء سيارة، دواسات). Expansion is deliberately
+ * one-directional per typed word — جراب means a key case and must not
+ * pull in car covers, while كفر is used for both and expands to both.
+ * Matching stays AND across typed words, so a synonym only widens its
+ * own word, never the whole query.
+ */
+const SEARCH_SYNONYMS: Record<string, string[]> = {
+  "كفر": ["كفر", "جراب", "غطاء", "غطا"],
+  "جراب": ["جراب", "كفر"],
+  "جرابات": ["جرابات", "جراب"],
+  "غطا": ["غطا", "غطاء", "كفر"],
+  "غطاء": ["غطاء", "غطا"],
+  "أغطية": ["أغطية", "غطاء"],
+  "دواسة": ["دواسة", "دواسات"],
+  "دواسات": ["دواسات", "دواسة"],
+  "فرشة": ["فرشة", "دواسات", "دواسة"],
+  "فرش": ["فرش", "دواسات", "دواسة"],
+  "صندوق": ["صندوق", "شنطة"],
+  "ريموت": ["ريموت", "مفتاح"],
+  "مفتاح": ["مفتاح", "ريموت"],
+  "عربية": ["عربية", "سيارة"],
+  "سيارة": ["سيارة", "عربية"],
+  "تابلوه": ["تابلوه", "طابلوه", "dashboard"],
+  "طابلوه": ["طابلوه", "تابلوه", "dashboard"],
+  "دركسيون": ["دركسيون", "طارة", "steering"],
+  "طارة": ["طارة", "دركسيون", "steering"],
+  "شماسة": ["شماسة", "شماسات", "sunshade"],
+  "شماسات": ["شماسات", "شماسة", "sunshades"],
+  "أرضية": ["أرضية", "floor"],
+  "ساهلر": ["ساهلر", "sahler"],
+  "تركي": ["تركي", "turkish"],
+  "معدني": ["معدني", "metal"],
+  "ذكي": ["ذكي", "smart"],
+  cover: ["cover"],
+  case: ["case", "cover", "جراب"],
+  shell: ["shell", "cover", "جراب"],
+  mat: ["mat", "mats"],
+  mats: ["mats", "mat"],
+  trunk: ["trunk", "boot", "شنطة"],
+  boot: ["boot", "trunk", "شنطة"],
+  key: ["key", "remote", "fob", "مفتاح"],
+  remote: ["remote", "key", "fob", "مفتاح"],
+  fob: ["fob", "key", "remote", "مفتاح"],
+  car: ["car", "عربية", "سيارة"],
+  dashboard: ["dashboard", "تابلوه"],
+  steering: ["steering", "دركسيون"],
+  sunshade: ["sunshade", "sunshades", "شماسة"],
+  sunshades: ["sunshades", "sunshade", "شماسات"],
+  floor: ["floor", "أرضية"],
+  sahler: ["sahler", "ساهلر"],
+  turkish: ["turkish", "تركي"],
+  metal: ["metal", "معدني"],
+  smart: ["smart", "ذكي"],
+};
+
+const NORMALIZED_SYNONYMS = new Map<string, string[]>(
+  Object.entries(SEARCH_SYNONYMS).map(([word, alternatives]) => [
+    normalizeSearch(word),
+    [...new Set(alternatives.map(normalizeSearch).filter(Boolean))],
+  ]),
+);
+
+/** The typed word plus every catalog word that means the same thing. */
+export function queryAlternatives(word: string): string[] {
+  const normalized = normalizeSearch(word);
+  return NORMALIZED_SYNONYMS.get(normalized) || [normalized];
+}
+
+function queryHaystack(product: Product, extra: string, includeDescription: boolean): string {
+  return normalizeSearch(
+    [
+      product.name,
+      product.nameAr,
+      product.slug,
+      product.id,
+      product.category,
+      product.subcategory || "",
+      ...(includeDescription ? [product.descEn, product.descAr] : []),
+      ...(product.options || []),
+      ...(product.fitment?.models || []),
+      ...(product.fitment?.brands || []),
+      extra,
+    ].join(" "),
+  );
+}
+
+function matchesHaystack(haystack: string, query: string): boolean {
   const q = normalizeSearch(query);
   if (!q) return true;
-  const haystack = normalizeSearch(
-    [product.name, product.nameAr, product.slug, product.id, product.category, product.subcategory || "",
-     product.descEn, product.descAr, ...(product.options || []),
-     ...(product.fitment?.models || []), ...(product.fitment?.brands || []), extra].join(" "),
-  );
-  return q.split(" ").every((word) => haystack.includes(word));
+  return q
+    .split(" ")
+    .every((word) => queryAlternatives(word).some((alternative) => haystack.includes(alternative)));
+}
+
+/**
+ * Name/category-level match (no description). Used to rank real name
+ * matches above products that only mention the words in their
+ * description (audit: reduce the weight of partial description hits).
+ */
+export function productNameMatchesQuery(product: Product, query: string, extra = ""): boolean {
+  return matchesHaystack(queryHaystack(product, extra, false), query);
+}
+
+export function productMatchesQuery(product: Product, query: string, extra = ""): boolean {
+  return matchesHaystack(queryHaystack(product, extra, true), query);
 }

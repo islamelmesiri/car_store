@@ -112,6 +112,21 @@ export const translations = {
   popularSearches:["Popular searches","عمليات بحث شائعة"], clearSearch:["Clear search","مسح البحث"],
   searchSuggestions:["Search suggestions","اقتراحات البحث"], searchTryAnother:["Try a car model or product type, or clear the search.","جرّب موديل عربية أو نوع منتج، أو امسح البحث."],
   offersDesc:["Choose your car to see discounted products that fit it.","حدد عربيتك عشان تشوف المنتجات المخفضة المناسبة ليها."],
+  support:["Support","الدعم"], returnsExchange:["Returns & Exchange","الاسترجاع والاستبدال"],
+  askBrandWa:["Ask us about your brand's parts","اسألنا عن قطع براندك"],
+  codCard:["Cash on delivery","الدفع عند الاستلام"],
+  freeShipOver:["Free shipping over {x}","شحن مجاني فوق {x}"],
+  codShort:["Cash on Delivery","الدفع عند الاستلام"],
+  yourCarIs:["Your car: {car}","عربيتك: {car}"],
+  yourCarNone:["Add your car so we can confirm the fit before shipping.","ضيف بيانات عربيتك عشان نأكد المقاس قبل الشحن."],
+  confirmSizeWa:["Confirm size on WhatsApp","أكّد المقاس واتساب"],
+  waBlocked:["Your browser blocked the WhatsApp window. Use the WhatsApp button below to send it.","المتصفح منع فتح نافذة واتساب. استخدم زرار الواتساب اللي تحت عشان تبعت."],
+  orderWaFallback:["We couldn't register the order in the system, so we'll send it directly on WhatsApp instead — press Send there.","معرفناش نسجل الطلب في السيستم، فهنبعته واتساب مباشرة — اضغط «إرسال» هناك."],
+  orderReadyWaBlockedHint:["Press the WhatsApp button below to send your order — we will call you to confirm before shipping.","اضغط زرار الواتساب اللي تحت عشان تبعت طلبك، وهنكلمك للتأكيد قبل الشحن."],
+  cartUpdated:["Some items in your cart changed or sold out, so we updated it. Please review before ordering.","في منتجات في سلتك اتغيرت أو خلصت، فحدّثناها. راجعها قبل ما تأكد الطلب."],
+  newsletterError:["Subscription failed — check your connection and try again.","الاشتراك متمش — راجع اتصالك وجرّب تاني."],
+  contactWaSoon:["WhatsApp contact will be available here very soon.","التواصل واتساب هيبقى متاح هنا قريب جداً."],
+  contactSendFailed:["We couldn't open WhatsApp. Your message is still here — try again.","معرفناش نفتح واتساب. رسالتك لسه موجودة — جرّب تاني."],
 };
 
 export type TranslationKey = keyof typeof translations;
@@ -124,9 +139,19 @@ export function translate(lang: Lang, key: TranslationKey, vars: Record<string, 
   return value;
 }
 
-/** Read a bilingual field such as nameAr/nameEn, falling back to the plain field. */
+/**
+ * Read a bilingual field such as nameAr/nameEn. An empty or
+ * whitespace-only value counts as missing (audit م17): the other
+ * language is used instead of rendering a blank, then the plain field.
+ */
 export function localized(lang: Lang, obj: Record<string, unknown> | null | undefined, field: string): string {
   if (!obj) return "";
-  const value = lang === "ar" ? (obj[`${field}Ar`] ?? obj[field]) : (obj[`${field}En`] ?? obj[field]);
-  return value == null ? "" : String(value);
+  const preferred = lang === "ar" ? `${field}Ar` : `${field}En`;
+  const other = lang === "ar" ? `${field}En` : `${field}Ar`;
+  for (const key of [preferred, field, other]) {
+    const value = obj[key];
+    if (typeof value === "string" && value.trim()) return value;
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  }
+  return "";
 }

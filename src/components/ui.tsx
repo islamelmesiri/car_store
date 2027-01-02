@@ -19,6 +19,7 @@ import {
   normalizeSearch,
   productFitsCar,
   productMatchesQuery,
+  queryAlternatives,
   routePath,
 } from "@/lib/store-data";
 import { brandLogo } from "@/lib/brand-logos";
@@ -26,6 +27,55 @@ import type { Banner, Brand, Faq, Fitment, Product, Review, TrustItem } from "@/
 import { useStore } from "./store-provider";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
+
+/**
+ * Join the last two words with a non-breaking space. This only ever
+ * changes a break that would strand one orphan word on the final line
+ * (Eslam's rule: fix the single orphan, leave multi-word breaks as
+ * they are), in Arabic and English alike.
+ */
+export function noWidow(text: string): string {
+  const trimmed = text.trim();
+  const lastSpace = trimmed.lastIndexOf(" ");
+  if (lastSpace <= 0) return trimmed;
+  return `${trimmed.slice(0, lastSpace)}\u00A0${trimmed.slice(lastSpace + 1)}`;
+}
+
+export const PRODUCT_IMAGE_FALLBACK = "/assets/logo/logo-transparent-256.webp";
+
+/**
+ * Product image with a branded fallback (audit م17): a missing or
+ * broken image URL shows the AUTO ZONE mark instead of a broken-image
+ * icon — in Quick View, search, cart, cards, and the product page.
+ */
+export function ProductImage({
+  src,
+  alt,
+  className,
+  loading,
+}: {
+  src: string | undefined | null;
+  alt: string;
+  className?: string;
+  loading?: "lazy" | "eager";
+}) {
+  const [failedSrc, setFailedSrc] = useState("");
+  const resolved = assetPath(src);
+  const shown = !resolved || failedSrc === resolved ? PRODUCT_IMAGE_FALLBACK : resolved;
+  return (
+    // Plain img preserves admin-uploaded data URLs and the original crop exactly.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={shown}
+      alt={alt}
+      className={className}
+      loading={loading}
+      onError={() => {
+        if (shown !== PRODUCT_IMAGE_FALLBACK) setFailedSrc(resolved);
+      }}
+    />
+  );
+}
 
 export function StockLabel({ product }: { product: Product }) {
   const { t } = useStore();
@@ -245,13 +295,23 @@ export function ProductDisplayHeading({
 
 export function QuickViewModal() {
   const { L, addToCart, money, quickView, setQuickView, t } = useStore();
-  const [option, setOption] = useState("");
-  const [optionError, setOptionError] = useState(false);
-  useEffect(() => {
-    setOption(quickView && (quickView.options?.length || 0) === 1 ? quickView.options[0] : "");
-    setOptionError(false);
-  }, [quickView]);
+  const [optionState, setOptionState] = useState<{ productId: string; option: string; error: boolean }>({
+    productId: "",
+    option: "",
+    error: false,
+  });
   if (!quickView) return null;
+  const option =
+    optionState.productId === quickView.id
+      ? optionState.option
+      : (quickView.options?.length || 0) === 1
+        ? quickView.options[0]
+        : "";
+  const optionError = optionState.productId === quickView.id && optionState.error;
+  const setOption = (value: string) =>
+    setOptionState({ productId: quickView.id, option: value, error: false });
+  const setOptionError = (value: boolean) =>
+    setOptionState({ productId: quickView.id, option, error: value });
   const product = quickView;
   const name = L(asRecord(product), "name");
   const needsOption = (product.options?.length || 0) > 1 && !option;
@@ -260,8 +320,7 @@ export function QuickViewModal() {
       <div className="qv" role="dialog" aria-modal="true" aria-label={name} onClick={(e) => e.stopPropagation()}>
         <button className="icon-btn qv-close" onClick={() => setQuickView(null)} aria-label={t("close")}>✕</button>
         <div className="qv-img">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={assetPath(product.images[0])} alt={name} />
+          <ProductImage src={product.images[0]} alt={name} />
         </div>
         <div className="qv-body">
           <ProductDisplayHeading product={product} />
@@ -315,10 +374,8 @@ export function QuickViewModal() {
 }
 
 export function ProductCard({ product }: { product: Product }) {
-  const { L, addToCart, money, setQuickView, t } = useStore();
-  const [failedSrc, setFailedSrc] = useState("");
-  const originalSrc = assetPath(product.images[0]);
-  const imageSrc = failedSrc === originalSrc ? "/assets/logo/logo-transparent-256.webp" : originalSrc;
+  const { L, addToCart, money, setQuickView, store, t } = useStore();
+  const imageSrc = assetPath(product.images[0]) || PRODUCT_IMAGE_FALLBACK;
   const off = discount(product);
   const name = L(asRecord(product), "name");
 
@@ -338,14 +395,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Link className="imgwrap-link" href={`/products/${product.slug}`} aria-label={name}>
         {off ? <span className="badge">-{off}%</span> : null}
         <StockPill product={product} />
-        {/* Plain img preserves admin-uploaded data URLs and the original crop exactly. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imageSrc || "/assets/logo/logo-transparent-256.webp"}
-          alt={name}
-          loading="lazy"
-          onError={() => setFailedSrc(originalSrc)}
-        />
+        <ProductImage src={product.images[0]} alt={name} loading="lazy" />
         </Link>
       </div>
       <div className="body">
@@ -354,6 +404,15 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="price-current">{money(product.price)}</span>
           {product.compareAt > product.price ? <s className="price-old">{money(product.compareAt)}</s> : null}
         </div>
+        <p className="card-cod">
+          {t("codCard")}
+          {store.settings.freeShippingOver > 0 ? (
+            <>
+              <span aria-hidden="true"> · </span>
+              {t("freeShipOver", { x: money(store.settings.freeShippingOver) })}
+            </>
+          ) : null}
+        </p>
         <div className="card-meta"><CompactFitChip product={product} /></div>
         <button
           className="btn add"
@@ -481,7 +540,13 @@ export function ProductSearch({
     const matchedTerms = terms
       .filter((term) => {
         const normalized = normalizeSearch(term.label);
-        return normalized !== normalizedQuery && normalized.includes(normalizedQuery);
+        if (normalized === normalizedQuery) return false;
+        // Colloquial synonyms count too: typing كفر suggests جراب terms.
+        return normalizedQuery
+          .split(" ")
+          .every((word) =>
+            queryAlternatives(word).some((alternative) => normalized.includes(alternative)),
+          );
       })
       .slice(0, 3)
       .map((term) => ({ kind: "term", label: term.label, hint: term.hint }) as SearchSuggestion);
@@ -609,8 +674,7 @@ export function ProductSearch({
                     onNavigate?.();
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={assetPath(suggestion.product.images[0])} alt="" loading="lazy" />
+                  <ProductImage src={suggestion.product.images[0]} alt="" loading="lazy" />
                   <span className="suggest-name">
                     <small>{categoryName(suggestion.product.category)}</small>
                     {L(asRecord(suggestion.product), "name")}
@@ -1195,7 +1259,7 @@ export function ReviewsShowcase({
 }
 
 export function BannerSection({ banner }: { banner: Banner }) {
-  const { L, isAr, waLink } = useStore();
+  const { L, isAr, waLink, whatsappReady } = useStore();
   const isWhatsApp = banner.link === "whatsapp";
   const href = isWhatsApp
     ? waLink(isAr ? "مرحباً AUTO ZONE" : "Hello AUTO ZONE")
@@ -1218,7 +1282,7 @@ export function BannerSection({ banner }: { banner: Banner }) {
         <div className="promo-in">
           <span className="eyebrow">{L(asRecord(banner), "eyebrow")}</span>
           <h2>{L(asRecord(banner), "title")}</h2>
-          {isWhatsApp || /^https?:/.test(href) ? (
+          {isWhatsApp && !whatsappReady ? null : isWhatsApp || /^https?:/.test(href) ? (
             <a className="btn" href={href} target="_blank" rel="noopener noreferrer">
               {L(asRecord(banner), "cta")}
             </a>
@@ -1304,7 +1368,7 @@ export function TrustTabs({ items }: { items: TrustItem[] }) {
             }}
           >
             <span className="trust-num">{String(index + 1).padStart(2, "0")}</span>
-            <span>{t(panel.titleKey)}</span>
+            <span>{noWidow(t(panel.titleKey))}</span>
             {index === active && !paused ? <span key={cycle} className="trust-progress" /> : null}
           </button>
         ))}
@@ -1314,10 +1378,10 @@ export function TrustTabs({ items }: { items: TrustItem[] }) {
         <img src={assetPath(current.image)} alt="" loading="lazy" />
         <div className="trust-panel-copy">
           <span className="trust-panel-num">{String(active + 1).padStart(2, "0")}</span>
-          <h3>{t(current.titleKey)}</h3>
+          <h3>{noWidow(t(current.titleKey))}</h3>
           {current.benefits.map((item) => (
             <p key={`${item.titleEn}-${item.descEn}`}>
-              <strong>{L(asRecord(item), "title")}:</strong> {L(asRecord(item), "desc")}
+              <strong>{L(asRecord(item), "title")}:</strong> {noWidow(L(asRecord(item), "desc"))}
             </p>
           ))}
         </div>

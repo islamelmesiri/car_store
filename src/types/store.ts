@@ -117,4 +117,8 @@ export interface Fitment { brand?: string; model?: string; year?: string }
 export interface LocalOrder {
   orderNo: string; name: string; phone: string; gov: string; address: string; car: string;
   notes: string; total: string; summary: string; waLink: string; items: string[]; at: string;
+  /** Whether the WhatsApp window actually opened (false = popup blocked). */
+  waOpened?: boolean;
+  /** Whether the order was registered in Supabase (false = WhatsApp-only fallback). */
+  registered?: boolean;
 }

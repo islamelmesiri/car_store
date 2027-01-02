@@ -3,11 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { flyToTarget } from "@/lib/fly-animation";
+import { normalizeEgyptianMobile } from "@/lib/phone";
 import { assetPath, discount, fitBrands, isUniversal, relatedProducts } from "@/lib/store-data";
 import { absoluteUrl } from "@/lib/site-url";
 import { createSupabaseOrder, isSupabaseConfigured } from "@/lib/supabase";
-import { useHydrated, useLocalStorageJSON } from "@/lib/use-local-storage";
+import {
+  readLocalJSON,
+  safeSetLocalStorage,
+  useHydrated,
+  useLocalStorageJSON,
+  validateLastOrder,
+  validateOrders,
+  validateRecent,
+} from "@/lib/use-local-storage";
 import type { LocalOrder } from "@/types/store";
 import { NotFoundContent } from "./home-shop";
 import { useDocumentTitle, useStore } from "./store-provider";
@@ -16,6 +26,7 @@ import {
   FitmentNote,
   ProductDisplayHeading,
   ProductGrid,
+  ProductImage,
   StockLabel,
 } from "./ui";
 
@@ -41,6 +52,7 @@ function ProductDetails({ slug }: { slug: string }) {
     store,
     t,
     waLink,
+    whatsappReady,
   } = useStore();
   const router = useRouter();
   const product = productBySlug(slug);
@@ -89,15 +101,11 @@ function ProductDetails({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (!product) return;
-    try {
-      const recent = (JSON.parse(window.localStorage.getItem("za_recent") || "[]") as string[]).filter(
-        (id) => id !== product.id,
-      );
-      recent.unshift(product.id);
-      window.localStorage.setItem("za_recent", JSON.stringify(recent.slice(0, 8)));
-    } catch {
-      // Recently viewed is optional local state.
-    }
+    const recent = readLocalJSON("za_recent", [], validateRecent).filter(
+      (id) => id !== product.id,
+    );
+    recent.unshift(product.id);
+    safeSetLocalStorage("za_recent", JSON.stringify(recent.slice(0, 8)));
   }, [product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!product) return <NotFoundContent />;
@@ -147,7 +155,7 @@ function ProductDetails({ slug }: { slug: string }) {
     <div className="wrap">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <nav className="crumbs">
         <Link href="/">{t("home")}</Link> / <Link href="/shop">{t("shop")}</Link> /{" "}
@@ -160,8 +168,7 @@ function ProductDetails({ slug }: { slug: string }) {
             onClick={() => setLightbox({ src: currentImage, alt: name })}
             aria-label={t("zoom")}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={currentImage} alt={name} />
+            <ProductImage src={currentImage} alt={name} />
           </button>
           <div className="thumbs">
             {product.images.map((src, index) => (
@@ -171,8 +178,7 @@ function ProductDetails({ slug }: { slug: string }) {
                 onClick={() => setImageIndex(index)}
                 aria-label={String(index + 1)}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={assetPath(src)} alt="" loading="lazy" />
+                <ProductImage src={src} alt="" loading="lazy" />
               </button>
             ))}
           </div>
@@ -194,6 +200,12 @@ function ProductDetails({ slug }: { slug: string }) {
             ) : null}
           </div>
           <p className="stock-line"><StockLabel product={product} /></p>
+          <p className="muted small cod-line">
+            💵 {t("codShort")}
+            {store.settings.freeShippingOver > 0
+              ? ` · 🚚 ${t("freeShipOver", { x: money(store.settings.freeShippingOver) })}`
+              : ""}
+          </p>
           <FitmentNote product={product} />
           {product.options?.length ? (
             <>
@@ -321,6 +333,7 @@ function ProductDetails({ slug }: { slug: string }) {
               </p>
             </details>
           </div>
+      {whatsappReady ? (
       <div className="product-help-final product-help-under-details">
         <a
           className="help-link"
@@ -335,6 +348,7 @@ function ProductDetails({ slug }: { slug: string }) {
           💬 {t("productHelpWa")}
         </a>
       </div>
+      ) : null}
         </div>
       </div>
       <div
@@ -408,6 +422,7 @@ function CheckoutForm() {
     t,
     toast,
     waLink,
+    whatsappReady,
   } = useStore();
   const router = useRouter();
   const [name, setName] = useState("");
@@ -420,17 +435,39 @@ function CheckoutForm() {
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [placingOrder, setPlacingOrder] = useState(false);
+  // Synchronous re-entry guard (audit م9): state alone cannot stop a
+  // double Enter/click in the same tick from registering two orders.
+  const placingRef = useRef(false);
 
   useDocumentTitle(`${t("checkoutTitle")} — ${store.settings.storeName}`);
 
   const selectedBrand = brandBySlug(carBrand);
   const total = cartSubtotal + shippingFee;
+  const carLabel = [carBrand ? brandName(carBrand) : "", carModel, carYear]
+    .filter(Boolean)
+    .join(" ");
+
+  const confirmSizeWhatsApp = () => {
+    const message = isAr
+      ? `مرحباً AUTO ZONE، عايز أأكد مقاس/توافق المنتجات دي مع عربيتي${carLabel ? ` (${carLabel})` : ""}:\n${cartLines().join("\n")}`
+      : `Hello AUTO ZONE, I want to confirm the size/fitment of these items for my car${carLabel ? ` (${carLabel})` : ""}:\n${cartLines().join("\n")}`;
+    const link = waLink(message);
+    if (!link) return;
+    trackWhatsAppClick(window.location.pathname);
+    const opened = window.open(link, "_blank", "noopener,noreferrer");
+    if (!opened) toast(t("waBlocked"));
+  };
 
   const placeOrder = async (event: FormEvent) => {
     event.preventDefault();
+    if (placingRef.current) return;
+
+    // Egyptian phone normalization before validation/storage (م8):
+    // spaces, dashes, Arabic digits, +20/0020 all become 01xxxxxxxxx.
+    const normalizedPhone = normalizeEgyptianMobile(phone);
     const checks = {
       name: name.trim().length >= 3,
-      phone: /^01[0125]\d{8}$/.test(phone.trim()),
+      phone: Boolean(normalizedPhone),
       governorate: Boolean(governorate),
       address: address.trim().length >= 8,
     };
@@ -440,25 +477,44 @@ function CheckoutForm() {
       governorate: !checks.governorate,
       address: !checks.address,
     });
-    if (!Object.values(checks).every(Boolean)) {
+    if (!Object.values(checks).every(Boolean) || !normalizedPhone) {
       toast(t("checkFields"));
       return;
     }
+    // The cart from the provider is already purified of deleted/hidden/
+    // sold-out lines; an empty result here means nothing is orderable.
+    if (!cart.length) {
+      toast(t("emptyCart"));
+      return;
+    }
+    if (!isSupabaseConfigured && !whatsappReady) {
+      toast(t("contactWaSoon"));
+      return;
+    }
 
-    const car = [carBrand ? brandName(carBrand) : "", carModel, carYear].filter(Boolean).join(" ");
+    placingRef.current = true;
     setPlacingOrder(true);
+    setPhone(normalizedPhone);
 
+    // Pre-open the WhatsApp tab inside the click gesture, before any
+    // await — window.open after an await is what popup blockers kill.
+    const waWindow = whatsappReady ? window.open("about:blank", "_blank") : null;
+    if (waWindow) waWindow.opener = null;
+
+    const car = carLabel;
     let orderNo = `AZ-${Date.now().toString().slice(-6)}`;
     let orderSubtotal = cartSubtotal;
     let orderShippingFee = shippingFee;
     let orderTotal = total;
     let orderLines = cartLines();
+    let registered = false;
+    let registrationFailed = false;
 
     if (isSupabaseConfigured) {
       try {
         const created = await createSupabaseOrder({
           customerName: name.trim(),
-          phone: phone.trim(),
+          phone: normalizedPhone,
           governorate,
           address: address.trim(),
           notes: notes.trim(),
@@ -475,20 +531,48 @@ function CheckoutForm() {
           (item) =>
             `• ${isAr ? item.nameAr || item.name : item.name}${item.option ? ` (${item.option})` : ""} × ${item.quantity} = ${money(Number(item.line_total))}`,
         );
-      } catch (error) {
-        setPlacingOrder(false);
-        toast(error instanceof Error ? error.message : t("checkFields"));
-        return;
+        registered = true;
+      } catch {
+        // The order must not die with the registration (م9): fall back
+        // to a direct WhatsApp order and tell both sides it is one.
+        registrationFailed = true;
       }
     }
 
+    if (!registered && !whatsappReady) {
+      // Registration failed and there is no real WhatsApp to fall back
+      // to: keep the cart and form intact instead of a fake success.
+      if (waWindow && !waWindow.closed) waWindow.close();
+      placingRef.current = false;
+      setPlacingOrder(false);
+      toast(t("contactWaSoon"));
+      return;
+    }
+
     const totalText = money(orderTotal);
-    const message = `${isAr ? "طلب جديد" : "New order"} ${orderNo} ${isAr ? "من" : "from"} ${store.settings.storeName} (${isAr ? "دفع عند الاستلام" : "COD"}):\n${orderLines.join("\n")}\n${t("subtotal")}: ${money(orderSubtotal)}\n${t("shipping")}: ${orderShippingFee === 0 ? t("free") : money(orderShippingFee)}\n${t("totalCod")}: ${totalText}\n---\n${t("fullName")}: ${name.trim()}\n${t("phone")}: ${phone.trim()}\n${t("governorate")}: ${governorate}\n${t("address")}: ${address.trim()}${car ? `\n${isAr ? "السيارة" : "Car"}: ${car}` : ""}${notes.trim() ? `\n${t("notes")}: ${notes.trim()}` : ""}`;
+    const fallbackNote = registered
+      ? ""
+      : `\n⚠️ ${isAr ? "طلب واتساب مباشر (غير مسجل في لوحة التحكم)" : "Direct WhatsApp order (not registered in the dashboard)"}`;
+    const message = `${isAr ? "طلب جديد" : "New order"} ${orderNo} ${isAr ? "من" : "from"} ${store.settings.storeName} (${isAr ? "دفع عند الاستلام" : "COD"}):\n${orderLines.join("\n")}\n${t("subtotal")}: ${money(orderSubtotal)}\n${t("shipping")}: ${orderShippingFee === 0 ? t("free") : money(orderShippingFee)}\n${t("totalCod")}: ${totalText}\n---\n${t("fullName")}: ${name.trim()}\n${t("phone")}: ${normalizedPhone}\n${t("governorate")}: ${governorate}\n${t("address")}: ${address.trim()}${car ? `\n${isAr ? "السيارة" : "Car"}: ${car}` : ""}${notes.trim() ? `\n${t("notes")}: ${notes.trim()}` : ""}${fallbackNote}`;
     const link = waLink(message);
+
+    let waOpened = false;
+    if (link) {
+      trackWhatsAppClick(window.location.pathname);
+      if (waWindow && !waWindow.closed) {
+        waWindow.location.href = link;
+        waOpened = true;
+      } else {
+        waOpened = Boolean(window.open(link, "_blank", "noopener,noreferrer"));
+      }
+    } else if (waWindow && !waWindow.closed) {
+      waWindow.close();
+    }
+
     const order: LocalOrder = {
       orderNo,
       name: name.trim(),
-      phone: phone.trim(),
+      phone: normalizedPhone,
       gov: governorate,
       address: address.trim(),
       car,
@@ -498,16 +582,16 @@ function CheckoutForm() {
       waLink: link,
       items: orderLines,
       at: new Date().toISOString(),
+      waOpened,
+      registered,
     };
-    try {
-      const orders = JSON.parse(window.localStorage.getItem("az_orders") || "[]") as LocalOrder[];
-      orders.push(order);
-      window.localStorage.setItem("az_orders", JSON.stringify(orders));
-      window.localStorage.setItem("az_last_order", JSON.stringify(order));
-    } catch {
-      // WhatsApp remains the customer-facing order channel.
-    }
-    window.open(link, "_blank", "noopener,noreferrer");
+    const orders = readLocalJSON("az_orders", [], validateOrders);
+    orders.push(order);
+    safeSetLocalStorage("az_orders", JSON.stringify(orders.slice(-10)));
+    safeSetLocalStorage("az_last_order", JSON.stringify(order));
+
+    if (registrationFailed) toast(t("orderWaFallback"));
+    else if (link && !waOpened) toast(t("waBlocked"));
     clearCart();
     router.push("/order-success");
   };
@@ -516,6 +600,7 @@ function CheckoutForm() {
     return (
       <div className="wrap">
         <div className="empty page-empty">
+          <h1 className="display">{t("checkoutTitle")}</h1>
           <h3>{t("emptyCart")}</h3>
           <p className="muted">{t("emptyCartHint")}</p>
           <br />
@@ -545,7 +630,7 @@ function CheckoutForm() {
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
-            <div id="co-phone-err" role="alert" className="err" style={{ display: errors.name ? "block" : "none" }}>
+            <div id="co-name-err" role="alert" className="err" style={{ display: errors.name ? "block" : "none" }}>
               {t("errName")}
             </div>
           </div>
@@ -558,8 +643,12 @@ function CheckoutForm() {
               inputMode="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
+              onBlur={() => {
+                const normalized = normalizeEgyptianMobile(phone);
+                if (normalized) setPhone(normalized);
+              }}
             />
-            <div id="co-gov-err" role="alert" className="err" style={{ display: errors.phone ? "block" : "none" }}>
+            <div id="co-phone-err" role="alert" className="err" style={{ display: errors.phone ? "block" : "none" }}>
               {t("errPhone")}
             </div>
           </div>
@@ -573,7 +662,7 @@ function CheckoutForm() {
                 </option>
               ))}
             </select>
-            <div id="co-address-err" role="alert" className="err" style={{ display: errors.governorate ? "block" : "none" }}>
+            <div id="co-gov-err" role="alert" className="err" style={{ display: errors.governorate ? "block" : "none" }}>
               {t("errGov")}
             </div>
           </div>
@@ -587,11 +676,17 @@ function CheckoutForm() {
               value={address}
               onChange={(event) => setAddress(event.target.value)}
             />
-            <div className="err" style={{ display: errors.address ? "block" : "none" }}>
+            <div id="co-address-err" role="alert" className="err" style={{ display: errors.address ? "block" : "none" }}>
               {t("errAddress")}
             </div>
           </div>
           <h4 className="opt-title">{t("carInfo")}</h4>
+          {/* Fitment confirmation (recommendation 1): one clear line the
+              customer can correct with the selects below, plus a direct
+              WhatsApp size-confirmation shortcut. */}
+          <p className="muted small" aria-live="polite">
+            {carLabel ? `🚗 ${t("yourCarIs", { car: carLabel })}` : t("yourCarNone")}
+          </p>
           <div className="fit-grid checkout-car">
             <div>
               <label htmlFor="co-brand">{t("fitBrand")}</label>
@@ -635,6 +730,16 @@ function CheckoutForm() {
               />
             </div>
           </div>
+          {whatsappReady ? (
+            <button
+              className="btn ghost block"
+              type="button"
+              onClick={confirmSizeWhatsApp}
+              disabled={placingOrder}
+            >
+              💬 {t("confirmSizeWa")}
+            </button>
+          ) : null}
           <div className="field">
             <label htmlFor="co-notes">{t("notes")}</label>
             <textarea id="co-notes" rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} />
@@ -643,9 +748,16 @@ function CheckoutForm() {
           <button className="btn block" type="submit" disabled={placingOrder}>
             {placingOrder ? t("loading") : `${t("placeOrder")} — ${money(total)}`}
           </button>
-          <button className="btn ghost block" type="button" onClick={orderWhatsApp}>
-            {t("orderWa")}
-          </button>
+          {whatsappReady ? (
+            <button
+              className="btn ghost block"
+              type="button"
+              onClick={orderWhatsApp}
+              disabled={placingOrder}
+            >
+              {t("orderWa")}
+            </button>
+          ) : null}
         </form>
         <aside className="panel">
           <h3 className="display panel-title">{t("orderSummary")}</h3>
@@ -683,15 +795,18 @@ function CheckoutForm() {
 }
 
 export function OrderSuccessPage() {
-  const { store, t, toast } = useStore();
+  const { store, t, toast, whatsappReady } = useStore();
   const hydrated = useHydrated();
-  const order = useLocalStorageJSON<LocalOrder | null>("az_last_order", null);
+  const order = useLocalStorageJSON<LocalOrder | null>("az_last_order", null, validateLastOrder);
   useDocumentTitle(`${t("orderReady")} — ${store.settings.storeName}`);
 
   const copySummary = async () => {
-    if (order && navigator.clipboard) {
+    if (!order) return;
+    try {
       await navigator.clipboard.writeText(order.summary);
       toast(t("copied"));
+    } catch {
+      toast(t("waBlocked"));
     }
   };
 
@@ -713,12 +828,16 @@ export function OrderSuccessPage() {
           {t("orderNo")}: <b className="white">{order.orderNo}</b> · {t("totalCod")}:{" "}
           <b className="white">{order.total}</b>
           <br />
-          {t("orderReadyHint")}
+          {order.waOpened === false && whatsappReady && order.waLink
+            ? t("orderReadyWaBlockedHint")
+            : t("orderReadyHint")}
         </p>
         <div className="success-actions">
-          <a className="btn" href={order.waLink} target="_blank" rel="noopener noreferrer">
-            {t("sendWa")}
-          </a>
+          {whatsappReady && order.waLink ? (
+            <a className="btn" href={order.waLink} target="_blank" rel="noopener noreferrer">
+              {t("sendWa")}
+            </a>
+          ) : null}
           <button className="btn ghost" onClick={copySummary}>
             {t("copySummary")}
           </button>
