@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { assetPath } from "@/lib/store-data";
+import { brandLogo } from "@/lib/brand-logos";
 import { ProductSearch, QuickViewModal } from "./ui";
 import { useStore } from "./store-provider";
 
@@ -61,6 +62,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [brandQuery, setBrandQuery] = useState("");
+  const [mobileBrandQuery, setMobileBrandQuery] = useState("");
   const [globalQuery, setGlobalQuery] = useState("");
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -278,22 +280,50 @@ export function StoreChrome({ children }: { children: ReactNode }) {
           <Link href="/shop">{t("shopAll")}</Link>
           <details>
             <summary>{t("cars")} ▾</summary>
-            <div className="sub">
-              {brands.map((brand) => (
-                <Link key={brand.slug} href={`/cars/${brand.slug}`}>
-                  {L(asRecord(brand), "name")}
-                </Link>
-              ))}
+            <div className="sub menu-compact">
+              <input
+                className="menu-brand-search"
+                type="search"
+                value={mobileBrandQuery}
+                onChange={(event) => setMobileBrandQuery(event.target.value)}
+                placeholder={isAr ? "ابحث عن براند…" : "Search brands…"}
+                aria-label={isAr ? "ابحث عن براند" : "Search brands"}
+              />
+              <div className="menu-scroll menu-brand-grid">
+                {brands
+                  .filter((brand) => {
+                    const query = mobileBrandQuery.trim().toLowerCase();
+                    if (!query) return true;
+                    const record = asRecord(brand);
+                    return [record.name, record.nameAr, brand.slug]
+                      .filter(Boolean)
+                      .some((value) => String(value).toLowerCase().includes(query));
+                  })
+                  .map((brand) => {
+                    const logo = brandLogo(brand);
+                    return (
+                      <Link key={brand.slug} href={`/cars/${brand.slug}`}>
+                        {logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={assetPath(logo)} alt="" loading="lazy" style={logo.includes("jsdelivr") ? { filter: "invert(1)" } : undefined} onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                        ) : null}
+                        <span>{L(asRecord(brand), "name")}</span>
+                      </Link>
+                    );
+                  })}
+              </div>
             </div>
           </details>
           <details>
             <summary>{t("collections")} ▾</summary>
-            <div className="sub">
-              {categories.map((category) => (
-                <Link key={category.slug} href={`/collections/${category.slug}`}>
-                  {L(asRecord(category), "name")}
-                </Link>
-              ))}
+            <div className="sub menu-compact">
+              <div className="menu-scroll menu-collection-grid">
+                {categories.map((category) => (
+                  <Link key={category.slug} href={`/collections/${category.slug}`}>
+                    {L(asRecord(category), "name")}
+                  </Link>
+                ))}
+              </div>
             </div>
           </details>
           <Link href="/offers">{t("offers")}</Link>
