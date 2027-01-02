@@ -10,64 +10,152 @@ import { FaqItem } from "./ui";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
+const ABOUT_WHY_PANELS = [
+  { key: "quality", titleKey: "trustQuality", image: "/assets/trust/quality.webp", match: /quality|warranty|جودة|ضمان/i },
+  { key: "delivery", titleKey: "trustDelivery", image: "/assets/trust/delivery.webp", match: /delivery|cash|توصيل|استلام/i },
+  { key: "returns", titleKey: "trustReturns", image: "/assets/trust/returns.webp", match: /return|استرجاع|استبدال/i },
+  { key: "support", titleKey: "trustSupport", image: "/assets/trust/support.webp", match: /support|دعم|خدمة/i },
+] as const;
+
 export function AboutPage() {
   const { L, isAr, store, t } = useStore();
   const settings = store.settings;
+  const [activeWhy, setActiveWhy] = useState(0);
   useDocumentTitle(`${t("about")} — ${settings.storeName}`);
+
+  const panels = ABOUT_WHY_PANELS.map((panel) => ({
+    ...panel,
+    benefits: store.trust.filter((item) =>
+      panel.match.test(`${String(asRecord(item).titleEn ?? "")} ${String(asRecord(item).titleAr ?? "")}`),
+    ),
+  })).filter((panel) => panel.benefits.length);
+  const current = panels[Math.min(activeWhy, Math.max(0, panels.length - 1))];
+
+  const info = [
+    L(asRecord(settings), "shippingDays")
+      ? {
+          label: t("shipping"),
+          value: `${L(asRecord(settings), "shippingDays")} — ${isAr ? "لكل محافظات مصر" : "to all Egyptian governorates"}`,
+        }
+      : null,
+    {
+      label: t("returns"),
+      value: isAr ? "خلال 14 يوم من الاستلام" : "within 14 days of delivery",
+    },
+    L(asRecord(settings), "hours")
+      ? { label: t("workingHours"), value: L(asRecord(settings), "hours") }
+      : null,
+    [settings.phone, settings.email, L(asRecord(settings), "address")].filter(Boolean).length
+      ? {
+          label: t("contact"),
+          value: [settings.phone, settings.email, L(asRecord(settings), "address")]
+            .filter(Boolean)
+            .join(" · "),
+        }
+      : null,
+  ].filter(Boolean) as { label: string; value: string }[];
+
   return (
-    <div className="wrap">
-      <div className="page-head">
-        <span className="eyebrow">{t("about")}</span>
-        <h1>{t("aboutTitle")}</h1>
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="about-cover" src="/assets/logo/cover-about.jpg" alt="AUTO ZONE" loading="lazy" />
-      <div className="prose">
-        <p>
-          {isAr
-            ? "AUTO ZONE متجر إكسسوارات سيارات متخصص: بنختار كل منتج على أساس إنه يناسب عربيتك فعلاً — مقاس مظبوط، خامة تعيش، وشكل يليق بصالون عربيتك."
-            : "AUTO ZONE is a specialist car accessories store: every product is chosen to truly fit your car — precise sizing, durable materials, and a premium look."}
-        </p>
-        <h2>{isAr ? "ليه إحنا؟" : "Why us?"}</h2>
-        <ul>
-          {store.trust.map((item, index) => (
-            <li key={index}>
-              <b>{L(asRecord(item), "title")}:</b> {L(asRecord(item), "desc")}
-            </li>
-          ))}
-        </ul>
-        <h2>{isAr ? "معلومات مهمة" : "Good to know"}</h2>
-        <ul>
-          {L(asRecord(settings), "shippingDays") ? (
-            <li>
-              {t("shipping")}: {L(asRecord(settings), "shippingDays")} —{" "}
-              {isAr ? "لكل محافظات مصر" : "to all Egyptian governorates"}.
-            </li>
+    <div className="wrap about-page">
+      <section className="about-hero">
+        <div className="about-hero-copy">
+          <span className="eyebrow">{t("about")}</span>
+          <h1>{t("aboutTitle")}</h1>
+          <p>
+            {isAr
+              ? "مقاس مظبوط، خامة تعيش، وشكل يليق بصالون عربيتك."
+              : "Precise sizing, durable materials, and a premium look."}
+          </p>
+          <Link className="btn about-hero-cta" href="/shop">
+            {t("shopAll")}
+          </Link>
+        </div>
+        <picture className="about-hero-car">
+          <source media="(max-width: 640px)" srcSet="/assets/about/hero-mobile.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/about/hero.webp" alt="" />
+        </picture>
+      </section>
+
+      <p className="about-intro">
+        {isAr
+          ? "AUTO ZONE متجر إكسسوارات سيارات متخصص: بنختار كل منتج على أساس إنه يناسب عربيتك فعلاً — مقاس مظبوط، خامة تعيش، وشكل يليق بصالون عربيتك."
+          : "AUTO ZONE is a specialist car accessories store: every product is chosen to truly fit your car — precise sizing, durable materials, and a premium look."}
+      </p>
+
+      <section className="about-why" aria-labelledby="about-why-title">
+        <div className="about-section-head">
+          <span className="eyebrow">{t("whyAutoZone")}</span>
+          <h2 id="about-why-title">{isAr ? "ليه إحنا؟" : "Why us?"}</h2>
+        </div>
+
+        <div className="trust-tabs about-trust-tabs">
+          <div className="trust-tablist" role="tablist" aria-label={t("whyAutoZone")}>
+            {panels.map((panel, index) => (
+              <button
+                key={panel.key}
+                type="button"
+                role="tab"
+                aria-selected={index === activeWhy}
+                className={`trust-tab ${index === activeWhy ? "on" : ""}`}
+                onClick={() => setActiveWhy(index)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setActiveWhy((activeWhy + 1) % panels.length);
+                  }
+                  if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setActiveWhy((activeWhy - 1 + panels.length) % panels.length);
+                  }
+                }}
+              >
+                <span className="trust-num">{String(index + 1).padStart(2, "0")}</span>
+                <span>{t(panel.titleKey)}</span>
+              </button>
+            ))}
+          </div>
+
+          {current ? (
+            <div className="trust-panel about-trust-panel" role="tabpanel" key={current.key}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={current.image} alt="" loading="lazy" />
+              <div className="trust-panel-copy">
+                <span className="trust-panel-num">{String(activeWhy + 1).padStart(2, "0")}</span>
+                <h3>{t(current.titleKey)}</h3>
+                {current.benefits.map((item) => (
+                  <p key={`${String(asRecord(item).titleEn)}-${String(asRecord(item).descEn)}`}>
+                    <strong>{L(asRecord(item), "title")}:</strong> {L(asRecord(item), "desc")}
+                  </p>
+                ))}
+              </div>
+            </div>
           ) : null}
-          <li>
-            {t("returns")}: {isAr ? "خلال 14 يوم من الاستلام" : "within 14 days of delivery"}.
-          </li>
-          {L(asRecord(settings), "hours") ? (
-            <li>
-              {t("workingHours")}: {L(asRecord(settings), "hours")}.
-            </li>
-          ) : null}
-          {[settings.phone, settings.email, L(asRecord(settings), "address")].filter(Boolean).length ? (
-            <li>
-              {t("contact")}:{" "}
-              {[settings.phone, settings.email, L(asRecord(settings), "address")]
-                .filter(Boolean)
-                .join(" · ")}
-              .
-            </li>
-          ) : null}
-        </ul>
-        <p className="cta-mt">
+        </div>
+      </section>
+
+      <section className="about-good" aria-labelledby="about-good-title">
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/assets/about/good-to-know-mobile.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/about/good-to-know.webp" alt="" loading="lazy" />
+        </picture>
+        <div className="about-good-copy">
+          <span className="eyebrow">AUTO ZONE</span>
+          <h2 id="about-good-title">{isAr ? "معلومات مهمة" : "Good to know"}</h2>
+          <div className="about-info-chips">
+            {info.map((item) => (
+              <div className="about-info-chip" key={item.label}>
+                <span>{item.label}</span>
+                <strong>{item.value}</strong>
+              </div>
+            ))}
+          </div>
           <Link className="btn" href="/shop">
             {t("shopAll")}
           </Link>
-        </p>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

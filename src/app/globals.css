@@ -1685,3 +1685,65 @@ html[data-lang-pending="1"] body{visibility:hidden}
 .lang-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .lang-btn .lang-on{color:var(--red);font-weight:900}
 @media(max-width:640px){.lang-btn{gap:4px;padding-inline:9px}}
+
+/* About page: cinematic hero, numbered accordion with a changing
+   visual panel (distinct from the home Built on Trust auto tabs),
+   and a closing Good to know banner over a second car image. */
+.about-page{padding-top:24px;padding-bottom:80px}
+.about-hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#050608;text-align:center;padding:72px 24px 0}
+.about-hero-copy{position:relative;z-index:2;max-width:860px;margin:0 auto}
+.about-hero-copy h1{font-size:clamp(46px,6.4vw,84px);line-height:1.04;text-transform:uppercase;margin:16px 0 20px;text-wrap:balance}
+.about-hero-copy p{color:#d8d8db;font-size:18px;line-height:1.65;margin:0 auto;max-width:560px}
+.about-hero-cta{margin-top:28px}
+.about-hero-car{display:block;margin:8px auto 0;max-width:1080px}
+.about-hero-car img{display:block;width:100%;height:auto}
+.about-intro{max-width:820px;color:var(--muted);font-size:17px;line-height:1.8;margin:38px 0 0}
+.about-why{padding:64px 0 0}
+.about-section-head{margin-bottom:28px}
+.about-section-head h2{font-size:clamp(30px,4vw,44px);text-transform:uppercase;margin:8px 0 0}
+.about-trust-tabs{grid-template-columns:300px 1fr}
+.about-trust-panel{min-height:340px;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
+.about-trust-panel .trust-panel-copy{padding:34px 38px}
+.about-trust-tabs .trust-tab.on{box-shadow:inset 3px 0 0 var(--red)}
+[dir="rtl"] .about-trust-tabs .trust-tab.on{box-shadow:inset -3px 0 0 var(--red)}
+@media(max-width:900px){
+ .about-trust-tabs{grid-template-columns:1fr}
+ .about-trust-panel{min-height:320px}
+}
+@media(max-width:640px){
+ .about-trust-tabs{gap:10px}
+ .about-trust-panel{min-height:300px}
+ .about-trust-panel .trust-panel-copy{padding:24px 20px}
+}
+.about-good{position:relative;margin-top:64px;min-height:500px;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#050608;isolation:isolate}
+.about-good picture,.about-good>picture img{position:absolute;inset:0;width:100%;height:100%}
+.about-good>picture img{object-fit:cover;object-position:center}
+[dir="rtl"] .about-good>picture img{transform:scaleX(-1)}
+.about-good::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,6,8,.94),rgba(5,6,8,.72) 52%,rgba(5,6,8,.12) 84%)}
+[dir="rtl"] .about-good::after{background:linear-gradient(-90deg,rgba(5,6,8,.94),rgba(5,6,8,.72) 52%,rgba(5,6,8,.12) 84%)}
+.about-good-copy{position:relative;z-index:2;max-width:660px;padding:52px 56px}
+.about-good-copy h2{font-size:clamp(32px,4.5vw,52px);text-transform:uppercase;margin:12px 0 26px}
+.about-info-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.about-info-chip{padding:16px 18px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(8,9,11,.62);backdrop-filter:blur(8px)}
+.about-info-chip span{display:block;color:var(--red);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.about-info-chip strong{display:block;color:#fff;line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:900px){
+ .about-hero{padding-top:56px}
+ .about-good-copy{padding:44px 36px}
+}
+@media(max-width:640px){
+ .about-page{padding-top:16px;padding-bottom:56px}
+ .about-hero{border-radius:16px;padding:44px 10px 0}
+ .about-hero-copy h1{font-size:clamp(34px,10.5vw,42px);line-height:1.12}
+ .about-hero-copy p{font-size:15.5px;max-width:320px}
+ .about-hero-cta{margin-top:22px}
+ .about-hero-car{margin-top:4px}
+ .about-intro{font-size:15.5px;margin-top:30px}
+ .about-why{padding-top:48px}
+ .about-good{min-height:620px;margin-top:48px;border-radius:16px}
+ .about-good>picture img{object-position:center 78%}
+ .about-good::after{background:linear-gradient(180deg,rgba(5,6,8,.96),rgba(5,6,8,.78) 58%,rgba(5,6,8,.18))}
+ [dir="rtl"] .about-good::after{background:linear-gradient(180deg,rgba(5,6,8,.96),rgba(5,6,8,.78) 58%,rgba(5,6,8,.18))}
+ .about-good-copy{padding:34px 24px}
+ .about-info-chips{grid-template-columns:1fr}
+}
