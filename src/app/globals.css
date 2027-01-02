@@ -1913,3 +1913,19 @@ html[data-lang-pending="1"] body{visibility:hidden}
  .menu-brand-grid,.menu-collection-grid{grid-template-columns:repeat(3,1fr)}
  .menu-scroll{max-height:min(360px,44dvh)}
 }
+/* Desktop Cars/Collections overlays: same compact card grid as the mobile
+   menu (logo + name), no search — the wide screen shows everything at once */
+@media(min-width:901px){
+ .dropdown.wide{width:min(880px,92vw);inset-inline-start:-260px;padding:14px}
+ .brand-grid{grid-template-columns:repeat(6,1fr);gap:8px;max-height:none;overflow:visible}
+ .brand-grid a{display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13.5px;font-weight:500;color:var(--text);transition:border-color .15s,background .15s,color .15s}
+ .brand-grid a:hover{border-color:rgba(215,38,45,.55);background:rgba(215,38,45,.07);color:#fff}
+ .brand-grid img{width:24px;height:24px;object-fit:contain;flex:0 0 auto}
+ .brand-grid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .dropdown.collections-dropdown{width:min(560px,92vw);inset-inline-start:-160px;padding:14px}
+ .dropdown .col-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .dropdown .col-links a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px;font-weight:500;color:var(--text);transition:border-color .15s,background .15s,color .15s}
+ .dropdown .col-links a:hover{border-color:rgba(215,38,45,.55);background:rgba(215,38,45,.07);color:#fff}
+ .dropdown .col-links img{width:42px;height:42px;object-fit:cover;border-radius:6px;flex:0 0 auto}
+ .dropdown .col-links span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

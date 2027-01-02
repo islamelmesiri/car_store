@@ -61,7 +61,6 @@ export function StoreChrome({ children }: { children: ReactNode }) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [brandQuery, setBrandQuery] = useState("");
   const [mobileBrandQuery, setMobileBrandQuery] = useState("");
   const [globalQuery, setGlobalQuery] = useState("");
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
@@ -188,20 +187,19 @@ export function StoreChrome({ children }: { children: ReactNode }) {
                 {t("cars")} ▾
               </button>
               <div className="dropdown wide">
-                <input
-                  placeholder={isAr ? "جرّب: شيري، مرسيدس…" : "Try Chery, Mercedes…"}
-                  value={brandQuery}
-                  onChange={(event) => setBrandQuery(event.target.value)}
-                  aria-label={t("search")}
-                />
                 <div className="brand-grid">
-                  {brands
-                    .filter((brand) => `${brand.name} ${brand.nameAr || ""}`.toLowerCase().includes(brandQuery.trim().toLowerCase()))
-                    .map((brand) => (
+                  {brands.map((brand) => {
+                    const logo = brandLogo(brand);
+                    return (
                       <Link key={brand.slug} href={`/cars/${brand.slug}`}>
-                        {L(asRecord(brand), "name")}
+                        {logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={assetPath(logo)} alt="" loading="lazy" style={logo.includes("jsdelivr") ? { filter: "invert(1)" } : undefined} onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                        ) : null}
+                        <span>{L(asRecord(brand), "name")}</span>
                       </Link>
-                    ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -213,11 +211,15 @@ export function StoreChrome({ children }: { children: ReactNode }) {
               >
                 {t("collections")} ▾
               </button>
-              <div className="dropdown">
+              <div className="dropdown collections-dropdown">
                 <div className="col-links">
                   {categories.map((category) => (
                     <Link key={category.slug} href={`/collections/${category.slug}`}>
-                      {L(asRecord(category), "name")}
+                      {category.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={assetPath(category.image)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                      ) : null}
+                      <span>{L(asRecord(category), "name")}</span>
                     </Link>
                   ))}
                 </div>
