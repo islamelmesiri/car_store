@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { assetPath, discount, isUniversal, productFitsCar, productMatchesQuery, visible } from "@/lib/store-data";
 import { createNewsletterLead } from "@/lib/supabase";
 import { brandLogo } from "@/lib/brand-logos";
@@ -69,81 +69,6 @@ function CollectionCard({ category, count }: { category: Category; count: number
         </svg>
       </span>
     </Link>
-  );
-}
-
-function HeroMedia() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  // Only an explicit data-saving preference keeps the poster. Windows
-  // "Animation effects off" exposes prefers-reduced-motion; using that to
-  // remove the hero made the video silently disappear on desktop while it
-  // played on mobile, so it no longer gates this muted background loop.
-  const saveData = useSyncExternalStore(
-    () => () => {},
-    () =>
-      Boolean(
-        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-          ?.saveData,
-      ),
-    () => false,
-  );
-  const isNarrow = useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia("(max-width: 900px)");
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia("(max-width: 900px)").matches,
-    () => false,
-  );
-  const src = isNarrow
-    ? "/assets/hero/auto-zone-hero-mobile.mp4"
-    : "/assets/hero/auto-zone-hero-desktop.mp4";
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || saveData) return;
-    // React can lose the muted property during hydration in some browsers;
-    // set it on the element and ask explicitly so autoplay is not blocked.
-    video.muted = true;
-    video.defaultMuted = true;
-    const play = () => {
-      video.muted = true;
-      void video.play().catch(() => {
-        // The poster remains visible if a browser still refuses autoplay.
-      });
-    };
-    play();
-    video.addEventListener("canplay", play);
-    document.addEventListener("visibilitychange", play);
-    return () => {
-      video.removeEventListener("canplay", play);
-      document.removeEventListener("visibilitychange", play);
-    };
-  }, [saveData, src]);
-
-  if (saveData) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img className="bg hero-poster" id="hero-bg" src="/assets/hero/auto-zone-hero-poster.webp" alt="" fetchPriority="high" />
-    );
-  }
-  return (
-    <video
-      ref={videoRef}
-      key={src}
-      className="bg hero-video"
-      id="hero-bg"
-      src={src}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="auto"
-      poster="/assets/hero/auto-zone-hero-poster.webp"
-      aria-hidden="true"
-      tabIndex={-1}
-    />
   );
 }
 
@@ -296,8 +221,7 @@ export function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="hero">
-        <HeroMedia />
+      <section className="hero hero-calm">
         <div className="wrap hero-in">
           <span className="eyebrow hero-anim">{L(asRecord(hero), "eyebrow")}</span>
           <h1 className="hero-anim">{L(asRecord(hero), "title")}</h1>
@@ -311,6 +235,11 @@ export function HomePage() {
             </Link>
           </div>
         </div>
+        <picture className="hero-calm-car">
+          <source media="(max-width: 640px)" srcSet="/assets/hero/hero-car-mobile.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/hero/hero-car.webp" alt="" fetchPriority="high" />
+        </picture>
       </section>
 
       <section className="section brands-section">

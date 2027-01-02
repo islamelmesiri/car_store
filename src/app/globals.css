@@ -1686,18 +1686,18 @@ html[data-lang-pending="1"] body{visibility:hidden}
 .lang-btn .lang-on{color:var(--red);font-weight:900}
 @media(max-width:640px){.lang-btn{gap:4px;padding-inline:9px}}
 
-/* About page: cinematic hero, numbered accordion with a changing
-   visual panel (distinct from the home Built on Trust auto tabs),
-   and a closing Good to know banner over a second car image. */
+/* About page v2: wide shadow hero with the title at the reading
+   start and a short paragraph opposite (no hero CTA), the original
+   six Why us benefits in numbered tabs, and a How it works banner. */
 .about-page{padding-top:24px;padding-bottom:80px}
-.about-hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#050608;text-align:center;padding:72px 24px 0}
-.about-hero-copy{position:relative;z-index:2;max-width:860px;margin:0 auto}
-.about-hero-copy h1{font-size:clamp(46px,6.4vw,84px);line-height:1.04;text-transform:uppercase;margin:16px 0 20px;text-wrap:balance}
-.about-hero-copy p{color:#d8d8db;font-size:18px;line-height:1.65;margin:0 auto;max-width:560px}
-.about-hero-cta{margin-top:28px}
-.about-hero-car{display:block;margin:8px auto 0;max-width:1080px}
-.about-hero-car img{display:block;width:100%;height:auto}
-.about-intro{max-width:820px;color:var(--muted);font-size:17px;line-height:1.8;margin:38px 0 0}
+.about-hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#050608;min-height:600px;display:flex;align-items:flex-end}
+.about-hero-bg{position:absolute;inset:0}
+.about-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 62%;display:block}
+.about-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,6,8,.88),rgba(5,6,8,.25) 46%,rgba(5,6,8,.05) 70%)}
+.about-hero-copy{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);align-items:end;gap:32px;padding:48px 52px}
+.about-hero-copy .eyebrow{grid-column:1/-1}
+.about-hero-copy h1{font-size:clamp(48px,6.2vw,84px);line-height:1.03;text-transform:uppercase;margin:0}
+.about-hero-copy p{color:#e3e3e6;font-size:17px;line-height:1.7;margin:0;max-width:420px;justify-self:end;padding-bottom:8px}
 .about-why{padding:64px 0 0}
 .about-section-head{margin-bottom:28px}
 .about-section-head h2{font-size:clamp(30px,4vw,44px);text-transform:uppercase;margin:8px 0 0}
@@ -1707,6 +1707,9 @@ html[data-lang-pending="1"] body{visibility:hidden}
 .about-trust-tabs .trust-tab.on{box-shadow:inset 3px 0 0 var(--red)}
 [dir="rtl"] .about-trust-tabs .trust-tab.on{box-shadow:inset -3px 0 0 var(--red)}
 @media(max-width:900px){
+ .about-hero{min-height:520px}
+ .about-hero-copy{grid-template-columns:1fr;gap:16px;padding:40px 36px}
+ .about-hero-copy p{justify-self:start;max-width:520px;padding-bottom:0}
  .about-trust-tabs{grid-template-columns:1fr}
  .about-trust-panel{min-height:320px}
 }
@@ -1721,24 +1724,24 @@ html[data-lang-pending="1"] body{visibility:hidden}
 [dir="rtl"] .about-good>picture img{transform:scaleX(-1)}
 .about-good::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,6,8,.94),rgba(5,6,8,.72) 52%,rgba(5,6,8,.12) 84%)}
 [dir="rtl"] .about-good::after{background:linear-gradient(-90deg,rgba(5,6,8,.94),rgba(5,6,8,.72) 52%,rgba(5,6,8,.12) 84%)}
-.about-good-copy{position:relative;z-index:2;max-width:660px;padding:52px 56px}
+.about-good-copy{position:relative;z-index:2;max-width:720px;padding:52px 56px}
 .about-good-copy h2{font-size:clamp(32px,4.5vw,52px);text-transform:uppercase;margin:12px 0 26px}
-.about-info-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.about-info-chips{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:28px}
 .about-info-chip{padding:16px 18px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(8,9,11,.62);backdrop-filter:blur(8px)}
 .about-info-chip span{display:block;color:var(--red);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
-.about-info-chip strong{display:block;color:#fff;line-height:1.55;overflow-wrap:anywhere}
+.about-info-chip strong{display:block;color:#fff;line-height:1.55;overflow-wrap:anywhere;font-weight:600}
 @media(max-width:900px){
- .about-hero{padding-top:56px}
  .about-good-copy{padding:44px 36px}
 }
 @media(max-width:640px){
  .about-page{padding-top:16px;padding-bottom:56px}
- .about-hero{border-radius:16px;padding:44px 10px 0}
- .about-hero-copy h1{font-size:clamp(34px,10.5vw,42px);line-height:1.12}
- .about-hero-copy p{font-size:15.5px;max-width:320px}
- .about-hero-cta{margin-top:22px}
- .about-hero-car{margin-top:4px}
- .about-intro{font-size:15.5px;margin-top:30px}
+ .about-hero{border-radius:16px;min-height:0;flex-direction:column;align-items:stretch}
+ .about-hero::after{display:none}
+ .about-hero-copy{order:1;padding:36px 22px 4px;gap:12px}
+ .about-hero-bg{order:2;position:static}
+ .about-hero-bg img{height:auto}
+ .about-hero-copy h1{font-size:clamp(36px,11vw,46px);line-height:1.1}
+ .about-hero-copy p{font-size:15.5px}
  .about-why{padding-top:48px}
  .about-good{min-height:620px;margin-top:48px;border-radius:16px}
  .about-good>picture img{object-position:center 78%}
@@ -1746,4 +1749,25 @@ html[data-lang-pending="1"] body{visibility:hidden}
  [dir="rtl"] .about-good::after{background:linear-gradient(180deg,rgba(5,6,8,.96),rgba(5,6,8,.78) 58%,rgba(5,6,8,.18))}
  .about-good-copy{padding:34px 24px}
  .about-info-chips{grid-template-columns:1fr}
+}
+
+/* Home hero, calm composition: centered title, copy and CTAs with the
+   full black car below them. Same hero words and button styles as
+   before; only the layout and media changed (still image, no video). */
+.hero-calm{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;background:#050608;min-height:0}
+.hero-calm::after{display:none}
+.hero-calm .hero-in{max-width:900px;padding-block:72px 0;margin-inline:auto}
+.hero-calm h1{max-width:none;font-size:clamp(46px,6.4vw,84px);line-height:1.04;text-wrap:balance}
+.hero-calm p{margin-inline:auto;max-width:600px}
+.hero-calm .hero-cta{justify-content:center}
+.hero-calm-car{display:block;width:100%;max-width:1180px;margin:8px auto 0;padding-inline:16px}
+.hero-calm-car img{display:block;width:100%;height:auto}
+@media(max-width:900px){
+ .hero-calm .hero-in{padding-block:56px 0}
+}
+@media(max-width:640px){
+ .hero-calm .hero-in{padding-block:44px 0}
+ .hero-calm h1{font-size:clamp(34px,10.5vw,44px);line-height:1.1}
+ .hero-calm p{font-size:15.5px}
+ .hero-calm-car{padding-inline:8px;margin-top:4px}
 }

@@ -10,12 +10,18 @@ import { FaqItem } from "./ui";
 
 const asRecord = (value: unknown) => value as Record<string, unknown>;
 
-const ABOUT_WHY_PANELS = [
-  { key: "quality", titleKey: "trustQuality", image: "/assets/trust/quality.webp", match: /quality|warranty|جودة|ضمان/i },
-  { key: "delivery", titleKey: "trustDelivery", image: "/assets/trust/delivery.webp", match: /delivery|cash|توصيل|استلام/i },
-  { key: "returns", titleKey: "trustReturns", image: "/assets/trust/returns.webp", match: /return|استرجاع|استبدال/i },
-  { key: "support", titleKey: "trustSupport", image: "/assets/trust/support.webp", match: /support|دعم|خدمة/i },
-] as const;
+// Why us shows the original About benefits from store.trust exactly as
+// they are (six items, original titles and text) — not the grouped
+// four Built on Trust panels from the home page. Each benefit gets an
+// image that expresses its own wording.
+const ABOUT_WHY_IMAGES: { match: RegExp; image: string }[] = [
+  { match: /cash|الدفع عند الاستلام/i, image: "/assets/about/cash-on-delivery.webp" },
+  { match: /warranty|ضمان/i, image: "/assets/about/warranty.webp" },
+  { match: /delivery|توصيل/i, image: "/assets/trust/delivery.webp" },
+  { match: /return|استرجاع|استبدال/i, image: "/assets/trust/returns.webp" },
+  { match: /support|دعم|خدمة/i, image: "/assets/trust/support.webp" },
+  { match: /quality|جودة/i, image: "/assets/trust/quality.webp" },
+];
 
 export function AboutPage() {
   const { L, isAr, store, t } = useStore();
@@ -23,65 +29,83 @@ export function AboutPage() {
   const [activeWhy, setActiveWhy] = useState(0);
   useDocumentTitle(`${t("about")} — ${settings.storeName}`);
 
-  const panels = ABOUT_WHY_PANELS.map((panel) => ({
-    ...panel,
-    benefits: store.trust.filter((item) =>
-      panel.match.test(`${String(asRecord(item).titleEn ?? "")} ${String(asRecord(item).titleAr ?? "")}`),
-    ),
-  })).filter((panel) => panel.benefits.length);
+  const panels = store.trust.map((item) => {
+    const record = asRecord(item);
+    const title = `${String(record.titleEn ?? "")} ${String(record.titleAr ?? "")}`;
+    return {
+      item,
+      image:
+        ABOUT_WHY_IMAGES.find((entry) => entry.match.test(title))?.image ??
+        "/assets/trust/quality.webp",
+    };
+  });
   const current = panels[Math.min(activeWhy, Math.max(0, panels.length - 1))];
 
-  const info = [
-    L(asRecord(settings), "shippingDays")
-      ? {
-          label: t("shipping"),
-          value: `${L(asRecord(settings), "shippingDays")} — ${isAr ? "لكل محافظات مصر" : "to all Egyptian governorates"}`,
-        }
-      : null,
-    {
-      label: t("returns"),
-      value: isAr ? "خلال 14 يوم من الاستلام" : "within 14 days of delivery",
-    },
-    L(asRecord(settings), "hours")
-      ? { label: t("workingHours"), value: L(asRecord(settings), "hours") }
-      : null,
-    [settings.phone, settings.email, L(asRecord(settings), "address")].filter(Boolean).length
-      ? {
-          label: t("contact"),
-          value: [settings.phone, settings.email, L(asRecord(settings), "address")]
-            .filter(Boolean)
-            .join(" · "),
-        }
-      : null,
-  ].filter(Boolean) as { label: string; value: string }[];
+  // How it works replaces the old Good to know block, whose shipping /
+  // returns wording duplicated Why us. These steps only describe how
+  // the store already works; no new promises.
+  const steps = isAr
+    ? [
+        {
+          title: "اختار عربيتك",
+          text: "حدد البراند والموديل والسنة، وهنرشح لك اللي يناسبها.",
+        },
+        {
+          title: "شوف المتوافق وأكّده",
+          text: "اتصفح المنتجات المتوافقة مع عربيتك، ولو محتاج تأكيد مقاس أو توافق كلمنا واتساب.",
+        },
+        {
+          title: "اطلب وادفع عند الاستلام",
+          text: "أكّد طلبك وادفع كاش أو بالكارت لما يوصلك.",
+        },
+      ]
+    : [
+        {
+          title: "Pick your car",
+          text: "Choose the brand, model and year, and we surface what fits it.",
+        },
+        {
+          title: "See what fits, confirm it",
+          text: "Browse products compatible with your car, and message us on WhatsApp if you need sizing or fitment confirmed.",
+        },
+        {
+          title: "Order, pay on delivery",
+          text: "Confirm your order and pay cash or card when it arrives.",
+        },
+      ];
 
   return (
     <div className="wrap about-page">
       <section className="about-hero">
+        <picture className="about-hero-bg">
+          <source media="(max-width: 640px)" srcSet="/assets/about/hero-wide-mobile.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/about/hero-wide.webp" alt="" fetchPriority="high" />
+        </picture>
         <div className="about-hero-copy">
           <span className="eyebrow">{t("about")}</span>
-          <h1>{t("aboutTitle")}</h1>
+          <h1>
+            {isAr ? (
+              <>
+                مصمم لتجربة
+                <br />
+                قيادة أفضل
+              </>
+            ) : (
+              <>
+                Engineered for
+                <br />
+                the Drive
+              </>
+            )}
+          </h1>
           <p>
             {isAr
-              ? "مقاس مظبوط، خامة تعيش، وشكل يليق بصالون عربيتك."
-              : "Precise sizing, durable materials, and a premium look."}
+              ? "بنختار كل منتج على أساس إنه يناسب عربيتك فعلاً — مقاس مظبوط، خامة تعيش، وشكل يليق بصالون عربيتك."
+              : "Every product is chosen to truly fit your car — precise sizing, durable materials, and a premium look."}
           </p>
-          <Link className="btn about-hero-cta" href="/shop">
-            {t("shopAll")}
-          </Link>
         </div>
-        <picture className="about-hero-car">
-          <source media="(max-width: 640px)" srcSet="/assets/about/hero-mobile.webp" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/about/hero.webp" alt="" />
-        </picture>
       </section>
-
-      <p className="about-intro">
-        {isAr
-          ? "AUTO ZONE متجر إكسسوارات سيارات متخصص: بنختار كل منتج على أساس إنه يناسب عربيتك فعلاً — مقاس مظبوط، خامة تعيش، وشكل يليق بصالون عربيتك."
-          : "AUTO ZONE is a specialist car accessories store: every product is chosen to truly fit your car — precise sizing, durable materials, and a premium look."}
-      </p>
 
       <section className="about-why" aria-labelledby="about-why-title">
         <div className="about-section-head">
@@ -93,7 +117,7 @@ export function AboutPage() {
           <div className="trust-tablist" role="tablist" aria-label={t("whyAutoZone")}>
             {panels.map((panel, index) => (
               <button
-                key={panel.key}
+                key={`${String(asRecord(panel.item).titleEn)}-${index}`}
                 type="button"
                 role="tab"
                 aria-selected={index === activeWhy}
@@ -111,23 +135,23 @@ export function AboutPage() {
                 }}
               >
                 <span className="trust-num">{String(index + 1).padStart(2, "0")}</span>
-                <span>{t(panel.titleKey)}</span>
+                <span>{L(asRecord(panel.item), "title")}</span>
               </button>
             ))}
           </div>
 
           {current ? (
-            <div className="trust-panel about-trust-panel" role="tabpanel" key={current.key}>
+            <div
+              className="trust-panel about-trust-panel"
+              role="tabpanel"
+              key={String(asRecord(current.item).titleEn)}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={current.image} alt="" loading="lazy" />
               <div className="trust-panel-copy">
                 <span className="trust-panel-num">{String(activeWhy + 1).padStart(2, "0")}</span>
-                <h3>{t(current.titleKey)}</h3>
-                {current.benefits.map((item) => (
-                  <p key={`${String(asRecord(item).titleEn)}-${String(asRecord(item).descEn)}`}>
-                    <strong>{L(asRecord(item), "title")}:</strong> {L(asRecord(item), "desc")}
-                  </p>
-                ))}
+                <h3>{L(asRecord(current.item), "title")}</h3>
+                <p>{L(asRecord(current.item), "desc")}</p>
               </div>
             </div>
           ) : null}
@@ -142,12 +166,14 @@ export function AboutPage() {
         </picture>
         <div className="about-good-copy">
           <span className="eyebrow">AUTO ZONE</span>
-          <h2 id="about-good-title">{isAr ? "معلومات مهمة" : "Good to know"}</h2>
-          <div className="about-info-chips">
-            {info.map((item) => (
-              <div className="about-info-chip" key={item.label}>
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
+          <h2 id="about-good-title">{isAr ? "إزاي بنشتغل؟" : "How it works"}</h2>
+          <div className="about-info-chips about-steps">
+            {steps.map((step, index) => (
+              <div className="about-info-chip" key={step.title}>
+                <span>
+                  {String(index + 1).padStart(2, "0")} · {step.title}
+                </span>
+                <strong>{step.text}</strong>
               </div>
             ))}
           </div>
