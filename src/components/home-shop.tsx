@@ -157,6 +157,30 @@ export function HomePage() {
   const { L, brands, categories, isAr, products, store, t, toast } = useStore();
   const [email, setEmail] = useState("");
   const recentIds = useLocalStorageJSON<string[]>("za_recent", []);
+  const heroCarRef = useRef<HTMLElement | null>(null);
+
+  // Desktop hero car stays below the first screen and reveals calmly
+  // when the visitor scrolls to it. Mobile/tablet always show it.
+  useEffect(() => {
+    const node = heroCarRef.current;
+    if (!node) return;
+    if (window.matchMedia("(max-width: 1023px)").matches ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      node.classList.add("is-visible");
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          node.classList.add("is-visible");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.22 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const hero = store.hero;
   const homeTexts = store.homeTexts;
   const isMobile = useIsMobile();
@@ -235,10 +259,10 @@ export function HomePage() {
             </Link>
           </div>
         </div>
-        <picture className="hero-calm-car">
-          <source media="(max-width: 640px)" srcSet="/assets/hero/hero-car-mobile.webp" />
+        <picture className="hero-calm-car" ref={heroCarRef}>
+          <source media="(max-width: 640px)" srcSet="/assets/hero/hero-car-premium-mobile.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/hero/hero-car.webp" alt="" fetchPriority="high" />
+          <img src="/assets/hero/hero-car-premium.webp" alt="" fetchPriority="high" />
         </picture>
       </section>
 

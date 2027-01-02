@@ -294,6 +294,25 @@ function mergeFitEntries(entries: FitEntry[]): FitEntry[] {
  */
 export function normalizeStore(store: StoreData): StoreData {
   const defaults = DEFAULT_STORE;
+
+  // Hero subtitle was shortened in admin; stale local/remote copies of the
+  // old bundled wording must not flash before fresh data arrives. Only the
+  // exact old strings are upgraded, any other admin wording is preserved.
+  const hero = store.hero as unknown as Record<string, unknown> | undefined;
+  if (hero) {
+    const oldSubtitlesEn = [
+      "Accessories engineered for your exact car — shop by brand or collection, cash on delivery anywhere in Egypt.",
+      "Accessories engineered for your exact car — anywhere in Egypt.",
+    ];
+    if (oldSubtitlesEn.includes(String(hero.subtitleEn ?? ""))) {
+      hero.subtitleEn = defaults.hero.subtitleEn;
+    }
+    const oldSubtitleAr =
+      "إكسسوارات مصممة على مقاس عربيتك بالظبط — تسوق حسب الماركة أو التصنيف، والدفع عند الاستلام في كل مصر.";
+    if (String(hero.subtitleAr ?? "") === oldSubtitleAr) {
+      hero.subtitleAr = defaults.hero.subtitleAr;
+    }
+  }
   const defaultBrands = new Map(defaults.brands.map((brand) => [brand.slug, brand]));
 
   const needsRealCatalogMigration = (store.version || 0) < 5;

@@ -23,6 +23,69 @@ const ABOUT_WHY_IMAGES: { match: RegExp; image: string }[] = [
   { match: /quality|جودة/i, image: "/assets/trust/quality.webp" },
 ];
 
+export function HowItWorksSection() {
+  const { isAr, t } = useStore();
+// How it works replaces the old Good to know block, whose shipping /
+// returns wording duplicated Why us. These steps only describe how
+// the store already works; no new promises.
+const steps = isAr
+  ? [
+      {
+        title: "اختار عربيتك",
+        text: "حدد البراند والموديل والسنة، وهنرشح لك اللي يناسبها.",
+      },
+      {
+        title: "شوف المتوافق وأكّده",
+        text: "اتصفح المنتجات المتوافقة مع عربيتك، ولو محتاج تأكيد مقاس أو توافق كلمنا واتساب.",
+      },
+      {
+        title: "اطلب وادفع عند الاستلام",
+        text: "أكّد طلبك وادفع كاش أو بالكارت لما يوصلك.",
+      },
+    ]
+  : [
+      {
+        title: "Pick your car",
+        text: "Choose the brand, model and year, and we surface what fits it.",
+      },
+      {
+        title: "See what fits, confirm it",
+        text: "Browse products compatible with your car, and message us on WhatsApp if you need sizing or fitment confirmed.",
+      },
+      {
+        title: "Order, pay on delivery",
+        text: "Confirm your order and pay cash or card when it arrives.",
+      },
+    ];
+
+  return (
+    <section className="about-good" aria-labelledby="how-it-works-title">
+      <picture>
+        <source media="(max-width: 640px)" srcSet="/assets/about/good-to-know-mobile.webp" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/about/good-to-know.webp" alt="" loading="lazy" />
+      </picture>
+      <div className="about-good-copy">
+        <span className="eyebrow">AUTO ZONE</span>
+        <h2 id="how-it-works-title">{isAr ? "إزاي بنشتغل؟" : "How it works"}</h2>
+        <div className="about-info-chips about-steps">
+          {steps.map((step, index) => (
+            <div className="about-info-chip" key={step.title}>
+              <span>
+                {String(index + 1).padStart(2, "0")} · {step.title}
+              </span>
+              <strong>{step.text}</strong>
+            </div>
+          ))}
+        </div>
+        <Link className="btn" href="/shop">
+          {t("shopAll")}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export function AboutPage() {
   const { L, isAr, store, t } = useStore();
   const settings = store.settings;
@@ -40,39 +103,6 @@ export function AboutPage() {
     };
   });
   const current = panels[Math.min(activeWhy, Math.max(0, panels.length - 1))];
-
-  // How it works replaces the old Good to know block, whose shipping /
-  // returns wording duplicated Why us. These steps only describe how
-  // the store already works; no new promises.
-  const steps = isAr
-    ? [
-        {
-          title: "اختار عربيتك",
-          text: "حدد البراند والموديل والسنة، وهنرشح لك اللي يناسبها.",
-        },
-        {
-          title: "شوف المتوافق وأكّده",
-          text: "اتصفح المنتجات المتوافقة مع عربيتك، ولو محتاج تأكيد مقاس أو توافق كلمنا واتساب.",
-        },
-        {
-          title: "اطلب وادفع عند الاستلام",
-          text: "أكّد طلبك وادفع كاش أو بالكارت لما يوصلك.",
-        },
-      ]
-    : [
-        {
-          title: "Pick your car",
-          text: "Choose the brand, model and year, and we surface what fits it.",
-        },
-        {
-          title: "See what fits, confirm it",
-          text: "Browse products compatible with your car, and message us on WhatsApp if you need sizing or fitment confirmed.",
-        },
-        {
-          title: "Order, pay on delivery",
-          text: "Confirm your order and pay cash or card when it arrives.",
-        },
-      ];
 
   return (
     <div className="wrap about-page">
@@ -158,30 +188,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="about-good" aria-labelledby="about-good-title">
-        <picture>
-          <source media="(max-width: 640px)" srcSet="/assets/about/good-to-know-mobile.webp" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/about/good-to-know.webp" alt="" loading="lazy" />
-        </picture>
-        <div className="about-good-copy">
-          <span className="eyebrow">AUTO ZONE</span>
-          <h2 id="about-good-title">{isAr ? "إزاي بنشتغل؟" : "How it works"}</h2>
-          <div className="about-info-chips about-steps">
-            {steps.map((step, index) => (
-              <div className="about-info-chip" key={step.title}>
-                <span>
-                  {String(index + 1).padStart(2, "0")} · {step.title}
-                </span>
-                <strong>{step.text}</strong>
-              </div>
-            ))}
-          </div>
-          <Link className="btn" href="/shop">
-            {t("shopAll")}
-          </Link>
-        </div>
-      </section>
+      <HowItWorksSection />
     </div>
   );
 }
@@ -364,6 +371,11 @@ export function PolicyPage({ policyKey }: { policyKey: string }) {
           ) : null;
         })()}
       </div>
+      {["shipping", "returns", "privacy", "terms", "warranty"].includes(policyKey) ? (
+        <div className="policy-how">
+          <HowItWorksSection />
+        </div>
+      ) : null}
     </div>
   );
 }
